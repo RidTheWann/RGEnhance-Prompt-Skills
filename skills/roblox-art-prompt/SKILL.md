@@ -29,7 +29,7 @@ When rendering a set, check one approved project asset or first successful resul
 
 For transparent UI distinguish canvas ratio from visible shape ratio. Request a continuous transparent margin and highlights contained within the silhouette. Inspect actual alpha at full size and the interface at target scale. Measure the bounds at half alpha separately from faint fringes. Compare padding per side and width divided by height against the brief. On a miss, adjust only the failed property, remeasure and report residual error. Keep icons proportional. Use slicing only for verified stretchable areas.
 
-When a local JS runtime supporting node:zlib CRC32 is available, run [alpha_audit.mjs](scripts/alpha_audit.mjs) via node with the PNG paths to read canvas size, transparent fraction, and left/top/right/bottom insets at alpha 1 and 128. Null bounds indicate no pixels at that threshold. For irregular icons compare the canvas ratio to delivery requirements and the silhouette to its intended shape separately.
+When a local JS runtime supporting node:zlib CRC32 is available, run [alpha_audit.mjs](scripts/alpha_audit.mjs) via node with the PNG paths to read canvas size, transparent fraction, and left/top/right/bottom insets at alpha 1 and 128. Null bounds indicate no pixels at that threshold. Its surface checks report soft or hard alpha, color count, light or dark edge halos, content outside a badge's circle, tile seams and stretchable runs for slicing; see [reading the audit](references/audit.md). For irregular icons compare the canvas ratio to delivery requirements and the silhouette to its intended shape separately.
 
 ## Check a revision against its baseline
 
