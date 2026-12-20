@@ -208,3 +208,69 @@ test('surface checks stop above the pixel threshold while base metrics stay inta
   for (const options of [{maxCheckPixels:-1},{maxCheckPixels:1.5},{tolerance:256},{tolerance:'2'},{tolerence:2},null,[]])
     assert.throws(()=>audit(image,options),undefined,JSON.stringify(options));
 });
+
+const pinned={style:{name:'s',version:1,brief:'Chunky toon shading.'},assets:[
+  {id:'a',route:'cutout',subject:'A glowing sword'},
+  {id:'b',route:'ui',ratio:'4:1',subject:'A wooden health bar frame',text:{mode:'live',reserve:'the center strip'}},
+  {id:'c',route:'thumbnail',subject:'Two players racing',text:{mode:'baked',copy:'RACE!',position:'top left'}},
+]};
+const pinnedPrompts=[
+  'A glowing sword. 1:1 Roblox cutout. Center one complete isolated element. Keep all contours, highlights and effects inside a clear margin. Keep every edge inside a continuous transparent margin, with highlights confined to the silhouette. Chunky toon shading. Use true alpha outside the artwork, without a matte, checkerboard or scenery. Exclude lettering, digits, signatures and watermarks, no text',
+  'A wooden health bar frame. 4:1 Roblox UI. Keep the content area quiet, with clean scalable edges and corner details inside the bounds. Keep every edge inside a continuous transparent margin, with highlights confined to the silhouette. Match the visible widget itself to 4:1, with equal fractional padding on each axis. Chunky toon shading. Use true alpha outside the artwork, without a matte, checkerboard or scenery. Leave the center strip blank for a live UI overlay. Exclude printed glyphs and watermarks, no text',
+  'Two players racing. 16:9 Roblox thumbnail. Stage one gameplay moment with a clear focal point, separated foreground, action and distance. Chunky toon shading. Paint the entire canvas edge to edge with an opaque background. Render only "RACE!" at top left. Typography: legible project lettering with high contrast against the local background. No other lettering or watermarks.',
+];
+
+test('prompts without avoid or refs stay byte-identical and carry no warnings', () => {
+  const result=buildPack(pinned);
+  assert.deepEqual(result.assets.map(a=>a.prompt),pinnedPrompts);
+  for (const a of result.assets) assert.deepEqual(Object.keys(a),['id','route','ratio','background','prompt']);
+});
+
+test('avoid lists and reference roles are phrased and placed predictably', () => {
+  const avoid=list=>make({avoid:list}).prompt;
+  assert(avoid(['lens flare']).includes(' Avoid lens flare. '));
+  assert(avoid(['lens flare','motion blur.']).includes(' Avoid lens flare and motion blur. '));
+  const three=avoid(['smoke','sparks','film grain']);
+  assert(three.includes(' Avoid smoke, sparks and film grain. '));
+  assert(three.indexOf('without a matte')<three.indexOf('Avoid') && three.indexOf('Avoid')<three.indexOf('Exclude lettering'));
+  assert(three.endsWith('no text'));
+  assert(avoid(Array.from({length:12},(_,i)=>'x'+i)).includes(' x10 and x11. '));
+  const refs=make({refs:[{role:'style',note:'line weight and shading.'},{role:'palette',note:'the teal and gold accents'}]}).prompt;
+  assert(refs.startsWith('__SUBJECT__. 1:1 Roblox cutout. Use the attached style reference only for line weight and shading. '
+    +'Use the attached palette reference only for the teal and gold accents. Center one complete isolated element.'));
+});
+
+test('invalid avoid lists and references fail closed', () => {
+  for (const patch of [
+    {avoid:[]},{avoid:Array.from({length:13},(_,i)=>'x'+i)},{avoid:'smoke'},{avoid:[' ']},{avoid:['...']},{avoid:[3]},
+    {avoid:['smoke','Smoke']},{refs:[]},{refs:{role:'style',note:'x'}},{refs:[{role:'mood',note:'x'}]},
+    {refs:[{role:'style'}]},{refs:[{role:'style',note:' '}]},{refs:[{role:'style',note:'x',weight:1}]},
+    {refs:[{role:'style',note:'x'},{role:'style',note:'y'}]},{refs:['style']},
+  ]) assert.throws(()=>make(patch),undefined,JSON.stringify(patch));
+});
+
+test('quoted words in the subject warn unless the asset bakes its lettering', () => {
+  const sign=make({subject:'A shop sign reading "OPEN" with a \u201cSALE\u201d sticker'});
+  assert.equal(sign.warnings.length,1);
+  assert.match(sign.warnings[0],/"OPEN" and "SALE"/);
+  assert.match(sign.warnings[0],/text mode is none/);
+  assert.match(make({subject:'A sign reading "OPEN"',text:{mode:'live',reserve:'the board'}}).warnings[0],/text mode is live/);
+  assert.equal(make({subject:'A sign reading "OPEN"',text:{mode:'baked',copy:'OPEN',position:'center'}}).warnings,undefined);
+  assert.equal(make({subject:"The player's sword and a \"\" gap"}).warnings,undefined);
+});
+
+test('plain output keeps warnings out of the prompts and reports them on stderr', t => {
+  const root=mkdtempSync(join(tmpdir(),'pack warn '));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const path=join(root,'input.json');
+  const cli=fileURLToPath(new URL('../skills/roblox-art-prompt/scripts/build_pack.mjs',import.meta.url));
+  const subject='A sign reading "OPEN"';
+  writeFileSync(path,JSON.stringify({style,assets:[{...base,subject}]}));
+  const plain=spawnSync(process.execPath,[cli,path,'--plain'],{encoding:'utf8'});
+  assert.equal(plain.status,0,plain.stderr);
+  assert.equal(plain.stdout.trim(),make({subject}).prompt);
+  assert.match(plain.stderr,/^a: Subject quotes "OPEN"/);
+  const json=spawnSync(process.execPath,[cli,path],{encoding:'utf8'});
+  assert.equal(json.stderr,'');
+  assert.deepEqual(JSON.parse(json.stdout).assets[0].warnings,make({subject}).warnings);
+});
