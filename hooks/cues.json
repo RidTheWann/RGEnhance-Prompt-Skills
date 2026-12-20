@@ -1,0 +1,15 @@
+{
+  "brief": "RGEnhance: read this message in light of the conversation so far. Keep earlier scope and decisions, do what it asks, and ask only if a wrong reading would be costly.",
+  "submit": {
+    "logs": "Error output is included: find the first real failure, separate symptom from cause, and confirm any fix against the same signal.",
+    "paste": "The message is long: find the actual request first, and treat the pasted material as input to work from.",
+    "links": "Links are included: rely on a page only after reading it, and say so when one could not be opened.",
+    "files": "Files are attached: inspect them before answering and use what they actually show."
+  },
+  "agent": {
+    "explore": "Search wide, then narrow. Cite where each finding comes from, such as a file and line, and note what you did not check.",
+    "plan": "Base the plan on what you verified, name the parts it touches, and order the steps so each one can be checked on its own.",
+    "review": "Judge against the stated requirements, lead with the issues that matter most, and give concrete evidence for each one.",
+    "test": "Run the checks that cover the change, report exact commands and results, and treat a failing or skipped check as a finding."
+  }
+}
