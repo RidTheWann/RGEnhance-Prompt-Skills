@@ -185,6 +185,11 @@ test('Luau playtest observation', {skip: !available('luau',['--help'])}, () => {
   assert.equal(result.status,0,result.stderr);
 });
 
+test('Luau debug trace', {skip: !available('luau',['--help'])}, () => {
+  const result = spawnSync('luau',[join(root,'tests/trace.luau')],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+});
+
 test('editor script syntax', () => {
   const result = spawnSync(process.execPath,['--check'],{
     input:read(join(root,'skills/roblox-game-dev/scripts/comp_audit.jsx')), encoding:'utf8'

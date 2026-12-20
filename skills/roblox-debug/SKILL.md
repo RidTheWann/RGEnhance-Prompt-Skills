@@ -19,7 +19,7 @@ If the symptom is intermittent, count failures over comparable attempts, hold th
 
 Follow the [diagnostic checks](references/observations.md) for the failing subsystem. Observe the same action at adjacent stages. Reduce the inputs while the symptom remains. For each plausible cause, identify a measurement that would contradict it. Change one condition per run and follow the first stage that disagrees with its contract.
 
-Prefer short-lived probes with a shared operation ID. Record the smallest necessary state. Avoid logging player data, raw payloads or credentials. If the host cannot run, exercise the available module or recorded trace and state which part remains unobserved. Do not equate a plausible cause with a reproduced cause.
+Prefer short-lived probes with a shared operation ID. Record the smallest necessary state. Avoid logging player data, raw payloads or credentials. To keep probes bounded, the optional [Trace module](scripts/Trace.luau) holds a fixed number of records: `Trace.new(capacity, os.clock)` returns `record(op, stage, detail?)`, which stores a numbered, timestamped stage with the detail cut to 200 characters, `entries(op?)` for the kept records oldest first, `dropped()` for how many were overwritten, and `clear()`. The last stage recorded for an operation shows where it stopped. If the host cannot run, exercise the available module or recorded trace and state which part remains unobserved. Do not equate a plausible cause with a reproduced cause.
 
 ## Isolate timing and repeated failures
 
