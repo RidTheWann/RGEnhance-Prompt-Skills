@@ -12,4 +12,6 @@ Use only the rows involved in the incident. Compare timestamps from the same clo
 | Asset changes after import | Exported units, rest pose, axes, pivot, decoded texture, imported hierarchy, runtime transform | Reopen the export in a clean scene. Identify the first stage where a measured dimension, attachment or channel changes. |
 | GUI placement or visibility | Source alpha bounds, layout constraints, input region, safe area, final device size | Measure visible edges separately from canvas edges. Compare layout before and after localization and scaling. |
 
+When Studio's MCP tools are connected, take these observations from a live playtest: new Output lines with `get_console_output`, state at a boundary with `execute_luau` in the Server or Client data model, and the player's view with `screen_capture`. Record the data model with each observation; the roblox-playtest skill describes the tools.
+
 If a check requires a live purchase, production write or public release, isolate the decision logic and mark the live path unverified. Never initiate the live operation as a test.

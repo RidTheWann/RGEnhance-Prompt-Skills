@@ -4,7 +4,7 @@
 
 Read the affected build, player impact, affected population, recurrence, possible data loss and available recovery path. Prioritize irreversible harm and blocked progression. Separate severity from confidence. A rare report with little evidence can still justify investigating a serious risk first.
 
-Cluster reports by the first shared failing boundary. Keep similar symptoms separate when their triggers or state transitions disagree. Check the active revision for an existing correction. Identify the next action for each group, the evidence it needs and any work that can proceed independently. Keep reports local unless asked to update a tracker.
+Cluster reports by the first shared failing boundary. Where server logs carry structured fields, filter by build, place version and operation ID before reading free text. Keep similar symptoms separate when their triggers or state transitions disagree. Check the active revision for an existing correction. Identify the next action for each group, the evidence it needs and any work that can proceed independently. Keep reports local unless asked to update a tracker.
 
 ## Find state left behind
 

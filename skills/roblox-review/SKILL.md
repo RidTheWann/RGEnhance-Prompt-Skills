@@ -20,6 +20,7 @@ Use documented project conventions and real call sites. Follow the affected play
 - Compare stored formats and wire contracts against older readers. Determine what reversing a release can recover and what requires data repair.
 - Inspect assets at usage scale. Check import transforms, timing, layout, interaction targets and costs against the project's own budgets.
 - For architecture requests, inspect which callers must know implementation details, which rules are repeated and which changes frequently travel together. Recommend a boundary only when it removes a demonstrated dependency or localizes a rule. Compare migration cost, callers affected and available tests.
+- For code written or rewritten by an assistant, also work through the [AI-generated Luau checklist](references/ai-code.md): invented or deprecated APIs, trust boundaries, data and purchase handling, lifetimes, asset IDs and unverified claims.
 
 ## Evaluate incoming feedback
 

@@ -19,6 +19,8 @@ Read the request, changed files and relevant tests. Identify which result the pl
 | Art, animation or interaction | Compare the imported result at the intended viewport, input mode and camera distance | Source inspection cannot verify final rendering |
 | Load and stability | Compare equivalent populations, quality levels, lifetimes and device classes | A single instantaneous rate cannot establish a trend |
 
+When Roblox Studio's MCP tools are connected, read [Studio through MCP](references/studio-mcp.md) before using them. It covers choosing the Studio instance, what each tool may change and a loop that observes the server and client data models in a real playtest.
+
 ## Run a focused sequence
 
 1. Record the revision, relevant unsaved edits, host, device class, starting state and capability gaps. Choose the smallest set of checks covering the requested risks.

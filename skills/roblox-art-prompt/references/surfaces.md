@@ -16,3 +16,5 @@ These are art direction defaults for source images. Check the actual destination
 Use the destination to decide which rules control layout. Apply texture or art style within that layout. Distinguish open centers from solid panels and independent files from a single composed interface.
 
 If the model lacks true alpha, request a plain matte contrasting with every edge, then remove it and inspect fringes before exporting RGBA. If the target ratio is unavailable, compose inside a safe crop and export to the requested ratio. For exact pixel grids, redraw or quantize to the target palette and inspect manually. Never claim these steps are complete from a prompt alone.
+
+After export, run the alpha audit and read the surface checks that apply: `fringe` for cutouts, `slice` for resizable UI, `circle_overflow` for badges and pass icons, `wrap_x` and `wrap_y` for tiles. [Audit fields](audit.md) explains each value and its limits.

@@ -21,6 +21,7 @@ For a dedicated planning, debugging, review or playtest request, use roblox-plan
 | --- | --- |
 | Feature implementation, module design, test-first work, coaching and handoff | [Implementation](references/implementation.md) |
 | Studio, Luau architecture, replication, source sync, physics | [Studio](references/studio.md) |
+| Current engine APIs and deprecated forms, with the date checked | [Current API](references/current-api.md) |
 | Modeling, UVs, PBR, rigging, Blender automation, import | [3D production](references/blender.md) |
 | Character motion, retargeting, keyframes, animation events | [Animation](references/animation.md) |
 | Combat, targeting, hit validation, reconciliation | [Combat](references/combat.md) |
@@ -45,4 +46,4 @@ When editing a live project, establish the current sync direction and capture un
 
 ## Finish
 
-Test changed behavior, negative paths and recovery on available targets. Record what ran, what failed and what remains host-dependent. Deliver file locations and the minimum integration instructions. Do not present code inspection, syntax checks, offline tests or a generated prompt as a successful Studio session, imported rig or rendered effect.
+Test changed behavior, negative paths and recovery on available targets. Record what ran, what failed and what remains host-dependent. Deliver file locations and the minimum integration instructions. When Studio's MCP tools are connected, verify in a playtest and cite the tool and data model behind each result; roblox-playtest describes the tools. Do not present code inspection, syntax checks, offline tests or a generated prompt as a successful Studio session, imported rig or rendered effect.

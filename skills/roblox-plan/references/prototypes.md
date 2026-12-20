@@ -4,7 +4,7 @@ State the player decision or production risk in one sentence. Name the observati
 
 ## Isolate the experiment
 
-Use the project's real scale, terminology and input constraints. Keep other variables stable. Put experiments outside synchronized production paths and use disposable state. When comparing alternatives, hold the starting state, camera, device and measurement method constant. Identify the limitations that prevent a conclusion from applying to a full server.
+Use the project's real scale, terminology and input constraints. Keep other variables stable. Put experiments outside synchronized production paths and use disposable state. When comparing alternatives, hold the starting state, camera, device and measurement method constant. Identify the limitations that prevent a conclusion from applying to a full server. Generated stand-ins from Studio's generation tools can fill art or motion in an experiment; label them as placeholders and keep them out of production until reviewed.
 
 | Uncertainty | Build only what exposes it | Observe |
 | --- | --- | --- |
