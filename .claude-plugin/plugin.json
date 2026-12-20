@@ -1,14 +1,18 @@
 {
   "name": "enhance",
-  "version": "3.1.0",
-  "description": "Plan, implement, debug, playtest, review and release Roblox games and visual assets.",
+  "version": "3.2.0",
+  "description": "Refine prompts automatically across domains and develop Roblox games and visual assets.",
   "author": {
     "name": "RidTheWann",
     "url": "https://github.com/RidTheWann"
   },
   "repository": "https://github.com/RidTheWann/RGEnhance-Prompt-Skills",
   "license": "MIT",
+  "network": {
+    "hosts": []
+  },
   "skills": [
+    "./skills/prompt-enhance",
     "./skills/roblox-art-prompt",
     "./skills/roblox-debug",
     "./skills/roblox-execute",

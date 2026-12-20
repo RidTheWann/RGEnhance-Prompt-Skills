@@ -1,6 +1,12 @@
 # RGEnhance Prompt Skills
 
-Eight skills for developing Roblox games, from the first design decision to a verified release. Each skill works on its own and uses the rules, assets, and conventions in your project.
+RGEnhance helps the active agent clarify each request before answering. It works across subjects and languages. The plugin also includes a general prompt editor and eight specialized skills for Roblox development.
+
+## Automatic prompt enhancement
+
+With the plugin enabled and its hooks trusted, send a request normally. The agent uses your current message, prior decisions and constraints to identify the intended outcome, deliverable and relevant checks. It gives you the requested result by default. Use [Prompt Enhance](skills/prompt-enhance/SKILL.md) when you want the revised prompt itself.
+
+The [submission hook](hooks/submit.json) adds guidance alongside your original message. The [subagent hook](hooks/agent.json) applies the same principle to the subagent's assigned scope at startup. The hooks read only bundled instructions. They do not log prompts, modify messages, start other agents or call another model. The active model performs the refinement in its own response. Results depend on the model and the context available to it.
 
 ## Install the plugin
 
@@ -19,12 +25,33 @@ codex plugin marketplace add RidTheWann/RGEnhance-Prompt-Skills
 codex plugin add enhance@enhance-prompt-skills
 ```
 
+### Activate the hooks
+
+Open `/hooks` in a new session. Check that `UserPromptSubmit` and `SubagentStart` appear under `enhance`. In Codex, review and trust both entries before use. An updated hook may require another review. If the host disables hooks, the individual skills remain available. Disable the hooks in the host or disable the plugin to stop automatic refinement.
+
+### Update an existing installation
+
+Refresh the marketplace and update the plugin for your application. Restart the session and check hook trust again.
+
+```sh
+claude plugin marketplace update enhance-prompt-skills
+claude plugin update enhance@enhance-prompt-skills
+```
+
+```sh
+codex plugin marketplace upgrade enhance-prompt-skills
+codex plugin add enhance@enhance-prompt-skills
+```
+
+To install the full plugin from an extracted archive, open the extracted root in a terminal and replace `RidTheWann/RGEnhance-Prompt-Skills` in the install command with `./`. Keep that folder available for future updates.
+
 ## Choose a skill
 
 Start with the task you want to complete. You can use any skill without running the others first.
 
 | Task | `/` commands | `$` commands |
 | --- | --- | --- |
+| [Refine a prompt](skills/prompt-enhance/SKILL.md) for any subject and return the rewritten text | `/enhance:prompt-enhance` | `$enhance:prompt-enhance` |
 | [Plan a feature](skills/roblox-plan/SKILL.md) and define what players should experience | `/enhance:roblox-plan` | `$enhance:roblox-plan` |
 | [Execute or resume a plan](skills/roblox-execute/SKILL.md) and check which work can proceed | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Prepare art prompts](skills/roblox-art-prompt/SKILL.md) and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
@@ -36,7 +63,7 @@ Start with the task you want to complete. You can use any skill without running 
 
 ## Install editable copies offline
 
-Use this option if you want to edit the skill files directly. Choose one installation method per application to avoid duplicate commands. Local copies use the skill names without the `enhance:` prefix.
+Use this option if you want to edit the skill files directly. These installers copy skills only. For automatic enhancement, use the full plugin installation above. Choose one installation method per application to avoid duplicate commands. Local copies use the skill names without the `enhance:` prefix.
 
 Extract the repository archive, open the extracted folder in a terminal, and run **one** installer.
 

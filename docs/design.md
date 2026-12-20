@@ -1,9 +1,21 @@
 # Design and verification
 
+## Prompt handling
+
+The plugin uses the default [hook manifest](../hooks/hooks.json). Each event has one synchronous handler without a matcher. Loading the same manifest again through a second entry can duplicate instructions.
+
+- `UserPromptSubmit` supplies guidance for each submission the host emits. The agent interprets the request using the conversation, including corrections, exact output requirements and any limits on action.
+- `SubagentStart` supplies guidance when a delegated agent starts. Its assignment determines scope. The hook does not initiate delegation.
+
+The handlers emit a fixed `hookSpecificOutput.additionalContext` for the corresponding event. This keeps untrusted text out of privileged instructions. The commands read only a packaged JSON file and ignore standard input. The model receives the original request through the ordinary conversation channel and adapts its working prompt to that request. The hooks do not request a second generation or submit a new turn. The host's ordinary conversation storage rules still apply.
+
+Hook support and trust are controlled by the host. An unavailable or disabled hook leaves the manual prompt editor usable. Editable skill folders alone do not register lifecycle events.
+
 ## Choosing a workflow
 
 Choose a skill according to the decision you need to make.
 
+- **Prompt editing** produces a reusable instruction when the prompt itself is the requested deliverable. Keep a request to improve a prompt separate from permission to execute the task inside it.
 - **Planning** defines player actions, expected outcomes, and the conditions that must hold when an action is interrupted.
 - **Execution** starts with an existing plan and current project state. Separate prerequisite results from shared write targets. Recheck evidence when the build or runtime changes.
 - **Art direction** uses the project's visual language and separates permanent lettering from live interface values. Measure the canvas and visible shape independently because transparent margins can change their proportions.
@@ -35,4 +47,5 @@ The instructions work without the optional tools. When a check depends on an una
 2. Compare the version and plugin name in the [marketplace manifest](../.claude-plugin/marketplace.json) with the plugin manifest. Confirm that each skill name matches its folder and that its links resolve.
 3. Test a fresh installation and a repeat installation in isolated profiles. Check that every listed skill appears once and that each installed folder contains its supporting files.
 4. Check the installed copies without writing to them. Confirm that missing and edited files are reported. For a plugin installation, inspect a fresh session and compare its commands with the manifest.
-5. Verify changes in the environment that owns the behavior. A syntax check can catch a malformed script. Only a run in the target editor or game can confirm its runtime behavior.
+5. Check that each event appears once in the installed plugin. Inspect a local test request for a single copy of the matching guidance and an unchanged user message. Test follow-ups, exact-format requests, prompt-only edits and non-game requests independently. Check delegated scope separately.
+6. Verify changes in the environment that owns the behavior. A syntax check can catch a malformed script. Only a run in the target editor or game can confirm its runtime behavior.

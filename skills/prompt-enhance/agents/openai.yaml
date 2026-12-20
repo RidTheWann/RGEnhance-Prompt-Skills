@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prompt Enhance"
+  short_description: "Refine prompts in any domain while preserving intent"

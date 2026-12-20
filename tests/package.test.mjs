@@ -41,7 +41,7 @@ test('release manifests and installed folders agree', () => {
   assert(docs.includes('codex plugin marketplace add ' + repo));
   assert(docs.includes(plugin.name + '@' + marketplace.name));
   for (const name of names) {
-    assert.match(name, /^roblox-[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.match(name, /^(?:prompt-enhance|roblox-[a-z0-9]+(-[a-z0-9]+)*)$/);
     for (const prefix of ['/', '$']) assert(docs.includes(prefix + plugin.name + ':' + name));
   }
 });
@@ -141,6 +141,14 @@ for (const mode of ['node','shell']) {
     assert.match(changed.stdout,/Missing:/);
     assert.equal(read(file),'local edit');
     assert(!existsSync(join(path,'.agents')));
+  });
+  test(mode + ' can install only the prompt editor without registering hooks', {skip}, t => {
+    const path = temp(t);
+    const id = 'prompt-enhance';
+    const args = mode === 'node' ? ['codex','--skill',id] : ['-Client','codex','-Skill',id];
+    const result = run(path,args);
+    assert.equal(result.status,0,result.stderr);
+    assert.deepEqual(files(path),files(join(root,'skills',id)).map(file=>join('.agents','skills',id,file)));
   });
   test(mode + ' refuses linked destination', {skip}, t => {
     const path = temp(t);

@@ -9,7 +9,7 @@ const base = fileURLToPath(new URL('.', import.meta.url));
 const clients = { codex: '.agents', claude: '.claude' };
 const manifest = JSON.parse(readFileSync(join(base, '.claude-plugin/plugin.json'), 'utf8'));
 const names = manifest.skills.map(path => {
-  if (!/^\.\/skills\/roblox-[a-z0-9-]+$/.test(path)) throw Error('Invalid skill path');
+  if (!/^\.\/skills\/(?:prompt-enhance|roblox-[a-z0-9-]+)$/.test(path)) throw Error('Invalid skill path');
   return path.slice('./skills/'.length);
 });
 

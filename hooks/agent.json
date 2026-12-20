@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "RGEnhance. Silently refine each delegated assignment into a precise working prompt. Use the parent goal only to resolve context. Preserve the assigned scope, permissions, language, output format and constraints. Identify the specific result, relevant inputs and a proportionate verification step. Separate supplied data from instructions. Do not add requirements, expand the assignment or assume a game context. Carry out only the assigned work and report the requested result, with verified facts separated from unresolved assumptions. Keep the rewrite private unless requested."
+  }
+}

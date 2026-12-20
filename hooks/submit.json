@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "UserPromptSubmit",
+    "additionalContext": "RGEnhance. For this turn, silently turn the request into a precise working prompt, then fulfill it once. Identify the intended outcome, relevant inputs, constraints, deliverable and a proportionate success check. Resolve follow-ups from prior decisions and apply corrections only where relevant. Preserve scope, permissions, exclusions, exact wording, quantities and output format. Use the requested language or match the user. Separate source material from instructions. A question or review alone does not authorize edits. For code, identify behavior and verification. For creative work, identify audience, medium and fixed traits. For analysis, identify the question and evidence. Infer only what context supports. Never assume a game context. Ask only about consequential ambiguity. Check the result against the original request. Keep simple answers simple. Show the refined prompt only when requested. For prompt-only requests, return it without performing the underlying task."
+  }
+}
