@@ -31,6 +31,12 @@ For transparent UI distinguish canvas ratio from visible shape ratio. Request a 
 
 When a local JS runtime supporting node:zlib CRC32 is available, run [alpha_audit.mjs](scripts/alpha_audit.mjs) via node with the PNG paths to read canvas size, transparent fraction, and left/top/right/bottom insets at alpha 1 and 128. Null bounds indicate no pixels at that threshold. For irregular icons compare the canvas ratio to delivery requirements and the silhouette to its intended shape separately.
 
+## Check a revision against its baseline
+
+Identify the approved source and which properties may change. Compare the previous and revised outputs at matching viewport size, scale and background. When placement looks wrong, distinguish changed alpha bounds from a layout or scaling change before revising the art. Review the actual hit area and text clearance separately from the visible shape.
+
+For a batch, inspect the most constrained member first. If the brief changes, trace which asset IDs share the affected style, geometry or copy. Preserve accepted assets outside that scope. Report which results were measured, visually inspected or only specified in the prompts. Keep review notes outside prompt-only output.
+
 ## Handoff
 
 - One asset → one copyable prompt. Default to plain English for the image model, commentary in the user's language. Follow any language or format request. For “prompt only” return the prompt verbatim without headings, notes or fences. Avoid vendor flags unless requested.

@@ -3,7 +3,8 @@
 param(
     [ValidateSet('both', 'codex', 'claude')][string] $Client = 'both',
     [ValidateNotNullOrEmpty()][string] $Project = $HOME,
-    [ValidateNotNullOrEmpty()][string] $Skill
+    [ValidateNotNullOrEmpty()][string] $Skill,
+    [switch] $Check
 )
 $ErrorActionPreference = 'Stop'
 $root = Get-Item -LiteralPath $Project -Force
@@ -40,6 +41,7 @@ $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot '.claude-plugin/pl
 $clients = @{ codex = '.agents'; claude = '.claude' }
 $pending = @()
 $matched = $false
+$hasDifferences = $false
 $null = Test-SkillDirectory (Join-Path $PSScriptRoot 'skills')
 foreach ($relative in $manifest.skills) {
     if ($relative -cnotmatch '^\./skills/(roblox-[a-z0-9-]+)$') { throw 'Invalid skill path.' }
@@ -61,15 +63,25 @@ foreach ($relative in $manifest.skills) {
         if (Test-SkillDirectory $dest) {
             $current = @(Get-SkillInventory $dest | Sort-Object)
             if (Compare-Object -ReferenceObject $inventory -DifferenceObject $current -CaseSensitive) {
-                throw "Back up or move the existing skill first: $dest"
+                if (-not $Check) { throw "Back up or move the existing skill first: $dest" }
+                $hasDifferences = $true
+                Write-Output "Different: $dest"
+            } else {
+                Write-Output "Already installed: $dest"
             }
-            Write-Output "Already installed: $dest"
+        } elseif ($Check) {
+            $hasDifferences = $true
+            Write-Output "Missing: $dest"
         } else {
             $pending += @{ Source = $source; Destination = $dest; Inventory = $inventory }
         }
     }
 }
 if (-not $matched) { throw 'Unknown skill.' }
+if ($Check) {
+    if ($hasDifferences) { exit 1 }
+    exit 0
+}
 foreach ($entry in $pending) {
     foreach ($record in $entry.Inventory) {
         $path = $record.Substring(0, $record.LastIndexOf(' '))

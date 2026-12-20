@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox Execute"
+  short_description: "Run or resume a plan and verify each player outcome"

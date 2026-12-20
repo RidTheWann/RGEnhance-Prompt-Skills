@@ -36,6 +36,9 @@ test('release manifests and installed folders agree', () => {
   for (const key of ['name','version','description']) assert.equal(plugin[key], entry[key]);
   assert.deepEqual([...plugin.skills].sort(), readdirSync(join(root,'skills')).sort().map(n=>'./skills/'+n));
   const docs = read(join(root,'README.md'));
+  const repo = new URL(plugin.repository).pathname.slice(1);
+  assert(docs.includes('claude plugin install ' + plugin.name + ' --marketplace ' + repo));
+  assert(docs.includes('codex plugin marketplace add ' + repo));
   assert(docs.includes(plugin.name + '@' + marketplace.name));
   for (const name of names) {
     assert.match(name, /^roblox-[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -120,6 +123,25 @@ for (const mode of ['node','shell']) {
     assert.deepEqual(readdirSync(dir),[names.at(-1)]);
     assert(!existsSync(join(path,'.agents')));
   });
+  test(mode + ' checks selected copies without writing, including missing and edited files', {skip}, t => {
+    const path = temp(t);
+    const check = mode === 'node' ? '--check' : '-Check';
+    const inspect = () => run(path,[...single,check]);
+    const absent = inspect();
+    assert.equal(absent.status,1,absent.stderr);
+    assert.match(absent.stdout,/Missing:/);
+    assert.deepEqual(readdirSync(path),[]);
+    assert.equal(run(path,single).status,0);
+    assert.equal(inspect().status,0);
+    const file = join(path,'.claude','skills',names.at(-1),'SKILL.md');
+    writeFileSync(file,'local edit');
+    const changed = run(path,[check]);
+    assert.equal(changed.status,1,changed.stderr);
+    assert.match(changed.stdout,/Different:/);
+    assert.match(changed.stdout,/Missing:/);
+    assert.equal(read(file),'local edit');
+    assert(!existsSync(join(path,'.agents')));
+  });
   test(mode + ' refuses linked destination', {skip}, t => {
     const path = temp(t);
     const target = join(path,'target');
@@ -131,8 +153,26 @@ for (const mode of ['node','shell']) {
   });
 }
 
+test('the execution skill runs as an isolated editable copy', t => {
+  const path = temp(t);
+  const name = 'roblox-execute';
+  const cli = spawnSync(process.execPath,[join(root,'install.mjs'),'codex','--project',path,'--skill',name],{cwd:path,encoding:'utf8'});
+  assert.equal(cli.status,0,cli.stderr);
+  const skills = join(path,'.agents','skills');
+  assert.deepEqual(readdirSync(skills),[name]);
+  const script = join(skills,name,'scripts','check_plan.mjs');
+  const result = spawnSync(process.execPath,[script,'--help'],{cwd:path,encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/--complete/);
+});
+
 test('Luau action timeline', {skip: !available('luau',['--help'])}, () => {
   const result = spawnSync('luau',[join(root,'tests/clock.luau')],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+});
+
+test('Luau playtest observation', {skip: !available('luau',['--help'])}, () => {
+  const result = spawnSync('luau',[join(root,'tests/observe.luau')],{encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);
 });
 

@@ -1,6 +1,6 @@
-# Enhance Prompt Skills
+# RGEnhance Prompt Skills
 
-Six skills for planning, building, and testing Roblox games. Each skill works independently and uses the rules, assets, and conventions in your project.
+Eight skills for developing Roblox games, from the first design decision to a verified release. Each skill works on its own and uses the rules, assets, and conventions in your project.
 
 ## Install the plugin
 
@@ -9,13 +9,13 @@ Choose the installation commands for your application. The plugin requires no ad
 ### `claude`
 
 ```sh
-claude plugin install enhance --marketplace RidTheWann/Enhance-Prompt-Skills
+claude plugin install enhance --marketplace RidTheWann/RGEnhance-Prompt-Skills
 ```
 
 ### `codex`
 
 ```sh
-codex plugin marketplace add RidTheWann/Enhance-Prompt-Skills
+codex plugin marketplace add RidTheWann/RGEnhance-Prompt-Skills
 codex plugin add enhance@enhance-prompt-skills
 ```
 
@@ -26,11 +26,13 @@ Start with the task you want to complete. You can use any skill without running 
 | Task | `/` commands | `$` commands |
 | --- | --- | --- |
 | [Plan a feature](skills/roblox-plan/SKILL.md) and define what players should experience | `/enhance:roblox-plan` | `$enhance:roblox-plan` |
+| [Execute or resume a plan](skills/roblox-execute/SKILL.md) and check which work can proceed | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Prepare art prompts](skills/roblox-art-prompt/SKILL.md) and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
 | [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat, and effects | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
 | [Diagnose a bug](skills/roblox-debug/SKILL.md) and verify the fix | `/enhance:roblox-debug` | `$enhance:roblox-debug` |
 | [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |
-| [Review a change](skills/roblox-review/SKILL.md) against the brief and assess release risks | `/enhance:roblox-review` | `$enhance:roblox-review` |
+| [Review a change](skills/roblox-review/SKILL.md) or evaluate feedback against the brief | `/enhance:roblox-review` | `$enhance:roblox-review` |
+| [Prepare a release](skills/roblox-release/SKILL.md), assess rollback safety or hand off a build | `/enhance:roblox-release` | `$enhance:roblox-release` |
 
 ## Install editable copies offline
 
@@ -43,13 +45,15 @@ Extract the repository archive, open the extracted folder in a terminal, and run
 | Shell with `.ps1` support, version 5.1 or later | `.\install.ps1` |
 | `node` version 22 or later | `node install.mjs` |
 
-Both installers copy all six skills into your home directory for both applications by default. Use the following options to narrow the installation.
+Both installers copy all listed skills into your home directory for both applications by default. Use the following options to narrow the installation.
 
 | Scope | `install.ps1` | `install.mjs` |
 | --- | --- | --- |
 | One application | `-Client` followed by `codex` or `claude` | Pass `codex` or `claude` as the first argument |
 | One project | `-Project` followed by an existing directory | `--project` followed by an existing directory |
 | One skill | `-Skill` followed by the skill folder name | `--skill` followed by the skill folder name |
+
+To inspect editable copies without changing files, use `.\install.ps1 -Check` or `node install.mjs --check`. The same scope options apply. A successful check confirms that all selected copies match. Missing or modified copies produce an exit code of 1. This check covers editable copies only.
 
 The installers check every destination before copying files. They skip identical copies and stop if a local copy differs. To update a modified skill, move it outside the skills directory first, then reinstall and reapply any edits you want to keep.
 
@@ -59,6 +63,8 @@ If scripts are disabled, copy the desired folders from [skills](skills) into `.a
 
 | Tool | Purpose |
 | --- | --- |
+| [check_plan.mjs](skills/roblox-execute/scripts/check_plan.mjs) | Check [task dependencies](skills/roblox-execute/references/plan-format.md), shared write targets and evidence for a build. |
+| [ObserveUntil.luau](skills/roblox-playtest/scripts/ObserveUntil.luau) | Observe a state change until it matches, times out or is cancelled. |
 | [build_pack.mjs](skills/roblox-art-prompt/scripts/build_pack.mjs) | Turn a [structured brief](skills/roblox-art-prompt/references/packs.md) into a set of image prompts. |
 | [alpha_audit.mjs](skills/roblox-art-prompt/scripts/alpha_audit.mjs) | Measure canvas size, visible bounds, and transparency in PNG files. |
 | [blender_audit.py](skills/roblox-game-dev/scripts/blender_audit.py) | Inspect meshes, rigs, and timing inside the 3D editor. |

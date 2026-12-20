@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox Release"
+  short_description: "Check a build, plan recovery and hand off a release"

@@ -1,6 +1,6 @@
 {
   "name": "enhance-prompt-skills",
-  "description": "Roblox development and art skills maintained by RidTheWann.",
+  "description": "RGEnhance Prompt Skills for Roblox development and art.",
   "owner": {
     "name": "RidTheWann",
     "url": "https://github.com/RidTheWann"
@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "enhance",
-      "version": "3.0.0",
-      "description": "Plan, build, troubleshoot, playtest and review Roblox gameplay and visual assets.",
+      "version": "3.1.0",
+      "description": "Plan, implement, debug, playtest, review and release Roblox games and visual assets.",
       "source": "./",
       "category": "development"
     }

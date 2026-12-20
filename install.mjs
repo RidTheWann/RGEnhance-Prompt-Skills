@@ -33,12 +33,13 @@ function listFiles(root, dir = '') {
   return files.sort();
 }
 
-export function install(root, client = 'both', skill) {
+export function install(root, client = 'both', skill, check = false) {
   root = realpathSync(root);
   directory(root);
   if (client !== 'both' && !Object.hasOwn(clients, client)) throw Error('Unknown client');
   if (skill !== undefined && !names.includes(skill)) throw Error('Unknown skill');
   const pending = [];
+  let matches = true;
   for (const name of skill ? [skill] : names) {
     const source = join(base, 'skills', name);
     directory(join(base, 'skills'));
@@ -55,8 +56,12 @@ export function install(root, client = 'both', skill) {
         const current = listFiles(dest);
         const identical = current.length === files.length && files.every((file, i) =>
           file === current[i] && readFileSync(join(source, file)).equals(readFileSync(join(dest, file))));
-        if (!identical) throw Error('Back up or move the existing skill first: ' + dest);
-        console.log('Already installed: ' + dest);
+        if (!identical && !check) throw Error('Back up or move the existing skill first: ' + dest);
+        if (!identical) matches = false;
+        console.log((identical ? 'Already installed: ' : 'Different: ') + dest);
+      } else if (check) {
+        matches = false;
+        console.log('Missing: ' + dest);
       } else pending.push({source, dest});
     }
   }
@@ -65,20 +70,21 @@ export function install(root, client = 'both', skill) {
       filter: path => !path.endsWith('__pycache__') });
     console.log('Installed: ' + dest);
   }
+  return matches;
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const { values, positionals } = parseArgs({allowPositionals: true, options: {
-      project: {type:'string'}, user: {type:'boolean'}, skill: {type:'string'}, help: {type:'boolean'}
+      project: {type:'string'}, user: {type:'boolean'}, skill: {type:'string'}, check: {type:'boolean'}, help: {type:'boolean'}
     }});
     if (values.help) {
-      console.log('node install.mjs [both|codex|claude] [--project DIR | --user] [--skill NAME]');
+      console.log('node install.mjs [both|codex|claude] [--project DIR | --user] [--skill NAME] [--check]');
       console.log(names.join('\n'));
     } else {
       if (positionals.length > 1 || (values.user && values.project !== undefined) || values.project === '')
         throw Error('Invalid arguments. Use --help.');
-      install(values.project ?? homedir(), positionals[0], values.skill);
+      if (!install(values.project ?? homedir(), positionals[0], values.skill, values.check)) process.exitCode = 1;
     }
   } catch (err) {
     console.error(err.message);

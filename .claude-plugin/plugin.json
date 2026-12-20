@@ -1,19 +1,21 @@
 {
   "name": "enhance",
-  "version": "3.0.0",
-  "description": "Plan, build, troubleshoot, playtest and review Roblox gameplay and visual assets.",
+  "version": "3.1.0",
+  "description": "Plan, implement, debug, playtest, review and release Roblox games and visual assets.",
   "author": {
     "name": "RidTheWann",
     "url": "https://github.com/RidTheWann"
   },
-  "repository": "https://github.com/RidTheWann/Enhance-Prompt-Skills",
+  "repository": "https://github.com/RidTheWann/RGEnhance-Prompt-Skills",
   "license": "MIT",
   "skills": [
     "./skills/roblox-art-prompt",
     "./skills/roblox-debug",
+    "./skills/roblox-execute",
     "./skills/roblox-game-dev",
     "./skills/roblox-plan",
     "./skills/roblox-playtest",
+    "./skills/roblox-release",
     "./skills/roblox-review"
   ]
 }

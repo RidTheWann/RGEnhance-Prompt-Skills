@@ -27,6 +27,14 @@ Read the request, changed files and relevant tests. Identify which result the pl
 4. For intermittent or performance issues, report the workload, sample size, spread and outliers under comparable conditions. Reuse project targets. Report measurements without inventing a pass threshold.
 5. Restore temporary settings. Keep live purchases, public releases and real player data outside the test.
 
+## Observe state changes
+
+Identify the operation and starting state before triggering it. For brief events, connect a listener first and retain a bounded count or sequence. Disconnect on success, failure, cancellation and timeout. For persistent state, observe the specific condition until the project deadline. Check that an earlier action cannot satisfy a later test. For an absence claim, observe the entire risk interval and confirm the trigger reached the system under test.
+
+The optional [ObserveUntil module](scripts/ObserveUntil.luau) samples persistent state. Supply a monotonic `now` clock in seconds, a nonblocking `read` returning a match boolean and sanitized detail string, and a `step` function that yields or advances the test clock within the remaining seconds. Set a finite `timeout` and a positive integer `maxSamples`. An optional nonblocking `cancelled` predicate stops obsolete work. The caller must ensure each callback returns.
+
+Read `status`, `elapsed`, `samples` and `last`. Only `matched` confirms the condition at a sample. A `timeout` means the condition was not observed within the window. Treat `limit` and `cancelled` as incomplete observations. A sampled value cannot prove that a short-lived event never occurred.
+
 ## Verdict
 
 Report each requirement as passed, failed, blocked or untested with its actual evidence. Link failures to a reproducible trigger, expected result and first observed mismatch. If asked to repair, use roblox-debug when present, then rerun the original failing path and adjacent behavior. Otherwise stop at the findings. Preserve unresolved host checks in a short handoff.
