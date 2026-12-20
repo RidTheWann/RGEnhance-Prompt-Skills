@@ -2,10 +2,41 @@
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+
+def topology(mesh):
+    """Count faces over four sides, vertices in no face and edges shared by no face or more than two."""
+    used = set()
+    faces_per_edge = Counter()
+    for polygon in mesh.polygons:
+        used.update(polygon.vertices)
+        faces_per_edge.update(polygon.edge_keys)
+    return {
+        "ngons": sum(len(polygon.vertices) > 4 for polygon in mesh.polygons),
+        "loose_vertices": len(mesh.vertices) - len(used),
+        "non_manifold_edges": sum(faces_per_edge[edge.key] not in (1, 2) for edge in mesh.edges),
+    }
+
+
+def deform_groups(obj):
+    """Indices of vertex groups named after deforming bones of the object's armature modifiers."""
+    bones = set()
+    for modifier in obj.modifiers:
+        rig = getattr(modifier, "object", None) if modifier.type == "ARMATURE" else None
+        if rig is not None and rig.type == "ARMATURE":
+            bones.update(bone.name for bone in rig.data.bones if bone.use_deform)
+    return {group.index for group in obj.vertex_groups if group.name in bones}
+
+
+def influences(mesh, groups):
+    """Largest number of weighted deform groups on one vertex, and vertices above four."""
+    counts = [sum(g.group in groups and g.weight > 0 for g in vertex.groups) for vertex in mesh.vertices]
+    return {"max_influences": max(counts, default=0), "over_4_influences": sum(c > 4 for c in counts)}
 
 
 def inspect_mesh(obj, graph):
@@ -31,6 +62,8 @@ def inspect_mesh(obj, graph):
                 m.object.name if m.object else None
                 for m in obj.modifiers if m.type == "ARMATURE"
             ],
+            **topology(mesh),
+            **influences(mesh, deform_groups(obj)),
         }
     finally:
         evaluated.to_mesh_clear()

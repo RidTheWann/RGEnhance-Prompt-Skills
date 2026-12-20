@@ -5,6 +5,7 @@ import {existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, s
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(path, 'utf8');
@@ -197,6 +198,51 @@ test('editor script syntax', () => {
   assert.equal(result.status,0,result.stderr);
 });
 
+test('composition audit reports source frame rates and mismatches', () => {
+  const context = vm.createContext({});
+  vm.runInContext(`
+    function Item(props) { for (var key in props) this[key] = props[key]; }
+    function CompItem(props) { Item.call(this, props); }
+    function FootageItem(props) { Item.call(this, props); }
+    function AVLayer(props) { Item.call(this, props); }
+    var written = null;
+    function File(path) { this.fsName = path; this.name = path; this.exists = false; }
+    File.prototype.open = function () { return true; };
+    File.prototype.write = function (text) { written = text; return true; };
+    File.prototype.close = function () {};
+    File.saveDialog = function () { return new File('report.tsv'); };
+    function alert(message) { throw new Error(message); }
+    function layer(source) {
+      return new AVLayer({name: 'L', enabled: true, inPoint: 0, outPoint: 2, stretch: 100, timeRemapEnabled: false, source: source});
+    }
+    var layers = [
+      layer(new FootageItem({frameRate: 24, footageMissing: false, mainSource: {isStill: false}})),
+      layer(new FootageItem({frameRate: 0, footageMissing: false, mainSource: {isStill: true}})),
+      layer(new CompItem({frameRate: 30})),
+      {name: 'Camera', enabled: true, inPoint: 0, outPoint: 2, stretch: 100},
+      layer(new FootageItem({frameRate: 29.97, footageMissing: false, mainSource: {isStill: false}}))
+    ];
+    var app = {project: {activeItem: new CompItem({name: 'Main', width: 1920, height: 1080, pixelAspect: 1,
+      frameRate: 30, frameDuration: 1 / 30, displayStartTime: 0, duration: 2, workAreaStart: 0,
+      workAreaDuration: 2, numLayers: layers.length, markerProperty: null,
+      layer: function (i) { return layers[i - 1]; }})}};
+  `, context);
+  vm.runInContext(read(join(root,'skills/roblox-game-dev/scripts/comp_audit.jsx')), context);
+  const rows = context.written.trimEnd().split('\n');
+  for (const line of ['comp\t0\tframeRate\t30', 'layer\t1\tmissingFootage\tfalse', 'layer\t1\ttimeRemap\tfalse',
+    'layer\t1\tsourceFrameRate\t24', 'layer\t1\tframeRateMismatch\t24 vs 30', 'layer\t3\tsourceFrameRate\t30',
+    'layer\t5\tframeRateMismatch\t29.97 vs 30']) assert(rows.includes(line), line);
+  assert(!rows.some(line => /^layer\t2\t(sourceFrameRate|frameRateMismatch)/.test(line)));
+  assert(!rows.some(line => /^layer\t[34]\tframeRateMismatch/.test(line)));
+  assert.equal(rows.filter(line => line.includes('frameRateMismatch')).length, 2);
+});
+
+test('mesh audit counts topology and skin influences without Blender', {skip: !available('python3',['--version'])}, () => {
+  const result = spawnSync('python3',['-I','-B',join(root,'tests/mesh_audit.py')],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stdout.trim(),'ok');
+});
+
 test('mesh report and overwrite protection', {skip: !available('blender',['--version'])}, t => {
   const report = join(temp(t),'mesh.json');
   const run = () => spawnSync('blender',['-b','--factory-startup','--disable-autoexec','--python-exit-code','1',
@@ -206,5 +252,7 @@ test('mesh report and overwrite protection', {skip: !available('blender',['--ver
   const data = JSON.parse(read(report));
   assert(data.triangles > 0);
   assert.equal(data.triangles,data.meshes.reduce((sum,m)=>sum+m.triangles,0));
+  for (const mesh of data.meshes) for (const key of ['ngons','loose_vertices','non_manifold_edges','max_influences','over_4_influences'])
+    assert(Number.isInteger(mesh[key]) && mesh[key] >= 0, key);
   assert.notEqual(run().status,0);
 });

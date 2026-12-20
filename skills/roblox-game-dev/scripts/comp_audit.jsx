@@ -46,6 +46,13 @@
             source = layer.source;
             if (source instanceof FootageItem) row("layer", i, "missingFootage", source.footageMissing);
             row("layer", i, "timeRemap", layer.timeRemapEnabled);
+            if ((source instanceof FootageItem || source instanceof CompItem) && source.frameRate > 0 &&
+                    !(source.mainSource && source.mainSource.isStill)) {
+                row("layer", i, "sourceFrameRate", source.frameRate);
+                if (Math.abs(source.frameRate - comp.frameRate) > 0.001) {
+                    row("layer", i, "frameRateMismatch", source.frameRate + " vs " + comp.frameRate);
+                }
+            }
         }
     }
     output.encoding = "UTF-8";
