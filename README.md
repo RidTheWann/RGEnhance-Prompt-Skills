@@ -1,16 +1,36 @@
 # RGEnhance Prompt Skills
 
-RGEnhance helps the active agent clarify each request before answering. It works across subjects and languages. The plugin also includes a general prompt editor and eight specialized skills for Roblox development.
+RGEnhance helps the active agent turn each request into a clear working brief before it answers. It works across subjects and languages. The plugin also includes two prompt skills, an editor and an evaluator, and eight specialized skills for Roblox development.
 
 ## Automatic prompt enhancement
 
-With the plugin enabled and its hooks trusted, send a request normally. The agent uses your current message, prior decisions and constraints to identify the intended outcome, deliverable and relevant checks. It gives you the requested result by default. Use [Prompt Enhance](skills/prompt-enhance/SKILL.md) when you want the revised prompt itself.
+With the plugin enabled and its hooks trusted, send a request normally. The agent uses your current message, prior decisions and constraints to identify the intended outcome, deliverable and relevant checks, then gives you the requested result. Use [Prompt Enhance](skills/prompt-enhance/SKILL.md) when you want the revised prompt itself.
 
-The [submission hook](hooks/submit.json) adds guidance alongside your original message. The [subagent hook](hooks/agent.json) applies the same principle to the subagent's assigned scope at startup. The hooks read only bundled instructions. They do not log prompts, modify messages, start other agents or call another model. The active model performs the refinement in its own response. Results depend on the model and the context available to it.
+Three hooks supply the guidance, each sized to what it has to say:
+
+- **Session start.** When a session starts, resumes, is cleared or is compacted, the [session protocol](hooks/session.json) explains once how to turn each request into a brief.
+- **Each message.** The [turn guidance](hooks/submit.json) adds a short reminder alongside your original message. A short single-line follow-up gets a one-line reminder instead. When a message contains error output, a long paste, links or attached files, a matching cue is added, such as finding the first real failure in a log.
+- **Each subagent.** The [assignment guidance](hooks/agent.json) keeps a delegated agent to its assigned scope, with an extra cue when its role is exploring, planning, reviewing or testing.
+
+Start a message with `*` to send it without guidance for that turn. Slash commands and messages the host generates itself also pass without guidance.
+
+The hooks do not modify, log, store or send your messages. The hook engine reads the host's hook input only to classify the message as described above, and copies no part of it into the guidance. The hooks start no other agents and call no other model: the active model does the refinement in its own response. Results depend on the model and the context available to it.
+
+### Control the guidance
+
+Set `RGENHANCE_MODE` in the environment that starts Claude Code or Codex.
+
+| Value | Session start | Each message | Subagents |
+| --- | --- | --- | --- |
+| `full` (default) | Protocol | Reminder and cues | Assignment and role cue |
+| `lite` | Nothing | One-line reminder | Assignment only |
+| `off` | Nothing | Nothing | Nothing |
+
+For example, `RGENHANCE_MODE=lite claude` starts a lighter session. The modes, the `*` prefix and the adaptation to each message need `node` on the `PATH`. Without `node`, each hook prints its packaged guidance unchanged: the protocol at session start, the reminder on every message and the assignment guidance for subagents.
 
 ## Install the plugin
 
-Choose the installation commands for your application. The plugin requires no additional runtime or package installation. Start a new session after installing it.
+Choose the installation commands for your application. The plugin requires no package installation. Start a new session after installing it.
 
 ### `claude`
 
@@ -27,7 +47,9 @@ codex plugin add enhance@enhance-prompt-skills
 
 ### Activate the hooks
 
-Open `/hooks` in a new session. Check that `UserPromptSubmit` and `SubagentStart` appear under `enhance`. In Codex, review and trust both entries before use. An updated hook may require another review. If the host disables hooks, the individual skills remain available. Disable the hooks in the host or disable the plugin to stop automatic refinement.
+Open `/hooks` in a new session. Check that `SessionStart`, `UserPromptSubmit` and `SubagentStart` appear under `enhance`. In Codex, review and trust all three entries before use. Codex asks again whenever a hook command changes, including after the update to version 4. If the host disables hooks, the individual skills remain available. To stop automatic refinement, set `RGENHANCE_MODE=off`, disable the hooks in the host or disable the plugin.
+
+On Windows, Codex runs the PowerShell form of each hook, and Claude Code runs hook commands in Git Bash when it is installed. Both forms fall back to the packaged guidance when `node` is missing. If the hooks do not run, check that Git for Windows is installed and start a new session.
 
 ### Update an existing installation
 
@@ -54,12 +76,12 @@ Start with the task you want to complete. You can use any skill without running 
 | [Refine a prompt](skills/prompt-enhance/SKILL.md) for any subject and return the rewritten text | `/enhance:prompt-enhance` | `$enhance:prompt-enhance` |
 | [Evaluate prompts](skills/prompt-eval/SKILL.md) with test cases, A/B comparison and a regression report | `/enhance:prompt-eval` | `$enhance:prompt-eval` |
 | [Plan a feature](skills/roblox-plan/SKILL.md) and define what players should experience | `/enhance:roblox-plan` | `$enhance:roblox-plan` |
-| [Execute or resume a plan](skills/roblox-execute/SKILL.md) and check which work can proceed | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
+| [Execute or resume a plan](skills/roblox-execute/SKILL.md) and see which work can proceed now and in later batches | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Prepare art prompts](skills/roblox-art-prompt/SKILL.md) and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
-| [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat, and effects | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
+| [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat and effects against current engine APIs | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
 | [Diagnose a bug](skills/roblox-debug/SKILL.md) and verify the fix | `/enhance:roblox-debug` | `$enhance:roblox-debug` |
-| [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |
-| [Review a change](skills/roblox-review/SKILL.md) or evaluate feedback against the brief | `/enhance:roblox-review` | `$enhance:roblox-review` |
+| [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices, including a live Studio session | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |
+| [Review a change](skills/roblox-review/SKILL.md), including AI-written code, or evaluate feedback against the brief | `/enhance:roblox-review` | `$enhance:roblox-review` |
 | [Prepare a release](skills/roblox-release/SKILL.md), assess rollback safety or hand off a build | `/enhance:roblox-release` | `$enhance:roblox-release` |
 
 ## Install editable copies offline
@@ -91,13 +113,16 @@ If scripts are disabled, copy the desired folders from [skills](skills) into `.a
 
 | Tool | Purpose |
 | --- | --- |
-| [check_plan.mjs](skills/roblox-execute/scripts/check_plan.mjs) | Check [task dependencies](skills/roblox-execute/references/plan-format.md), shared write targets and evidence for a build. |
+| [lint_prompt.mjs](skills/prompt-enhance/scripts/lint_prompt.mjs) | Flag [common prompt defects](skills/prompt-enhance/references/lint.md) such as placeholders, conflicting rules, shouted emphasis and secrets. |
+| [grade.mjs](skills/prompt-eval/scripts/grade.mjs) | Grade [prompt test results](skills/prompt-eval/references/suite-format.md) against their checks and compare two versions case by case. |
+| [check_plan.mjs](skills/roblox-execute/scripts/check_plan.mjs) | Check [task dependencies](skills/roblox-execute/references/plan-format.md), shared write targets and evidence for a build, and group the remaining work into batches. |
 | [ObserveUntil.luau](skills/roblox-playtest/scripts/ObserveUntil.luau) | Observe a state change until it matches, times out or is cancelled. |
-| [build_pack.mjs](skills/roblox-art-prompt/scripts/build_pack.mjs) | Turn a [structured brief](skills/roblox-art-prompt/references/packs.md) into a set of image prompts. |
-| [alpha_audit.mjs](skills/roblox-art-prompt/scripts/alpha_audit.mjs) | Measure canvas size, visible bounds, and transparency in PNG files. |
-| [blender_audit.py](skills/roblox-game-dev/scripts/blender_audit.py) | Inspect meshes, rigs, and timing inside the 3D editor. |
-| [comp_audit.jsx](skills/roblox-game-dev/scripts/comp_audit.jsx) | Report composition timing, markers, and layer properties. |
+| [build_pack.mjs](skills/roblox-art-prompt/scripts/build_pack.mjs) | Turn a [structured brief](skills/roblox-art-prompt/references/packs.md) into a set of image prompts with exclusions, reference roles and lettering warnings. |
+| [alpha_audit.mjs](skills/roblox-art-prompt/scripts/alpha_audit.mjs) | Measure canvas size, visible bounds and transparency in PNG files, with [surface checks](skills/roblox-art-prompt/references/audit.md) for fringes, slicing, circle masks and tiling. |
+| [blender_audit.py](skills/roblox-game-dev/scripts/blender_audit.py) | Inspect meshes, topology, skin weights, rigs and timing inside the 3D editor. |
+| [comp_audit.jsx](skills/roblox-game-dev/scripts/comp_audit.jsx) | Report composition timing, markers, layer properties and frame-rate mismatches. |
 | [ActionClock.luau](skills/roblox-game-dev/scripts/ActionClock.luau) | Schedule and cancel events during a gameplay action. |
+| [Trace.luau](skills/roblox-debug/scripts/Trace.luau) | Keep a bounded, ordered record of one operation across stages while debugging. |
 
 The `.mjs` tools use `node` 22 or later with no additional packages. Editor scripts run inside their respective applications. Installing the plugin does not upload assets, purchase items, or publish a game.
 

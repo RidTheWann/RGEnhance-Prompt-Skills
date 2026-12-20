@@ -296,3 +296,21 @@ test('the PowerShell variant runs the engine, or writes the packaged file withou
     assert.equal(without.stdout,raw('hooks/' + file + '.json'),event);
   }
 });
+
+test('the design notes quote current guidance sizes and the README documents the controls', () => {
+  const roles = Object.values(cues.agent).map(cue => lines(agentCore,cue).length);
+  const every = lines(core,cues.submit.logs,cues.submit.paste,cues.submit.links,cues.submit.files);
+  const rows = [
+    ['Session start, resume, clear, compaction or fork', session.length],
+    ['Ordinary turn', core.length],
+    ['Turn with all four cues', every.length],
+    ['Short follow-up, or any turn in lite mode', cues.brief.length],
+    ['Starred message, slash command or host event', 0],
+    ['Subagent', agentCore.length],
+    ['Subagent with a role cue, longest', Math.max(...roles)]
+  ];
+  const design = raw('docs/design.md');
+  for (const [label, size] of rows) assert(design.includes('| ' + label + ' | ' + size + ' |'), label);
+  const readme = raw('README.md');
+  for (const word of ['RGENHANCE_MODE','`full`','`lite`','`off`','`*`']) assert(readme.includes(word), word);
+});
