@@ -13,6 +13,7 @@
   },
   "skills": [
     "./skills/prompt-enhance",
+    "./skills/prompt-eval",
     "./skills/roblox-art-prompt",
     "./skills/roblox-debug",
     "./skills/roblox-execute",

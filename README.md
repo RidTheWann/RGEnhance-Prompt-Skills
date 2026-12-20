@@ -52,6 +52,7 @@ Start with the task you want to complete. You can use any skill without running 
 | Task | `/` commands | `$` commands |
 | --- | --- | --- |
 | [Refine a prompt](skills/prompt-enhance/SKILL.md) for any subject and return the rewritten text | `/enhance:prompt-enhance` | `$enhance:prompt-enhance` |
+| [Evaluate prompts](skills/prompt-eval/SKILL.md) with test cases, A/B comparison and a regression report | `/enhance:prompt-eval` | `$enhance:prompt-eval` |
 | [Plan a feature](skills/roblox-plan/SKILL.md) and define what players should experience | `/enhance:roblox-plan` | `$enhance:roblox-plan` |
 | [Execute or resume a plan](skills/roblox-execute/SKILL.md) and check which work can proceed | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Prepare art prompts](skills/roblox-art-prompt/SKILL.md) and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prompt Eval"
+  short_description: "Test and compare prompts on real cases with a graded report"

@@ -41,7 +41,7 @@ test('release manifests and installed folders agree', () => {
   assert(docs.includes('codex plugin marketplace add ' + repo));
   assert(docs.includes(plugin.name + '@' + marketplace.name));
   for (const name of names) {
-    assert.match(name, /^(?:prompt-enhance|roblox-[a-z0-9]+(-[a-z0-9]+)*)$/);
+    assert.match(name, /^(?:prompt|roblox)-[a-z0-9]+(-[a-z0-9]+)*$/);
     for (const prefix of ['/', '$']) assert(docs.includes(prefix + plugin.name + ':' + name));
   }
 });
@@ -52,6 +52,7 @@ test('entry metadata parses and each guide is reachable without a sibling skill'
     const entry = join(dir, 'SKILL.md');
     const head = read(entry).replaceAll('\r\n','\n').match(/^---\nname: ([a-z0-9-]+)\ndescription: (".*")\n---\n/);
     assert(head, name);
+    assert(read(entry).split('\n').length <= 500, name + ' entry stays under 500 lines');
     assert.equal(head[1], name);
     const description = JSON.parse(head[2]);
     assert(description.trim() && description.length <= 1024);

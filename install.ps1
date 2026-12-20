@@ -44,7 +44,7 @@ $matched = $false
 $hasDifferences = $false
 $null = Test-SkillDirectory (Join-Path $PSScriptRoot 'skills')
 foreach ($relative in $manifest.skills) {
-    if ($relative -cnotmatch '^\./skills/(prompt-enhance|roblox-[a-z0-9-]+)$') { throw 'Invalid skill path.' }
+    if ($relative -cnotmatch '^\./skills/(prompt-[a-z0-9-]+|roblox-[a-z0-9-]+)$') { throw 'Invalid skill path.' }
     $name = $Matches[1]
     if ($Skill -and $Skill -cne $name) { continue }
     $matched = $true
