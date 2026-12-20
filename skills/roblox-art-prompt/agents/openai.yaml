@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox Art Prompt"
+  short_description: "Turn Roblox art briefs into consistent 2D prompts"

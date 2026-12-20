@@ -1,0 +1,3 @@
+interface:
+  display_name: "Roblox Playtest"
+  short_description: "Test player behavior across builds, devices and clients"
