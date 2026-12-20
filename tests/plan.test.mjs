@@ -104,3 +104,61 @@ test('CLI checks only its input, with separate exit codes for incomplete and inv
   assert.equal(run().status,2);
   assert.equal(run('--wrong').status,2);
 });
+
+test('waves order a diamond by dependency level and next takes the task most work depends on', () => {
+  const input = plan(task('x'), task('d',['b','c']), task('c',['a']), task('b',['a']), task('a'));
+  let r = checkPlan(input);
+  assert.deepEqual(r.waves, [['a','x'],['c','b'],['d']]);
+  assert.equal(r.next, 'a');
+  input.tasks[4] = done(input.tasks[4]);
+  r = checkPlan(input);
+  assert.deepEqual(r.waves, [['c','b','x'],['d']]);
+  assert.equal(r.next, 'c');
+});
+
+test('write conflicts split a level into batches, active work first, and next avoids active writers', () => {
+  const input = plan(task('a',[],['studio/rig']), task('b',[],['studio/rig/arm']), task('c',[],['ui']),
+    {...task('e',[],['studio/rig']),status:'active'}, task('f',['a']), task('h',['a']));
+  let r = checkPlan(input);
+  assert.deepEqual(r.waves, [['e','c'],['a'],['b'],['f','h']]);
+  assert.equal(r.next, 'c');
+  input.tasks[3] = done(input.tasks[3]);
+  r = checkPlan(input);
+  assert.deepEqual(r.waves, [['a','c'],['b'],['f','h']]);
+  assert.equal(r.next, 'a');
+});
+
+test('work behind a blocked task stays out of waves and does not raise next', () => {
+  const input = plan({...task('b'),status:'blocked',reason:'access'}, task('y'), task('a'),
+    task('c',['b']), task('d',['c']), task('z1',['y','b']), task('z2',['y','b']), task('e',['a']));
+  const r = checkPlan(input);
+  assert.deepEqual(r.waves, [['a','y'],['e']]);
+  assert.equal(r.next, 'a');
+});
+
+test('next can be a completed task to recheck and is null when nothing can start', () => {
+  let r = checkPlan(plan(task('c'), done(task('a')), task('b',['a'])), 'v3');
+  assert.deepEqual(r.recheck.map(x => x.id), ['a']);
+  assert.deepEqual(r.waves, [['a','c'],['b']]);
+  assert.equal(r.next, 'a');
+  r = checkPlan(plan({...task('a'),status:'active'}, task('b',['a'])));
+  assert.deepEqual([r.waves, r.next], [[['a'],['b']], null]);
+  r = checkPlan(plan(done(task('a'))));
+  assert.deepEqual([r.waves, r.next], [[], null]);
+});
+
+test('waves and next extend the earlier report without changing it', () => {
+  const failed = done(task('g'));
+  failed.evidence[0].result = 'fail';
+  const input = plan(task('d',['a','b','c'],['ui/hud']), {...task('b'),status:'blocked',reason:'access'},
+    done(task('a')), {...task('c',['a'],['studio/rig']),status:'active'}, task('e',['a'],['studio/rig/arm']),
+    task('f',[],['ui']), failed);
+  const r = checkPlan(input);
+  assert.deepEqual(Object.keys(r), ['revision','complete','verified','ready','active','blocked','waiting',
+    'recheck','conflicts','waves','next']);
+  assert.deepEqual(r, {revision:'v2', complete:false, verified:['a'], ready:['e','f'], active:['c'],
+    blocked:[{id:'b',reason:'access'}], waiting:[{id:'d',on:['b','c']}],
+    recheck:[{id:'g',checks:[{check:'g',reason:'fail'}]}],
+    conflicts:[{tasks:['c','e'],resources:['studio/rig/arm']}],
+    waves:[['c','f','g'],['e']], next:'f'});
+});

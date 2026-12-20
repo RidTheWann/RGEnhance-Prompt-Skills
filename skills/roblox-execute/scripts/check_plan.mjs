@@ -93,23 +93,68 @@ function evaluate(tasks, issues) {
     }
     throw Error('Dependency cycle: ' + [...path.keys()].slice(path.get(id)).concat(id).join(' -> '));
   }
-  return verified;
+  return {verified, order:queue};
+}
+
+// Equal keys and parent paths overlap; the deeper key names the shared resource.
+function overlap(a, b) {
+  const shared = new Set();
+  for (const x of a.writes) for (const y of b.writes) {
+    if (x === y || x.startsWith(y + '/')) shared.add(x);
+    else if (y.startsWith(x + '/')) shared.add(y);
+  }
+  return [...shared];
 }
 
 function conflicts(candidates) {
   const pairs = [];
   for (const [i, a] of candidates.entries()) {
     for (let j = i + 1; j < candidates.length; j++) {
-      const b = candidates[j];
-      const overlap = new Set();
-      for (const x of a.writes) for (const y of b.writes) {
-        if (x === y || x.startsWith(y + '/')) overlap.add(x);
-        else if (y.startsWith(x + '/')) overlap.add(y);
-      }
-      if (overlap.size) pairs.push({tasks:[a.id, b.id], resources:[...overlap]});
+      const resources = overlap(a, candidates[j]);
+      if (resources.length) pairs.push({tasks:[a.id, candidates[j].id], resources});
     }
   }
   return pairs;
+}
+
+// Order the unverified work. Tasks held by a blocked task wait for the blocker and are left out.
+// Each dependency level becomes batches with disjoint write scopes: active work first, then the
+// tasks the most remaining work depends on, then input order.
+function schedule(tasks, order, verified) {
+  const level = new Map();
+  const held = new Set();
+  for (const task of order) {
+    if (verified.has(task.id)) continue;
+    if (task.status === 'blocked' || task.needs.some(id => held.has(id))) held.add(task.id);
+    else level.set(task.id, 1 + Math.max(-1, ...task.needs.filter(id => level.has(id)).map(id => level.get(id))));
+  }
+  const below = new Map([...level.keys()].map(id => [id, new Set()]));
+  for (const task of [...order].reverse()) {
+    if (!level.has(task.id)) continue;
+    for (const id of task.needs.filter(id => level.has(id))) {
+      below.get(id).add(task.id);
+      for (const later of below.get(task.id)) below.get(id).add(later);
+    }
+  }
+  const rank = new Map([...tasks.keys()].map((id, i) => [id, i]));
+  const first = (a, b) => (b.status === 'active') - (a.status === 'active')
+    || below.get(b.id).size - below.get(a.id).size || rank.get(a.id) - rank.get(b.id);
+  const levels = [];
+  for (const [id, n] of level) (levels[n] ??= []).push(tasks.get(id));
+  const waves = [];
+  for (const group of levels) {
+    const batches = [];
+    for (const task of group.sort(first)) {
+      const batch = batches.find(batch => batch.every(other => !overlap(task, other).length));
+      if (batch) batch.push(task);
+      else batches.push([task]);
+    }
+    waves.push(...batches.map(batch => batch.map(task => task.id)));
+  }
+  const writers = [...tasks.values()].filter(task => task.status === 'active');
+  const startable = (levels[0] ?? []).filter(task => task.status !== 'active'
+    && writers.every(writer => !overlap(task, writer).length));
+  return {waves, next:startable.sort(first)[0]?.id ?? null};
 }
 
 export function checkPlan(plan, revision) {
@@ -140,7 +185,7 @@ export function checkPlan(plan, revision) {
     issues.set(id, inspectEvidence(task, requirements, revision));
   }
   for (const id of requirements.keys()) expect(coverage.has(id), 'Unassigned requirement ' + id);
-  const verified = evaluate(tasks, issues);
+  const {verified, order} = evaluate(tasks, issues);
   const result = {revision, complete:verified.size === tasks.size, verified:[], ready:[], active:[],
     blocked:[], waiting:[], recheck:[]};
   const candidates = [];
@@ -155,7 +200,7 @@ export function checkPlan(plan, revision) {
     else result.ready.push(id);
     if (status === 'active' || (!on.length && (status === undefined || status === 'pending'))) candidates.push(task);
   }
-  return {...result, conflicts:conflicts(candidates)};
+  return {...result, conflicts:conflicts(candidates), ...schedule(tasks, order, verified)};
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

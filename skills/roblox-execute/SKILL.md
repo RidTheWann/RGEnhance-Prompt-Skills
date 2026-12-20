@@ -19,7 +19,7 @@ Pick the ready outcome that resolves the most consequential uncertainty or enabl
 
 Serialize edits sharing a target, a live editor session or a mutable test store. Separate workspaces isolate files only. Check sync roots and service configuration before running concurrent tests. Use existing project isolation if needed. Never create a new branch, worker or public ticket solely because a task list exists.
 
-For a structured plan, the optional [plan checker](scripts/check_plan.mjs) can find missing coverage, stale checks, conflicts and available tasks. See the [input and report fields](references/plan-format.md). Do not require conversion or a tool installation for an ordinary plan.
+For a structured plan, the optional [plan checker](scripts/check_plan.mjs) can find missing coverage, stale checks, conflicts and available tasks, propose the next task and group the remaining work into batches that can run together. See the [input and report fields](references/plan-format.md). Do not require conversion or a tool installation for an ordinary plan.
 
 ## Implement one observable change
 

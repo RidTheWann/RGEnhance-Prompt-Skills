@@ -8,7 +8,7 @@ Run `node check_plan.mjs FILE` from the skill's scripts directory. The [checker]
 | --- | --- |
 | `revision` | Identifier for the build under test, including relevant unsaved changes, assets and configuration. Change it when any of those inputs change. |
 | `requirements` | Nonempty array of objects with a unique `id`, observable `expect` and exact `environment` label. Split observations requiring different environments. |
-| `tasks` | Nonempty array of work items. Order controls display only. |
+| `tasks` | Nonempty array of work items. Order controls display and breaks ties in `waves` and `next`. |
 
 Use ASCII letters, digits, dots, underscores or hyphens in IDs. Start with an ASCII letter or digit. IDs are case sensitive. Each list of keys must be free of duplicates.
 
@@ -31,6 +31,8 @@ Use `--revision BUILD` to compare observations against a build selected independ
 - `ready` and `active` contain pending and in-progress tasks with verified prerequisites. A `conflicts` entry identifies intersecting write scopes among ready tasks and all declared active writers. Equal keys and parent paths overlap. Resolve aliases manually before scheduling.
 - `blocked` gives explicit reasons. `waiting` names unverified prerequisites. A completed task may return to waiting if an earlier result expires.
 - `recheck` explains missing, stale, mismatched or unsuccessful observations on otherwise eligible completed tasks.
+- `waves` lists the remaining work as batches to run in order. A task appears after every batch holding one of its unverified prerequisites, and tasks in one batch have no overlapping write scopes. Within a dependency level, active tasks come first, then the tasks the most remaining work depends on. Blocked tasks and everything that depends on them are left out until the blocker is resolved. Completed tasks awaiting a recheck are included.
+- `next` names one task to start now: a ready task, or a completed task to recheck, whose prerequisites are verified and whose write scopes do not overlap an active task. Among those it picks the one the most remaining work depends on, directly or through other tasks, not counting work held by a blocked task. It is `null` when nothing can start. Treat it as a proposal and weigh it against risk and open decisions.
 - `verified` requires a done status, verified prerequisites and a passing observation in the required environment on the selected revision for every assigned check. `complete` requires every task to qualify. Inspect the evidence yourself. The checker cannot establish whether an observation is true or meets its expectation.
 
 A valid report exits with status 0. Add `--complete` to exit with status 1 on unfinished work. Invalid arguments, unreadable input and invalid plans exit with status 2.
