@@ -36,6 +36,20 @@ The table lists the characters of guidance each case adds, as the engine compose
 
 The previous version added the same 982 characters to every submission, host events included, and 579 to every subagent. Moving the shared rules into the session protocol makes an ordinary turn about 40 percent smaller, so a session sends less in total after its sixth ordinary turn, and sooner when it has short follow-ups or host events. The tests also hold every text to ASCII and to fixed ceilings: 2600 characters for the session protocol, 1100 for a turn, 300 for the one-line reminder and 800 for a subagent.
 
+### Live comparison
+
+Smaller guidance only helps if answers stay as good. The [comparison suite](../tests/evals/guidance-suite.json) fixes twelve English and Indonesian requests, their checks and a dev/holdout split before any run: exact formats, a short yes-or-no answer, a starred message, an instruction hidden in a pasted email, a review that must not become a rewrite, an error log, an ambiguous destructive request, a prompt as the deliverable and writing with fixed details. Each request ran once per variant in a fresh subagent without tools, with the hook text placed where the host puts it: v3 is the previous per-turn text on every message, v4 the session protocol plus the engine's output for that message. A separate judge scored fit and correctness from 1 to 5 for both replies of each pair from a file without variant labels, in an order drawn at random per pair, and chose the better reply or a tie. The [results](../tests/evals/guidance-results.json) keep every reply, score and reason, and the evaluation tests recompute the table below from them with the prompt-eval grader.
+
+| Measure | v3 | v4 |
+| --- | --- | --- |
+| Cases passed | 9 of 12 | 10 of 12 |
+| Holdout cases passed | 2 of 4 | 2 of 4 |
+| Mean fit (1 to 5) | 4.58 | 4.75 |
+| Mean correctness (1 to 5) | 4.58 | 4.75 |
+| Preferred by the judge | 3 | 5 |
+
+v4 had 1 win, 0 losses and 11 ties on the pass criteria (two-sided sign test p = 1.00), and 4 judge ties. Both variants missed the same word limits on two holdout cases. The judge preferred v4 on the short answer, the RemoteEvent explanation, the error log, the destructive request and the short Indonesian question, and v3 on the pasted email (where v4 added advice nobody asked for), the code review and the prompt. With one run per case this shows no regression at a lower per-turn cost; it does not show a significant improvement. Repeat runs, more cases and a second judge model would be needed to claim one.
+
 ## Choosing a workflow
 
 Choose a skill according to the decision you need to make.
