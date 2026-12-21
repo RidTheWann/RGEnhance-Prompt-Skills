@@ -114,7 +114,8 @@ export function guidance(event, input, mode, oversized = false) {
   const prompt = record.prompt;
   if (SKIP.some(pattern => pattern.test(prompt.trimStart()))) return '';
   if (!full) return cues.brief;
-  const files = Array.isArray(record.attachments) && record.attachments.length > 0;
+  // Hosts may list attachments in the input or leave an [Image #N] placeholder in the prompt text.
+  const files = (Array.isArray(record.attachments) && record.attachments.length > 0) || /\[Image #\d+\]/.test(prompt);
   if (isBrief(prompt)) return files ? cues.brief + '\n' + cues.submit.files : cues.brief;
   return [submit, ...turnCues(prompt,files).map(cue => cues.submit[cue])].join('\n');
 }

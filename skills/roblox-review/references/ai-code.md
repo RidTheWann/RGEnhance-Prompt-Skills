@@ -11,7 +11,7 @@ Code written by an assistant reads fluently whether or not it works, so check it
 ## Trust boundaries
 
 - A remote handler receives the calling player as its first argument from the engine. Reject code that takes a player, price, damage, cooldown, position or target from the client and uses it as fact.
-- Check each client value for type, range and finiteness before use. `NaN` passes most comparisons, so test it explicitly, and bound strings and tables by size.
+- Check each client value for type, range and finiteness before use. `NaN` fails every comparison, so a guard such as `if value > max then reject` lets it through; test it explicitly with `value ~= value`, and bound strings and tables by size.
 - Rate-limit remotes that cost server time or grant anything, per player.
 - Keep secrets, admin rules and server logic out of `ReplicatedStorage` and anything the client can read. Check admin rights by `UserId`, not by name.
 

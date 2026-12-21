@@ -314,3 +314,9 @@ test('the design notes quote current guidance sizes and the README documents the
   const readme = raw('README.md');
   for (const word of ['RGENHANCE_MODE','`full`','`lite`','`off`','`*`']) assert(readme.includes(word), word);
 });
+
+test('image placeholders in the prompt text count as attached files', () => {
+  assert.equal(submit('[Image #1]'), lines(cues.brief,cues.submit.files));
+  assert.equal(submit('[Image #2] Why does this button render behind the frame on mobile?'), lines(core,cues.submit.files));
+  assert.equal(submit('Image #1 is not a placeholder without brackets, so this stays an ordinary turn.'), core);
+});

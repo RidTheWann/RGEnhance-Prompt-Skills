@@ -47,7 +47,8 @@ const PATTERNS = {
   shape: /\b(?:format\w*|json|yaml|xml|csv|markdown|table|list|bullets?|numbered|words?|sentences?|paragraphs?|characters?|lines?|pages?|items?|steps|return|output|respond with|reply with|deliverable|schema|template|at most|no more than|up to \d+|limit|length|short|brief|concise|summary|summari[sz]e|email|essay|report|code|function|script|diagram|title|headline|poem|story|letter|outline|plan|checklist)\b/i,
   task: /\?|\b(?:answer|summari[sz]e|write|list|explain|return|identify|extract|compare|translate|classify|rewrite|review|analy[sz]e|draft|create|give|tell|find|check|evaluate|output|respond)\b/i,
   relative: /\b(?:today|tonight|tomorrow|yesterday|this (?:year|month|week|quarter)|last (?:year|month|week)|next (?:year|month|week)|currently|(?:latest|most recent)(?!\s+(?:request|message|turn|correction|reply|answer|instruction|comment|prompt|feedback)s?\b)|up[- ]to[- ]date|as of now|right now|these days|nowadays)\b/i,
-  year: /\b(?:19|20)\d{2}\b/
+  year: /\b(?:19|20)\d{2}\b/,
+  negation: /\b(?:no|not|without|don'?t|do not|avoid|never|nor)\s+(?:\S+\s+){0,3}$/i
 };
 
 function blank(text, start, end) {
@@ -105,6 +106,16 @@ function lines(text) {
     index += line.length + 1;
   }
   return result;
+}
+
+// First match of pattern that is not negated earlier in its clause, as in "no explanation".
+function affirmed(text, pattern) {
+  const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
+  for (const match of text.matchAll(global)) {
+    const clause = text.slice(0, match.index).split(/[.;:!?\n]/).pop();
+    if (!PATTERNS.negation.test(clause)) return match;
+  }
+  return null;
 }
 
 function isEnglish(text) {
@@ -209,7 +220,7 @@ export function lintPrompt(input, options) {
     }
     for (const [a, b, message] of [[PATTERNS.brevity,PATTERNS.depth,'Asks for both brevity and depth; say which wins or give a length.'],
       [PATTERNS.jsonOnly,PATTERNS.prose,'Asks for JSON only and also for prose or markdown; choose one, or put prose inside a JSON field.']]) {
-      const first = plain.match(a), second = plain.match(b);
+      const first = affirmed(plain,a), second = affirmed(plain,b);
       if (first && second) add('conflict','warning',Math.max(first.index,second.index),message);
     }
     if ((plain.match(/\S+/g) ?? []).length >= 3 && !PATTERNS.shape.test(plain))

@@ -154,3 +154,10 @@ test('CLI reports every file as JSON and exits by the worst finding', t => {
   }
   assert.equal(run(dir,['clean.txt','missing.txt']).stdout,'');
 });
+
+test('negated prose or depth does not count as a conflict', () => {
+  assert.deepEqual(find('Respond only with JSON matching the schema below, with no markdown fences and no explanation.','conflict'),[]);
+  assert.deepEqual(find('Be concise; no detailed explanation.','conflict'),[]);
+  assert.deepEqual(find('Reply only with JSON. Do not add commentary or headings.','conflict'),[]);
+  assert.equal(find('Respond only with JSON, no fences. Then explain your choices in markdown.','conflict').length,1);
+});
