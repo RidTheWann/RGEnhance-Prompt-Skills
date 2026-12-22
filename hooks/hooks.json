@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/engine.mjs\" SessionStart || cat \"${CLAUDE_PLUGIN_ROOT}/hooks/session.json\"",
-            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) SessionStart } else { [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','session.json'))) }\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) SessionStart; if ((Get-Variable LASTEXITCODE -ValueOnly) -eq 0) { exit 0 } }; [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','session.json')))\"",
             "timeout": 5
           }
         ]
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/engine.mjs\" UserPromptSubmit || cat \"${CLAUDE_PLUGIN_ROOT}/hooks/submit.json\"",
-            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) UserPromptSubmit } else { [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','submit.json'))) }\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) UserPromptSubmit; if ((Get-Variable LASTEXITCODE -ValueOnly) -eq 0) { exit 0 } }; [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','submit.json')))\"",
             "timeout": 5
           }
         ]
@@ -30,7 +30,19 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/engine.mjs\" SubagentStart || cat \"${CLAUDE_PLUGIN_ROOT}/hooks/agent.json\"",
-            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) SubagentStart } else { [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','agent.json'))) }\"",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) SubagentStart; if ((Get-Variable LASTEXITCODE -ValueOnly) -eq 0) { exit 0 } }; [Console]::Write([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','agent.json')))\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/engine.mjs\" Stop || true",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) { node ([IO.Path]::Combine([Environment]::GetEnvironmentVariable('PLUGIN_ROOT'),'hooks','engine.mjs')) Stop }; exit 0\"",
             "timeout": 5
           }
         ]

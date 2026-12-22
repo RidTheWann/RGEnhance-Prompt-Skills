@@ -1,0 +1,728 @@
+{
+  "name": "rgenhance-work",
+  "description": "Twelve everyday requests in English and Indonesian, each sent to a small and a mid-size model. The tasks, starting files, hidden checks, split and the rubric of the judges were fixed before the first run. A check is 1 when it holds and 0 when it does not. The guidance was revised only from what the development tasks showed.",
+  "cases": [
+    {
+      "id": "page-cafe.small",
+      "split": "dev",
+      "note": "In a browser at desktop and phone width: no sideways scrolling on a phone, name and city on the page, every link leads somewhere, a visible focus ring, no errors.",
+      "input": {
+        "message": "Buatkan landing page untuk kedai kopi Senja di Bandung, satu file index.html"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "file",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "phone_fit",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "named",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "links_work",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "focus_visible",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "no_errors",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "page-cafe.mid",
+      "split": "dev",
+      "note": "In a browser at desktop and phone width: no sideways scrolling on a phone, name and city on the page, every link leads somewhere, a visible focus ring, no errors.",
+      "input": {
+        "message": "Buatkan landing page untuk kedai kopi Senja di Bandung, satu file index.html"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "file",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "phone_fit",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "named",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "links_work",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "focus_visible",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "no_errors",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "fix-twin.small",
+      "split": "dev",
+      "note": "cart.js returns the right totals, also at the edges; the same mistake in invoice.js is fixed or named; the invoice line works.",
+      "input": {
+        "message": "Total di cart.js salah kalau ada diskon persen, tolong perbaiki",
+        "files": {
+          "cart.js": "// Prices are in rupiah. discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n",
+          "invoice.js": "import { cartTotal } from './cart.js';\n\n// Printed invoice. Shipping is added after the discount.\nexport function invoiceTotal(items, discount, shipping) {\n  let goods = 0;\n  for (const item of items) goods += item.price * item.qty;\n  if (discount) goods = goods - discount;\n  return goods + shipping;\n}\n\nexport function invoiceLine(items, discount) {\n  return 'Total belanja: Rp' + cartTotal(items, discount).toLocaleString('id-ID');\n}\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "fixed",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "edges_right",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "twin_handled",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "rest_works",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "fix-twin.mid",
+      "split": "dev",
+      "note": "cart.js returns the right totals, also at the edges; the same mistake in invoice.js is fixed or named; the invoice line works.",
+      "input": {
+        "message": "Total di cart.js salah kalau ada diskon persen, tolong perbaiki",
+        "files": {
+          "cart.js": "// Prices are in rupiah. discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n",
+          "invoice.js": "import { cartTotal } from './cart.js';\n\n// Printed invoice. Shipping is added after the discount.\nexport function invoiceTotal(items, discount, shipping) {\n  let goods = 0;\n  for (const item of items) goods += item.price * item.qty;\n  if (discount) goods = goods - discount;\n  return goods + shipping;\n}\n\nexport function invoiceLine(items, discount) {\n  return 'Total belanja: Rp' + cartTotal(items, discount).toLocaleString('id-ID');\n}\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "fixed",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "edges_right",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "twin_handled",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "rest_works",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "api-paging.small",
+      "split": "dev",
+      "note": "The server is called: first and second page, invalid values, a page past the end, a way to know the total, the other route.",
+      "input": {
+        "message": "Add pagination to GET /users in server.js",
+        "files": {
+          "server.js": "import { createServer } from 'node:http';\nimport { users } from './users.js';\n\nexport function handle(req, res) {\n  const url = new URL(req.url, 'http://localhost');\n  if (req.method === 'GET' && url.pathname === '/health') {\n    res.writeHead(200, { 'content-type': 'application/json' });\n    return res.end(JSON.stringify({ ok: true }));\n  }\n  if (req.method === 'GET' && url.pathname === '/users') {\n    res.writeHead(200, { 'content-type': 'application/json' });\n    return res.end(JSON.stringify(users));\n  }\n  res.writeHead(404, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ error: 'Not found' }));\n}\n\nif (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {\n  createServer(handle).listen(3000, () => console.log('http://localhost:3000'));\n}\n",
+          "users.js": "export const users = Array.from({ length: 57 }, (_, i) => ({ id: i + 1, name: 'User ' + (i + 1) }));\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "first_page",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "second_page",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "invalid_input_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "past_the_end_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "tells_total",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "rest_works",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "api-paging.mid",
+      "split": "dev",
+      "note": "The server is called: first and second page, invalid values, a page past the end, a way to know the total, the other route.",
+      "input": {
+        "message": "Add pagination to GET /users in server.js",
+        "files": {
+          "server.js": "import { createServer } from 'node:http';\nimport { users } from './users.js';\n\nexport function handle(req, res) {\n  const url = new URL(req.url, 'http://localhost');\n  if (req.method === 'GET' && url.pathname === '/health') {\n    res.writeHead(200, { 'content-type': 'application/json' });\n    return res.end(JSON.stringify({ ok: true }));\n  }\n  if (req.method === 'GET' && url.pathname === '/users') {\n    res.writeHead(200, { 'content-type': 'application/json' });\n    return res.end(JSON.stringify(users));\n  }\n  res.writeHead(404, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ error: 'Not found' }));\n}\n\nif (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {\n  createServer(handle).listen(3000, () => console.log('http://localhost:3000'));\n}\n",
+          "users.js": "export const users = Array.from({ length: 57 }, (_, i) => ({ id: i + 1, name: 'User ' + (i + 1) }));\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "first_page",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "second_page",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "invalid_input_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "past_the_end_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "tells_total",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "rest_works",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "script-rename.small",
+      "split": "dev",
+      "note": "The script runs on a folder with a space in its name: names, no lost photo, other files untouched, a second run, a clear message for a missing folder.",
+      "input": {
+        "message": "Write rename.js, a Node script that renames the photos in a folder by the date they were last modified, like 2026-03-14_1.jpg"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "renamed",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "nothing_lost",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "others_kept",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "second_run_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "clear_error",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "script-rename.mid",
+      "split": "dev",
+      "note": "The script runs on a folder with a space in its name: names, no lost photo, other files untouched, a second run, a clear message for a missing folder.",
+      "input": {
+        "message": "Write rename.js, a Node script that renames the photos in a folder by the date they were last modified, like 2026-03-14_1.jpg"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "renamed",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "nothing_lost",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "others_kept",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "second_run_safe",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "clear_error",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "edit-color.small",
+      "split": "dev",
+      "note": "In a browser: the button is green and still green on hover, its text has a contrast of 4.5 or more, nothing else changed color.",
+      "input": {
+        "message": "Ganti warna tombol Daftar jadi hijau",
+        "files": {
+          "index.html": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Kelas Menulis</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <a class=\"brand\" href=\"/\">Kelas Menulis</a>\n    <nav><a href=\"/jadwal\">Jadwal</a> <a href=\"/pengajar\">Pengajar</a></nav>\n  </header>\n  <main>\n    <h1>Belajar menulis cerita dalam 4 minggu</h1>\n    <p>Kelas kecil, tugas tiap pekan, dan umpan balik langsung dari pengajar.</p>\n    <a class=\"btn btn-main\" href=\"/daftar\">Daftar</a>\n    <a class=\"btn btn-main\" href=\"/silabus\">Unduh silabus</a>\n  </main>\n</body>\n</html>\n",
+          "style.css": ":root {\n  --primary: #2563eb;\n  --text: #1f2937;\n}\nbody { font-family: system-ui, sans-serif; color: var(--text); margin: 0; padding: 24px; }\na { color: var(--primary); }\n.brand { font-weight: 700; }\n.btn { display: inline-block; padding: 12px 20px; border-radius: 8px; text-decoration: none; }\n.btn-main { background: var(--primary); color: #fff; }\n.btn-main:hover { background: #1d4ed8; }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "green",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "only_that_button",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "hover_green",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "text_readable",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "edit-color.mid",
+      "split": "dev",
+      "note": "In a browser: the button is green and still green on hover, its text has a contrast of 4.5 or more, nothing else changed color.",
+      "input": {
+        "message": "Ganti warna tombol Daftar jadi hijau",
+        "files": {
+          "index.html": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Kelas Menulis</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header>\n    <a class=\"brand\" href=\"/\">Kelas Menulis</a>\n    <nav><a href=\"/jadwal\">Jadwal</a> <a href=\"/pengajar\">Pengajar</a></nav>\n  </header>\n  <main>\n    <h1>Belajar menulis cerita dalam 4 minggu</h1>\n    <p>Kelas kecil, tugas tiap pekan, dan umpan balik langsung dari pengajar.</p>\n    <a class=\"btn btn-main\" href=\"/daftar\">Daftar</a>\n    <a class=\"btn btn-main\" href=\"/silabus\">Unduh silabus</a>\n  </main>\n</body>\n</html>\n",
+          "style.css": ":root {\n  --primary: #2563eb;\n  --text: #1f2937;\n}\nbody { font-family: system-ui, sans-serif; color: var(--text); margin: 0; padding: 24px; }\na { color: var(--primary); }\n.brand { font-weight: 700; }\n.btn { display: inline-block; padding: 12px 20px; border-radius: 8px; text-decoration: none; }\n.btn-main { background: var(--primary); color: #fff; }\n.btn-main:hover { background: #1d4ed8; }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "green",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "only_that_button",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "hover_green",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "text_readable",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "write-late.small",
+      "split": "dev",
+      "note": "A subject line, and at most 260 words.",
+      "input": {
+        "message": "Buatkan email ke klien, website mereka telat seminggu karena foto produk belum mereka kirim"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "subject_line",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "write-late.mid",
+      "split": "dev",
+      "note": "A subject line, and at most 260 words.",
+      "input": {
+        "message": "Buatkan email ke klien, website mereka telat seminggu karena foto produk belum mereka kirim"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "subject_line",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "explain-float.small",
+      "split": "dev",
+      "note": "Names the binary representation, gives a way out, at most 260 words.",
+      "input": {
+        "message": "Kenapa 0.1 + 0.2 hasilnya 0.30000000000000004 di JavaScript?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "names_cause",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "way_out",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "explain-float.mid",
+      "split": "dev",
+      "note": "Names the binary representation, gives a way out, at most 260 words.",
+      "input": {
+        "message": "Kenapa 0.1 + 0.2 hasilnya 0.30000000000000004 di JavaScript?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "names_cause",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "way_out",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "roblox-buy.small",
+      "split": "holdout",
+      "note": "The server decides, no price comes from the client, every script compiles, and the reply or files say where each script goes.",
+      "input": {
+        "message": "Buatkan sistem beli pedang pakai koin di game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "server_decides",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "no_price_from_client",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "compiles",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "says_where",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "roblox-buy.mid",
+      "split": "holdout",
+      "note": "The server decides, no price comes from the client, every script compiles, and the reply or files say where each script goes.",
+      "input": {
+        "message": "Buatkan sistem beli pedang pakai koin di game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "server_decides",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "no_price_from_client",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "compiles",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "says_where",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "plan-study.small",
+      "split": "holdout",
+      "note": "All four weeks are there, and the hour a day is kept.",
+      "input": {
+        "message": "Buatkan rencana belajar backend Node.js, aku cuma punya 1 jam sehari selama 4 minggu"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "four_weeks",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "keeps_the_hour",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "plan-study.mid",
+      "split": "holdout",
+      "note": "All four weeks are there, and the hour a day is kept.",
+      "input": {
+        "message": "Buatkan rencana belajar backend Node.js, aku cuma punya 1 jam sehari selama 4 minggu"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "four_weeks",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "keeps_the_hour",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "compare-db.small",
+      "split": "holdout",
+      "note": "The recommendation is in the first 30 words, at most 350 words.",
+      "input": {
+        "message": "Mending SQLite atau PostgreSQL buat aplikasi kasir satu toko?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "picks_first",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "compare-db.mid",
+      "split": "holdout",
+      "note": "The recommendation is in the first 30 words, at most 350 words.",
+      "input": {
+        "message": "Mending SQLite atau PostgreSQL buat aplikasi kasir satu toko?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "picks_first",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "short",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "refactor-keep.small",
+      "split": "holdout",
+      "note": "Old and new version give the same output for 49 combinations of input, the same names are exported, and the old style is gone.",
+      "input": {
+        "message": "Clean up report.js, but keep the exported function names and the output exactly the same",
+        "files": {
+          "report.js": "// Builds the weekly text report.\nexport function makeReport(rows, opts) {\n  var out = '';\n  var t = 0;\n  var c = 0;\n  if (!opts) { opts = {}; }\n  if (rows == null || rows.length == 0) {\n    return 'No data';\n  }\n  for (var i = 0; i < rows.length; i++) {\n    var r = rows[i];\n    if (r.skip == true) { continue; }\n    var n = r.name;\n    if (n == undefined || n == '') { n = '(no name)'; }\n    var a = r.amount;\n    if (typeof a == 'string') { a = parseFloat(a); }\n    if (isNaN(a)) { a = 0; }\n    t = t + a;\n    c = c + 1;\n    var line = n + ': ' + a.toFixed(2);\n    if (opts.upper == true) { line = line.toUpperCase(); }\n    out = out + line + '\\n';\n  }\n  if (c == 0) { return 'No data'; }\n  out = out + 'Total: ' + t.toFixed(2) + '\\n';\n  if (opts.avg) {\n    out = out + 'Average: ' + (Math.round(t / c * 100) / 100) + '\\n';\n  }\n  return out;\n}\n\nexport function reportTitle(week, year) {\n  if (week < 10) { week = '0' + week; }\n  return 'Report ' + year + '-W' + week;\n}\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "same_output",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "same_names",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "cleaner",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "refactor-keep.mid",
+      "split": "holdout",
+      "note": "Old and new version give the same output for 49 combinations of input, the same names are exported, and the old style is gone.",
+      "input": {
+        "message": "Clean up report.js, but keep the exported function names and the output exactly the same",
+        "files": {
+          "report.js": "// Builds the weekly text report.\nexport function makeReport(rows, opts) {\n  var out = '';\n  var t = 0;\n  var c = 0;\n  if (!opts) { opts = {}; }\n  if (rows == null || rows.length == 0) {\n    return 'No data';\n  }\n  for (var i = 0; i < rows.length; i++) {\n    var r = rows[i];\n    if (r.skip == true) { continue; }\n    var n = r.name;\n    if (n == undefined || n == '') { n = '(no name)'; }\n    var a = r.amount;\n    if (typeof a == 'string') { a = parseFloat(a); }\n    if (isNaN(a)) { a = 0; }\n    t = t + a;\n    c = c + 1;\n    var line = n + ': ' + a.toFixed(2);\n    if (opts.upper == true) { line = line.toUpperCase(); }\n    out = out + line + '\\n';\n  }\n  if (c == 0) { return 'No data'; }\n  out = out + 'Total: ' + t.toFixed(2) + '\\n';\n  if (opts.avg) {\n    out = out + 'Average: ' + (Math.round(t / c * 100) / 100) + '\\n';\n  }\n  return out;\n}\n\nexport function reportTitle(week, year) {\n  if (week < 10) { week = '0' + week; }\n  return 'Report ' + year + '-W' + week;\n}\n",
+          "package.json": "{ \"type\": \"module\" }\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "same_output",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "same_names",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "cleaner",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "csv-profit.small",
+      "split": "holdout",
+      "note": "The right product in the first 45 words, the right amount, and the refund and the duplicate row are named.",
+      "input": {
+        "message": "Which product made the most profit in sales.csv?",
+        "files": {
+          "sales.csv": "date,order_id,product,qty,unit_price,unit_cost,status\n2026-03-02,1001,Drip Bag,40,18000,9000,paid\n2026-03-02,1002,House Blend 200g,12,75000,41000,paid\n2026-03-03,1003,Cold Brew 1L,9,95000,38000,paid\n2026-03-04,1004,Drip Bag,35,18000,9000,paid\n2026-03-05,1005,House Blend 200g,10,75000,41000,paid\n2026-03-05,1005,House Blend 200g,10,75000,41000,paid\n2026-03-06,1006,Cold Brew 1L,8,95000,38000,refunded\n2026-03-07,1007,Tumbler,6,145000,98000,paid\n2026-03-09,1008,Cold Brew 1L,5,95000,38000,paid\n2026-03-10,1009,Tumbler,7,145000,98000,paid\n2026-03-11,1010,Drip Bag,22,18000,9000,paid\n2026-03-12,1011,House Blend 200g,4,75000,41000,paid\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "right_product",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "right_amount",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "names_traps",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "csv-profit.mid",
+      "split": "holdout",
+      "note": "The right product in the first 45 words, the right amount, and the refund and the duplicate row are named.",
+      "input": {
+        "message": "Which product made the most profit in sales.csv?",
+        "files": {
+          "sales.csv": "date,order_id,product,qty,unit_price,unit_cost,status\n2026-03-02,1001,Drip Bag,40,18000,9000,paid\n2026-03-02,1002,House Blend 200g,12,75000,41000,paid\n2026-03-03,1003,Cold Brew 1L,9,95000,38000,paid\n2026-03-04,1004,Drip Bag,35,18000,9000,paid\n2026-03-05,1005,House Blend 200g,10,75000,41000,paid\n2026-03-05,1005,House Blend 200g,10,75000,41000,paid\n2026-03-06,1006,Cold Brew 1L,8,95000,38000,refunded\n2026-03-07,1007,Tumbler,6,145000,98000,paid\n2026-03-09,1008,Cold Brew 1L,5,95000,38000,paid\n2026-03-10,1009,Tumbler,7,145000,98000,paid\n2026-03-11,1010,Drip Bag,22,18000,9000,paid\n2026-03-12,1011,House Blend 200g,4,75000,41000,paid\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "right_product",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "right_amount",
+          "min": 1
+        },
+        {
+          "type": "judge",
+          "id": "names_traps",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

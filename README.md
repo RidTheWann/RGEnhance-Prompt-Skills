@@ -1,32 +1,57 @@
 # RGEnhance Prompt Skills
 
-RGEnhance helps the active agent turn each request into a clear working brief before it answers. It works across subjects and languages. The plugin also includes two prompt skills, an editor and an evaluator, and eight specialized skills for Roblox development.
+RGEnhance makes the active agent understand every message in depth and then do the work. You write the way you always do. The improving happens in the agent's own reasoning, and the reply is the finished result, not a better prompt for you to send again. It works across subjects and languages. The plugin also includes two prompt skills, an enhancer and an evaluator, and eight specialized skills for Roblox development.
 
 ## Automatic prompt enhancement
 
-With the plugin enabled and its hooks trusted, send a request normally. The agent uses your current message, prior decisions and constraints to identify the intended outcome, deliverable and relevant checks, then gives you the requested result. Use [Prompt Enhance](skills/prompt-enhance/SKILL.md) when you want the revised prompt itself.
+With the plugin enabled and its hooks trusted, send a request normally. The agent settles the result you want, what the conversation and files already answer, the choices an expert would make where your message leaves them open, your limits, and what would make you send the result back. Then it does the work, checks it against all of that and replies with the result.
 
-Three hooks supply the guidance, each sized to what it has to say:
+Four hooks carry this through a session, each sized to what it has to say:
 
-- **Session start.** When a session starts, resumes, is cleared or is compacted, the [session protocol](hooks/session.json) explains once how to turn each request into a brief.
-- **Each message.** The [turn guidance](hooks/submit.json) adds a short reminder alongside your original message. A short single-line follow-up gets a one-line reminder instead. When a message contains error output, a long paste, links or attached files, a matching cue is added, such as finding the first real failure in a log.
+- **Session start.** When a session starts, resumes, is cleared or is compacted, the [session protocol](hooks/session.json) explains once how a message is worked and what counts as a result.
+- **Each message.** The [turn guidance](hooks/submit.json) goes alongside your original message, with [cues](hooks/cues.json) chosen for that message:
+  - the kind of work: build, improve, edit, fix, diagnose, explain, write, find ideas, review, plan, research, transform or operate;
+  - the subject, when people will look at the result or when it is Roblox work;
+  - what you state: a correction, a list of requirements, explicit limits or a high standard;
+  - what you include: error output, a long paste, links or attached files.
+
+  A short follow-up such as "continue" gets a short reminder instead.
 - **Each subagent.** The [assignment guidance](hooks/agent.json) keeps a delegated agent to its assigned scope, with an extra cue when its role is exploring, planning, reviewing or testing.
+- **End of the turn.** When you asked for work and the reply only hands your request back as a prompt, the agent is told once to carry it out, in the same turn.
 
-Start a message with `*` to send it without guidance for that turn. Slash commands and messages the host generates itself also pass without guidance.
+### Work or prompt text
 
-The hooks do not modify, log, store or send your messages. The hook engine reads the host's hook input only to classify the message as described above, and copies no part of it into the guidance. The hooks start no other agents and call no other model: the active model does the refinement in its own response. Results depend on the model and the context available to it.
+You get prompt text only when you ask for it.
+
+| You write | You get |
+| --- | --- |
+| "Build a login page" | The login page |
+| `/enhance:prompt-enhance` followed by "build a login page" | The login page, worked out with the [depth guide](skills/prompt-enhance/references/depth.md) for that kind of work |
+| "Enhance my prompt: build a login page" | The login page, and one closing line with the improved wording |
+| "Improve this prompt, then run it: ..." | The result of the improved prompt |
+| "Improve this prompt: ..." or "Write a prompt for ..." | The finished prompt, with the task inside it left undone |
+
+Start a message with `*` to send it without guidance for that turn. Slash commands that do not belong to this plugin and messages the host generates itself also pass without guidance.
+
+### What the hooks read and keep
+
+The hooks do not change, log or send your messages. The hook engine reads the host's hook input only to classify the message as described above, and copies no part of it into the guidance. It recognizes English and Indonesian wording; a message in another language gets the turn guidance with fewer cues.
+
+For the check at the end of the turn, the engine keeps one small file per session in the plugin's own data folder. The file has a hashed name and holds three labels: whether you asked for work or for prompt text, the kind of work, and the id of the turn. It holds nothing you wrote. Files older than 30 days are removed when a session starts.
+
+The hooks start no other agents and call no other model: the active model does the refinement in its own response. A reply that is sent back to work uses the same model for a longer turn. Results depend on the model and the context available to it.
 
 ### Control the guidance
 
 Set `RGENHANCE_MODE` in the environment that starts Claude Code or Codex.
 
-| Value | Session start | Each message | Subagents |
-| --- | --- | --- | --- |
-| `full` (default) | Protocol | Reminder and cues | Assignment and role cue |
-| `lite` | Nothing | One-line reminder | Assignment only |
-| `off` | Nothing | Nothing | Nothing |
+| Value | Session start | Each message | Subagents | End of the turn |
+| --- | --- | --- | --- | --- |
+| `full` (default) | Protocol | Guidance and cues | Assignment and role cue | Check |
+| `lite` | Nothing | Short reminder | Assignment only | Check |
+| `off` | Nothing | Nothing | Nothing | Nothing |
 
-For example, `RGENHANCE_MODE=lite claude` starts a lighter session. The modes, the `*` prefix and the adaptation to each message need `node` on the `PATH`. Without `node`, each hook prints its packaged guidance unchanged: the protocol at session start, the reminder on every message and the assignment guidance for subagents.
+For example, `RGENHANCE_MODE=lite claude` starts a lighter session. The modes, the `*` prefix, the adaptation to each message and the check at the end of the turn need `node` on the `PATH`. Without `node`, the first three hooks print their packaged guidance unchanged: the protocol at session start, the turn guidance on every message and the assignment guidance for subagents.
 
 ## Install the plugin
 
@@ -47,9 +72,9 @@ codex plugin add enhance@enhance-prompt-skills
 
 ### Activate the hooks
 
-Open `/hooks` in a new session. Check that `SessionStart`, `UserPromptSubmit` and `SubagentStart` appear under `enhance`. In Codex, review and trust all three entries before use. Codex asks again whenever a hook command changes, including after the update to version 4. If the host disables hooks, the individual skills remain available. To stop automatic refinement, set `RGENHANCE_MODE=off`, disable the hooks in the host or disable the plugin.
+Open `/hooks` in a new session. Check that `SessionStart`, `UserPromptSubmit`, `SubagentStart` and `Stop` appear under `enhance`. In Codex, review and trust all four entries before use. Codex asks again whenever a hook changes, including after the update to version 5, which adds the `Stop` entry. If the host disables hooks, the individual skills remain available. To stop automatic refinement, set `RGENHANCE_MODE=off`, disable the hooks in the host or disable the plugin.
 
-On Windows, Codex runs the PowerShell form of each hook, and Claude Code runs hook commands in Git Bash when it is installed. Both forms fall back to the packaged guidance when `node` is missing. If the hooks do not run, check that Git for Windows is installed and start a new session.
+On Windows, Codex runs the PowerShell form of each hook, and Claude Code runs hook commands in Git Bash when it is installed. Both forms fall back to the packaged guidance when `node` is missing or fails. If the hooks do not run, check that Git for Windows is installed and start a new session.
 
 ### Update an existing installation
 
@@ -73,11 +98,11 @@ Start with the task you want to complete. You can use any skill without running 
 
 | Task | `/` commands | `$` commands |
 | --- | --- | --- |
-| [Refine a prompt](skills/prompt-enhance/SKILL.md) for any subject and return the rewritten text | `/enhance:prompt-enhance` | `$enhance:prompt-enhance` |
+| [Enhance a request](skills/prompt-enhance/SKILL.md) and get the finished work, or refine a prompt and get its text | `/enhance:prompt-enhance` | `$enhance:prompt-enhance` |
 | [Evaluate prompts](skills/prompt-eval/SKILL.md) with test cases, A/B comparison and a regression report | `/enhance:prompt-eval` | `$enhance:prompt-eval` |
 | [Plan a feature](skills/roblox-plan/SKILL.md) and define what players should experience | `/enhance:roblox-plan` | `$enhance:roblox-plan` |
 | [Execute or resume a plan](skills/roblox-execute/SKILL.md) and see which work can proceed now and in later batches | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
-| [Prepare art prompts](skills/roblox-art-prompt/SKILL.md) and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
+| [Create game art](skills/roblox-art-prompt/SKILL.md) with a connected image tool or prepare prompts for one, and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
 | [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat and effects against current engine APIs | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
 | [Diagnose a bug](skills/roblox-debug/SKILL.md) and verify the fix | `/enhance:roblox-debug` | `$enhance:roblox-debug` |
 | [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices, including a live Studio session | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |

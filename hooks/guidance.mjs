@@ -1,6 +1,7 @@
 // Composes RGEnhance hook guidance from the packaged text next to this file.
-// The hook input is only classified: no part of it is copied into the result, stored or sent anywhere.
+// The hook input is only classified here: no part of it is copied into the result.
 import {readFileSync} from 'node:fs';
+import {readMessage} from './message.mjs';
 
 export const FILES = Object.freeze({
   SessionStart: 'session.json',
@@ -8,23 +9,19 @@ export const FILES = Object.freeze({
   SubagentStart: 'agent.json'
 });
 
-const BRIEF_MAX = 40;    // code points on a single line
 const PASTE_CHARS = 2000;
 const PASTE_LINES = 40;
 const LOG_LINE_MAX = 2000;
 
-const SKIP = [
-  /^<[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?=[\s>/])/,  // harness events such as <task-notification>
-  /^\*/,                                         // the user asked for this message to be taken literally
-  /^\/[A-Za-z][\w:.-]*(?:\s|$)/                  // slash commands carry their own instructions
+const ROLES = [
+  ['explore', /explor|search|scout|investigat/i],
+  ['plan', /(?<![a-z])plan|architect/i],
+  ['review', /review|audit|critic|inspect/i],
+  ['test', /(?<![a-z])(?:py|unit|e2e)?test|\bqa\b|verif/i]
 ];
 
-const ROLES = [
-  ['explore', /explor|search|scout|research|investigat/i],
-  ['plan', /plan|architect/i],
-  ['review', /review|audit|critic|inspect/i],
-  ['test', /test|\bqa\b|verif/i]
-];
+// Kinds of work that change or judge a place, which is where the short Roblox note helps.
+const HANDS_ON = new Set(['build','improve','edit','fix','review']);
 
 const LOG_LINES = [
   /^\s+at\s.*(?::\d+(?::\d+)?\)?|:line \d+)\s*$/,                        // stack frames: JS, JVM, .NET
@@ -72,12 +69,6 @@ function lineCount(text) {
   return count;
 }
 
-function isBrief(prompt) {
-  const text = prompt.trim();
-  return text.length <= BRIEF_MAX * 2 && !/[\r\n]/.test(text) && [...text].length <= BRIEF_MAX &&
-    !text.includes('://');
-}
-
 function hasLogs(prompt) {
   for (const line of prompt.split(/\r\n|\r|\n/)) {
     if (line.length <= LOG_LINE_MAX && LOG_LINES.some(pattern => pattern.test(line))) return true;
@@ -85,7 +76,7 @@ function hasLogs(prompt) {
   return false;
 }
 
-function turnCues(prompt, files) {
+function materialIn(prompt, files) {
   const found = [];
   if (hasLogs(prompt)) found.push('logs');
   const text = prompt.trim();
@@ -93,6 +84,25 @@ function turnCues(prompt, files) {
   if (/\bhttps?:\/\/\S/i.test(prompt)) found.push('links');
   if (files) found.push('files');
   return found;
+}
+
+const join = (...parts) => parts.filter(Boolean).join('\n');
+
+// One turn: the core, what the user wants back, the way to do this kind of work, then what the message states or holds.
+function turnGuidance(record, full) {
+  const {submit, cues} = texts();
+  const {brief, request, plan_mode:planMode, lens, subject, signals, material} = cues;
+  const message = readMessage(record);
+  if (message.skip || isHandback(record)) return '';
+  const wanted = join(request[message.request],message.planMode && planMode);
+  if (!full) return join(brief,wanted);
+  // Hosts may list attachments in the input or leave an [Image #N] placeholder in the prompt text.
+  const files = (Array.isArray(record.attachments) && record.attachments.length > 0) || /\[Image #\d+\]/.test(record.prompt);
+  if (message.brief)
+    return join(brief,wanted,message.signals.includes('correction') && signals.correction,files && material.files);
+  const roblox = message.roblox && HANDS_ON.has(message.lens) && !message.command?.startsWith('roblox-');
+  return join(submit,wanted,lens[message.lens],message.visual && subject.visual,roblox && subject.roblox,
+    ...message.signals.map(name => signals[name]),...materialIn(record.prompt,files).map(name => material[name]));
 }
 
 export function guidance(event, input, mode, oversized = false) {
@@ -109,16 +119,14 @@ export function guidance(event, input, mode, oversized = false) {
   }
   if (typeof record?.prompt !== 'string') {
     if (!full) return cues.brief;
-    return oversized ? submit + '\n' + cues.submit.paste : submit;
+    return join(submit,oversized && cues.material.paste);
   }
-  const prompt = record.prompt;
-  if (SKIP.some(pattern => pattern.test(prompt.trimStart()))) return '';
-  if (!full) return cues.brief;
-  // Hosts may list attachments in the input or leave an [Image #N] placeholder in the prompt text.
-  const files = (Array.isArray(record.attachments) && record.attachments.length > 0) || /\[Image #\d+\]/.test(prompt);
-  if (isBrief(prompt)) return files ? cues.brief + '\n' + cues.submit.files : cues.brief;
-  return [submit, ...turnCues(prompt,files).map(cue => cues.submit[cue])].join('\n');
+  return turnGuidance(record,full);
 }
+
+// The end-of-turn answer. A host may hand its reason back as a new prompt, which then needs no guidance of its own.
+export const handback = () => JSON.stringify({decision:'block', reason:texts().cues.handback}) + '\n';
+export const isHandback = record => typeof record?.prompt === 'string' && record.prompt.trim() === texts().cues.handback;
 
 export function render(event, context) {
   if (!context) return '';

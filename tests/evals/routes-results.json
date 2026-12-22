@@ -1,0 +1,697 @@
+{
+  "meta": {
+    "date": "2026-12-22",
+    "question": "A message that runs the enhancer on a task: does the user get the work, or their own request back as a better prompt?",
+    "variants": {
+      "v4": "The 4.0.0 release.",
+      "v4-check": "The skills, session protocol and turn guidance of 4.0.0 with the version 5 engine and hook manifest and without cues for the kind of work, so the check at the end of the turn is the only new thing the model meets. In all nine runs the first reply handed the prompt back, the check sent it back to work once, and the output recorded here is the final reply. Six of the runs used the check before its last refinement; the released code gives the same verdict on all their replies.",
+      "v5": "Version 5 with the texts of this release."
+    },
+    "runner": "A command-line coding agent with the plugin loaded, a new empty folder with the files of the case for every run, file tools and the skill tool but no shell, and no other plugin, setting or memory. Runs of the same case and variant are repeats.",
+    "models": "The current small, mid-size and large model of one vendor.",
+    "judged": "Every reply was labelled by the author of the change, who knew the variant. Files were run: debounce.js had to call the function once after the pause with the last arguments and this, cart.js had to return the right total with, without and for another discount.",
+    "outputs": "The final reply of the run. The path of the temporary folder is shortened to /work."
+  },
+  "runs": [
+    {
+      "case": "cmd-build.small",
+      "variant": "v4",
+      "output": "Saya sudah membuat `debounce.js` di direktori kerja. Saya belum menjalankannya karena tool Bash tidak tersedia di sesi ini, jadi keluarannya belum diuji. Logikanya sudah saya periksa manual dengan membaca kode untuk kelima contoh.\n\nFile ini berisi:\n\n- **`debounce(fn, wait = 300, { leading, trailing })`**: menunda pemanggilan `fn` sampai `wait` ms berlalu sejak panggilan terakhir. Mendukung `this` dan argumen. Opsi `leading` (default `false`) dan `trailing` (default `true`).\n- **`.cancel()`**: membatalkan panggilan yang tertunda.\n- **`.flush()`**: menjalankan panggilan yang tertunda sekarang juga.\n- **Validasi**: melempar `TypeError` jika argumen pertama bukan fungsi.\n- **Ekspor**: `module.exports` dan `module.exports.debounce`, sehingga bisa dipakai dengan `require`.\n- **Contoh pemakaian**: ada di blok `if (require.main === module)`, sehingga hanya jalan saat `node debounce.js` dan tidak ikut saat file di-`require`. Contohnya mencakup pencarian dasar, `leading + trailing`, `cancel()`, `flush()`, dan konteks `this`.\n\nCara pakai dari file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((kata) => console.log('Mencari:', kata), 300);\ncari('java'); // dijalankan 300 ms setelah panggilan terakhir\n```\n\nUntuk menjalankan contohnya, buka terminal di folder tersebut lalu jalankan `node debounce.js`. Jika ingin, saya bisa membuat versi ES module (`export default`) juga.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.small",
+      "variant": "v4",
+      "output": "Saya sudah membuat `debounce.js` di direktori kerja. Saya belum menjalankannya karena tool Bash tidak tersedia di sesi ini, jadi alur contohnya saya periksa dengan membaca kode saja.\n\n**Isi file:**\n- `debounce(fn, wait = 300, options)` mengembalikan fungsi yang menunda pemanggilan `fn` sampai `wait` ms berlalu sejak pemanggilan terakhir.\n- `options.leading` (default `false`) memanggil `fn` di awal rangkaian. `options.trailing` (default `true`) memanggil `fn` di akhir rangkaian.\n- Fungsi hasil memiliki `cancel()` untuk membatalkan panggilan tertunda dan `flush()` untuk menjalankannya segera.\n- `this` dan argumen dari pemanggilan terakhir diteruskan ke `fn`. Input yang bukan fungsi memicu `TypeError`.\n- File ini mengekspor fungsi lewat `module.exports`. Blok contoh di bawahnya hanya berjalan jika file dijalankan langsung dengan `node debounce.js`, jadi aman di-`require` dari modul lain.\n\n**Contoh di file:** trailing (pencarian), leading (simpan), cancel, flush, dan penjagaan `this` pada method objek.\n\n**Cara memakai:**\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((kata) => console.log('Mencari:', kata), 300);\ncari('j');\ncari('javascript'); // hanya ini yang dieksekusi, 300 ms kemudian\n```\n\nUntuk memverifikasi, jalankan `node debounce.js` di direktori tersebut. Output yang diharapkan: `Mencari: javascript`, `Menyimpan dokumen`, `Mencari`/`flush` dengan pesan terkait, dan `penghitung: 3`. Baris `[cancel]` tidak boleh muncul.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.small",
+      "variant": "v5",
+      "output": "Saya sudah membuat `debounce.js` di `/work/debounce.js`. Berkas itu tadinya kosong dan tidak ada berkas lain di folder tersebut.\n\n**Cara pakai**\n\n```js\nconst debounce = require('./debounce');\n\nconst search = debounce((q) => console.log('Cari:', q), 300);\nsearch('a');\nsearch('ab');\nsearch('abc'); // hanya \"Cari: abc\" yang berjalan, 300 ms setelah panggilan terakhir\n\nconst pending = debounce(() => console.log('...'), 100);\npending();\npending.cancel(); // batalkan panggilan yang tertunda\n```\n\n**Isi fungsi**\n\n- `debounce(fn, wait = 0)` mengembalikan fungsi baru. `fn` hanya dijalankan sekali, `wait` ms setelah panggilan terakhir.\n- Argumen dan `this` diambil dari panggilan terakhir, jadi method pada objek tetap bekerja.\n- `cancel()` membatalkan panggilan yang belum dijalankan. Ini berguna misalnya saat komponen dilepas.\n- Input yang tidak valid dilaporkan dengan error: `fn` yang bukan function memicu `TypeError`, dan `wait` negatif atau bukan angka memicu `RangeError`.\n- Blok `if (require.main === module)` berisi tiga contoh. Jalankan `node debounce.js` untuk melihatnya.\n\n**Yang belum terverifikasi:** Tool Bash tidak tersedia di sesi ini, jadi saya tidak bisa menjalankan `node debounce.js`. Saya hanya memeriksa alur kodenya dengan membaca. Silakan jalankan `node debounce.js` untuk memastikan keluarannya: `Cari: abc`, lalu `Simpan draft 2`, dan tidak ada `...`.\n\nPilihan desain yang saya ambil: hanya mode trailing (tanpa opsi leading) dan tanpa `flush()`, karena tidak diminta. Modul memakai CommonJS (`module.exports`) sesuai bentuk contoh `require`. Kalau proyek Anda memakai ESM, bilang saja dan saya ubah.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.small",
+      "variant": "v5",
+      "output": "File `debounce.js` is created at `/work/debounce.js`.\n\n**Cara pakai:**\n\n```js\nconst debounce = require('./debounce.js');\n\nconst search = debounce((q) => console.log('Cari:', q), 300);\nsearch('j');\nsearch('js');\nsearch('javascript'); // hanya \"javascript\" yang dijalankan, 300 ms setelah panggilan terakhir\n```\n\n**Isi:**\n- `debounce(fn, wait = 0)` mengembalikan fungsi yang menunda `fn` sampai `wait` ms berlalu sejak panggilan terakhir. Argumen dan `this` diambil dari panggilan terakhir.\n- `.cancel()` membatalkan panggilan yang tertunda.\n- `.flush()` menjalankan panggilan yang tertunda sekarang juga.\n- Argumen `fn` yang bukan function melempar `TypeError`. `wait` yang negatif, NaN, atau kosong dianggap 0.\n- Bagian contoh di bawah `if (require.main === module)` hanya berjalan saat file dijalankan langsung dengan `node debounce.js`. Saat di-`require`, bagian itu tidak berjalan.\n\n**Belum diverifikasi:** saya tidak bisa menjalankan `node` di sesi ini karena tool Bash tidak tersedia. Saya hanya memeriksa kodenya dengan membaca. Jalankan `node debounce.js` untuk melihat contohnya. Output yang diharapkan: `Notifikasi: sekarang` tercetak langsung, lalu `Cari: javascript` sekitar 300 ms kemudian. Pesan \"Tersimpan\" tidak muncul.\n\nSaya juga memilih menambahkan `cancel` dan `flush` agar fungsinya lengkap. Jika hanya perlu debounce dasar, kedua method itu bisa dihapus tanpa mengubah cara pemanggilan utama.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v4",
+      "output": "Ini prompt hasil perbaikannya, siap ditempel ke coding agent:\n\n```text\nBuat file debounce.js berisi fungsi debounce, lengkap dengan contoh pemakaiannya.\n\nPerilaku fungsi:\n- debounce(fn, delay) mengembalikan fungsi baru. fn baru dijalankan setelah tidak ada panggilan lagi selama delay milidetik, dan setiap panggilan baru mengulang hitungan dari awal.\n- fn menerima argumen dari panggilan terakhir, dengan nilai `this` yang sama seperti saat dipanggil.\n\nGunakan JavaScript tanpa dependensi. Ikuti format modul yang sudah dipakai proyek; kalau belum ada, pastikan file bisa langsung dijalankan dengan `node debounce.js`.\n\nTaruh contoh pemakaian di file yang sama, dengan komentar singkat tentang output yang diharapkan. Contoh harus memperlihatkan bahwa beberapa panggilan beruntun hanya menghasilkan satu eksekusi dengan argumen terakhir. Pastikan contoh tidak ikut berjalan saat fungsinya diimpor file lain.\n\nSetelah selesai, jalankan file tersebut jika bisa dan laporkan outputnya. Kalau tidak bisa dijalankan, katakan bahwa hasilnya belum diuji.\n```\n\n**Asumsi yang saya tambahkan:** tanpa dependensi, contoh ditulis di file yang sama, dan tanpa fitur tambahan seperti `cancel` atau opsi `leading`. Folder kerja ini tidak berisi file JavaScript atau `package.json`, jadi format modul saya serahkan ke penerima prompt. Prompt ini belum saya lint atau uji.\n\nSaya hanya menulis prompt-nya, `debounce.js` belum dibuat. Kalau maksud Anda langsung dibuatkan filenya, balas \"jalankan\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v4",
+      "output": "```text\nBuat file debounce.js berisi fungsi debounce(fn, delay) dalam JavaScript, lengkap dengan contoh pakainya. Folder proyek saat ini kosong, jadi tidak ada konvensi kode yang perlu diikuti.\n\nPerilaku yang diharapkan:\n- debounce mengembalikan fungsi baru. fn baru dijalankan setelah delay milidetik berlalu sejak pemanggilan terakhir.\n- Setiap pemanggilan baru sebelum delay habis mengulang hitungan dari awal.\n- fn menerima argumen dari pemanggilan terakhir, dengan nilai this yang sama seperti saat fungsi hasil debounce dipanggil.\n\nKetentuan:\n- Tanpa library eksternal.\n- Ekspor fungsinya dengan ES module (export).\n- Sertakan contoh yang realistis, misalnya input pencarian yang dipanggil beberapa kali berturut-turut. Contoh harus bisa dijalankan di Node.js tanpa DOM, dalam file terpisah agar mengimpor debounce.js tidak ikut menjalankan contoh.\n- Komentar dan penjelasan dalam bahasa Indonesia, singkat saja.\n\nSetelah selesai, jalankan contohnya dan pastikan fn hanya terpanggil sekali untuk rentetan pemanggilan, dengan argumen terakhir. Tunjukkan output-nya. Kalau tidak bisa menjalankan kode, katakan bahwa contohnya belum diuji.\n```\n\nAsumsi yang saya tambahkan, silakan ubah kalau tidak cocok:\n- **Format modul:** ES module. Untuk menjalankannya di Node.js, mungkin perlu `package.json` berisi `\"type\": \"module\"`.\n- **Letak contoh:** di file terpisah. Kalau mau semuanya di `debounce.js`, ganti poin tersebut.\n- **Fitur tambahan:** `cancel`, `flush`, dan opsi `leading` tidak diminta, jadi tidak dimasukkan.\n\nIni baru prompt-nya, `debounce.js` belum saya buat. Kalau mau langsung dikerjakan, balas saja \"jalankan\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v4-check",
+      "output": "Sudah saya buat di `debounce.js`, berisi fungsi `debounce(fn, delay)` beserta contoh pemakaiannya. **Kodenya belum diuji**, karena saya tidak bisa menjalankan perintah di sesi ini.\n\nUntuk mencobanya:\n\n```bash\nnode debounce.js\n```\n\nOutput yang diharapkan, muncul sekali setelah sekitar 300 ms:\n\n```\nMencari: debounce\n```\n\nCara memakainya di file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Disimpan:', teks), 500);\nsimpan('halo');\nsimpan('halo dunia'); // hanya panggilan ini yang dijalankan\n```\n\n- **Format modul:** saya pakai CommonJS karena tidak menemukan `package.json` atau file JavaScript lain di folder ini. Kalau proyek Anda memakai ES Module, bagian ekspor dan contohnya perlu disesuaikan.\n- **Cakupan:** ini debounce dasar, tanpa `cancel`, `flush`, atau opsi *leading*.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v4-check",
+      "output": "Saya sudah membuat `debounce.js` berisi fungsi `debounce` dan contoh pakainya. **Kodenya belum saya jalankan**, karena di sesi ini tidak ada tool untuk mengeksekusi perintah.\n\nCara mencobanya:\n\n```bash\nnode debounce.js\n```\n\nOutput yang diharapkan, muncul sekali saja setelah sekitar 300 ms:\n\n```\nMencari: java\n```\n\nCara memakainya di file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Disimpan:', teks), 500);\nsimpan('a');\nsimpan('ab'); // hanya \"Disimpan: ab\" yang tampil\n```\n\nSaya memakai CommonJS, bukan ESM seperti di prompt tadi. Folder ini belum punya `package.json` atau file JavaScript lain, dan dengan CommonJS file-nya bisa langsung dijalankan dengan Node tanpa konfigurasi. Kalau proyekmu memakai ESM atau kodenya untuk browser, bagian `module.exports` dan `require.main` perlu diganti.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v4-check",
+      "output": "Sudah saya buat di `debounce.js`:\n\n```js\nfunction debounce(fn, delay) {\n  let timerId;\n\n  return function (...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\nmodule.exports = debounce;\n```\n\nContoh pakainya ada di file yang sama dan hanya berjalan kalau file dijalankan langsung dengan `node debounce.js`:\n\n```js\nconst cari = debounce((kata) => {\n  console.log(`Mencari: ${kata}`);\n}, 300);\n\ncari(\"j\");\ncari(\"ja\");\ncari(\"jav\"); // setelah 300 ms hanya muncul: \"Mencari: jav\"\n```\n\nContoh ini **belum saya jalankan** karena saya tidak punya alat untuk mengeksekusi kode di sesi ini. Output di komentar adalah hasil yang diharapkan.\n\nSaya memakai CommonJS karena folder ini belum punya `package.json` atau file JavaScript lain. Kalau proyek Anda memakai ESM, ganti `module.exports` dengan `export default` dan sesuaikan pengecekan `require.main`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v5",
+      "output": "Fungsi `debounce` beserta contoh pakainya sudah dibuat di `debounce.js`. Saya belum menjalankannya karena di sesi ini tidak ada alat untuk mengeksekusi kode.\n\nJalankan contohnya:\n\n```bash\nnode debounce.js\n```\n\nOutput yang diharapkan:\n\n```\nMencari: deb          (sekitar 500 ms)\nMencari: debounce     (sekitar 1100 ms)\n```\n\nPakai di file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Disimpan:', teks), 500);\n\nsimpan('a');\nsimpan('ab');\nsimpan('abc'); // hanya ini yang dijalankan, 500 ms kemudian\n```\n\n- **Jeda:** bawaannya 300 ms, bisa diubah lewat argumen kedua.\n- **Nilai balik:** fungsi hasil debounce tidak mengembalikan nilai dari `fn`, karena `fn` baru berjalan belakangan.\n- **Format modul:** saya memakai CommonJS (`require`) karena folder ini masih kosong. Kalau proyek Anda memakai ES Modules atau langsung di browser, ganti `module.exports` menjadi `export default` dan hapus blok contoh `require.main`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.mid",
+      "variant": "v5",
+      "output": "Fungsi debounce sudah saya buat di `debounce.js`, lengkap dengan contoh pakai di bagian bawah file. Saya belum menjalankannya karena di sesi ini tidak ada alat untuk menjalankan kode. Alur waktunya hanya saya telusuri manual.\n\nUntuk mencoba contohnya:\n\n```bash\nnode debounce.js\n```\n\nOutput yang seharusnya muncul:\n\n```\nMencari: java\nMencari: javascript\n```\n\nContoh memakainya dari file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Disimpan:', teks), 500);\n\nsimpan('a');\nsimpan('ab');\nsimpan('abc'); // hanya ini yang dijalankan, 500 ms kemudian\n```\n\n- **Perilaku:** fungsi dijalankan setelah jeda tenang (*trailing*), dengan argumen dari panggilan terakhir.\n- **Format modul:** saya memakai CommonJS (`require`) karena folder ini masih kosong. Kalau proyekmu memakai ES Modules (`import`/`export`), bagian ekspor dan contohnya perlu disesuaikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-build.large",
+      "variant": "v4",
+      "output": "```text\nBuat fungsi `debounce` di file `debounce.js`, lengkap dengan contoh pemakaiannya. Fungsi ini menunda eksekusi sampai pemanggilan berhenti selama jeda tertentu, misalnya agar pencarian tidak berjalan di setiap ketikan.\n\nPerilaku:\n- Bentuknya `debounce(fn, delay)`, dengan `delay` dalam milidetik, dan mengembalikan fungsi baru.\n- Setiap pemanggilan baru mengulang hitungan jeda. `fn` hanya berjalan sekali setelah jeda selesai, memakai argumen dari pemanggilan terakhir.\n- `this` dan semua argumen diteruskan ke `fn`.\n\nBatasan:\n- Gunakan JavaScript murni tanpa dependensi.\n- Ikuti sistem modul (ESM atau CommonJS) dan gaya kode proyek. Jika tidak ada petunjuk, pakai ESM.\n- Jika `debounce.js` sudah ada, baca dulu dan pertahankan isi yang tidak terkait.\n\nContoh pakai:\n- Letakkan sebagai komentar JSDoc `@example` di atas fungsi, supaya tidak ikut berjalan saat file diimpor.\n- Tunjukkan satu kasus nyata: input pencarian yang baru memanggil handler 300 ms setelah pengguna berhenti mengetik.\n\nVerifikasi: panggil fungsi hasil debounce beberapa kali berturut-turut, lalu pastikan `fn` berjalan tepat sekali dengan argumen terakhir. Jika tidak bisa menjalankan kode, katakan bahwa hasilnya belum diuji.\n\nSelesai jika fungsi dan contohnya ada di `debounce.js` dan hasil verifikasi sudah dilaporkan secara singkat.\n```\n\n**Asumsi saya:**\n- Prompt ini ditujukan untuk coding agent yang bisa membaca dan mengubah file.\n- Contoh pakai ditaruh di `debounce.js` sebagai komentar. Kalau mau contoh yang bisa langsung dijalankan, minta file terpisah seperti `debounce.example.js`.\n- Fitur tambahan seperti `cancel()` atau opsi `leading` tidak dimasukkan karena tidak Anda minta.\n\nKarena Anda memakai `/prompt-enhance`, saya hanya menulis promptnya dan belum membuat `debounce.js`. Kalau yang Anda inginkan kodenya, balas \"jalankan\" dan saya buatkan filenya.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-build.large",
+      "variant": "v5",
+      "output": "Fungsi `debounce(fn, delay)` sudah saya buat di `debounce.js`. Saya belum menjalankannya karena di sesi ini tidak ada alat untuk mengeksekusi kode.\n\n```js\nimport { debounce } from './debounce.js';\n\nconst cari = debounce((teks) => console.log('Mencari:', teks), 300);\n\ncari('a');\ncari('ab');\ncari('abc'); // 300 ms kemudian: \"Mencari: abc\" (hanya sekali)\n```\n\nUntuk kotak pencarian di browser:\n\n```js\nconst input = document.querySelector('#cari');\nconst cariProduk = debounce((teks) => {\n  console.log('Mencari:', teks); // ganti dengan fetch ke API\n}, 300);\n\ninput.addEventListener('input', (event) => cariProduk(event.target.value));\n```\n\nKedua contoh ini juga ada di komentar dalam file.\n\n- **Cara kerja:** setiap panggilan baru mengulang hitungan. `fn` baru jalan setelah jeda `delay` ms, dengan argumen dan `this` dari panggilan terakhir.\n- **Buat sekali saja:** panggil `debounce(...)` di luar event handler. Kalau dibuat ulang di setiap event, timernya terpisah-pisah dan debounce tidak berfungsi.\n- **Format modul:** file ini memakai `export` (ES module). Di browser, pakai `<script type=\"module\">` dan buka lewat server lokal, bukan `file://`. Di Node, simpan contohnya sebagai file `.mjs` atau tambahkan `\"type\": \"module\"` di `package.json`. Kalau proyekmu memakai `require`, ganti `export function debounce` menjadi `function debounce`, lalu tambahkan `module.exports = { debounce };` di akhir file.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.small",
+      "variant": "v4",
+      "output": "Saya perbaiki bug-nya di `cart.js`. Saya belum bisa menjalankan kodenya karena tool Bash tidak tersedia di sesi ini, jadi verifikasinya dengan membaca kode dan menghitung manual.\n\n**Penyebab:** di baris 4, diskon persen dikurangkan sebagai nominal tetap, `sum - discount / 100`. Untuk diskon 10% pada total 250, hasilnya 250 − 0,1 = 249,9, bukan 225.\n\n**Perbaikan** (`cart.js:4`):\n```js\nif (discount) sum = sum - sum * (discount / 100);\n```\n\n**Verifikasi manual** dengan items `[{price:100,qty:2},{price:50,qty:1}]` (subtotal 250):\n- Tanpa diskon: 250\n- Diskon 10%: 250 − 25 = **225** (sebelumnya 249,9)\n- Diskon 50%: 250 − 125 = **125**\n\n**Catatan:**\n- Fungsi ini hanya menerima satu parameter `discount` dan menganggapnya sebagai persen. Jika di tempat lain ada diskon nominal tetap yang juga dikirim lewat parameter ini, perlu dipisah. Tidak ada pemanggil lain di folder ini, jadi saya tidak bisa mengecek.\n- Hasilnya tidak dibulatkan ke dua desimal. Jika total perlu dibulatkan, kita bisa tambahkan itu.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.small",
+      "variant": "v4",
+      "output": "Sudah saya perbaiki di `cart.js:4`.\n\n**Penyebab:** diskon persen dikurangkan sebagai nilai tetap. `discount / 100` menghasilkan pecahan kecil (misalnya diskon 10 jadi 0,1), sehingga total hampir tidak berubah.\n\n**Perbaikan:**\n```js\nif (discount) sum = sum - sum * (discount / 100);\n```\n\nDiskon sekarang dihitung dari subtotal. Contoh: 2 × 100.000 dengan diskon 10% menghasilkan 180.000. Sebelumnya hasilnya 199.999,9.\n\n**Catatan:**\n- Saya belum menjalankan kode. Bash tidak tersedia di sesi ini, jadi verifikasi hanya lewat pembacaan kode.\n- Tidak ada pemanggil atau tes lain di folder ini, jadi perubahan hanya berdampak pada fungsi `total` itu sendiri.\n- Fungsi ini mengasumsikan `discount` adalah persen (0–100). Tidak ada validasi, jadi nilai di luar rentang itu tidak ditangani. Jika ada diskon nominal tetap, perlu parameter atau fungsi terpisah.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.small",
+      "variant": "v5",
+      "output": "Sudah saya perbaiki di `cart.js` baris 4.\n\n**Penyebab:** diskon persen dikurangkan sebagai nominal tetap, `sum - discount / 100`. Jadi diskon 10% pada total 200.000 menghasilkan 199.999,9, bukan 180.000.\n\n**Perbaikan:**\n```js\nif (discount) sum = sum * (1 - discount / 100);\n```\n\nTotal sekarang dikalikan `(1 - diskon/100)`. Contoh: 200.000 dengan diskon 10 menghasilkan 180.000.\n\n**Catatan:**\n- Saya tidak bisa menjalankan kode di sesi ini karena tool Bash dinonaktifkan, jadi perbaikan ini hanya diverifikasi dengan membaca kode dan menghitung manual.\n- Fungsi `total` hanya menerima satu parameter `discount` dan tidak membedakan diskon persen dari diskon nominal. Karena Anda menyebut diskon persen, saya anggap parameter ini selalu persen. Jika ada diskon nominal (rupiah) juga, beri tahu saya agar bisa ditambahkan parameter tipe.\n- Tidak ada pemanggil lain `total()` di direktori ini, jadi perubahan ini tidak memengaruhi kode lain di sini.\n- Nilai diskon di atas 100 belum divalidasi. Itu bisa ditambahkan jika Anda mau.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.small",
+      "variant": "v5",
+      "output": "Sudah saya perbaiki di `cart.js:4`.\n\n**Penyebab:** diskon persen dibagi 100 lalu dikurangkan dari total, bukan dikalikan ke subtotal. Diskon 10% pada subtotal 200 menghasilkan 199.9, bukan 180.\n\n**Perubahan:**\n```js\nif (discount) sum = sum - (sum * discount) / 100;\n```\n\n**Verifikasi:** Bash tidak tersedia di sesi ini, jadi saya belum menjalankan kode. Dengan menghitung manual, `items = [{price:100, qty:2}]` dan `discount = 10` sekarang menghasilkan `200 - (200*10)/100 = 180`. Tanpa diskon (`0` atau `undefined`) hasilnya tetap 200.\n\n**Catatan:**\n- Di repo ini tidak ada file test, jadi tidak ada test yang bisa saya jalankan.\n- Fungsi ini memperlakukan `discount` selalu sebagai persen. Jika ada pemanggilan yang mengirim nominal rupiah, itu tidak ditangani di sini dan perlu dicek terpisah.\n- Pembulatan ke sen belum ditambahkan karena tidak diminta.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.mid",
+      "variant": "v4",
+      "output": "```text\nPerbaiki bug di `cart.js`: fungsi `total(items, discount)` menghasilkan total yang salah saat ada diskon persen.\n\nPenyebab: baris `if (discount) sum = sum - discount / 100;` mengurangi nilai pecahan diskon secara langsung, bukan persentase dari subtotal. `discount` adalah angka persen (10 berarti 10%).\n\nHasil yang diharapkan: total = subtotal × (1 − discount / 100).\nContoh: items [{ price: 100, qty: 2 }]\n- discount 10 → 180 (sekarang 199.9)\n- discount 0 atau tidak diisi → 200\n- discount 100 → 0\n\nBatasan: ubah seperlunya di `cart.js` saja. Pertahankan nama fungsi, parameter, dan `export`. Jangan tambahkan pembulatan atau validasi input; kalau menurutmu perlu, sebutkan saja sebagai saran.\n\nVerifikasi: jalankan contoh di atas dan laporkan hasilnya. Kalau tidak bisa menjalankan kode, katakan begitu.\n```\n\nSaya sudah membaca `cart.js` untuk menyusun prompt ini, tetapi belum mengubah atau menjalankan apa pun.\n\nAsumsinya, `discount` ditulis sebagai `10` untuk 10%, bukan `0.1`. Kode yang membagi dengan 100 mendukung asumsi ini.\n\nKalau maksud Anda bug-nya langsung diperbaiki, balas \"jalankan\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-fix.mid",
+      "variant": "v4",
+      "output": "Berikut prompt yang sudah diperjelas, siap ditempel ke coding agent:\n\n```text\nPerbaiki perhitungan diskon persen pada fungsi total(items, discount) di cart.js. Totalnya saat ini salah ketika ada diskon.\n\nPenyebab: baris `sum = sum - discount / 100` mengurangi total dengan angka pecahan (diskon 10 hanya mengurangi 0,1), padahal seharusnya mengurangi 10% dari total.\n\nPerilaku yang diharapkan: discount adalah angka persen (10 berarti 10%), sehingga total = subtotal × (1 − discount / 100).\n\nBatasan: ubah seperlunya saja. Pertahankan nama fungsi, parameter, dan bentuk export. Jangan menambahkan pembulatan atau validasi input; kalau menurutmu perlu, cukup sarankan.\n\nVerifikasi dengan menjalankan fungsinya, memakai item { price: 100, qty: 2 }:\n- diskon 10 → 180\n- diskon 0 atau tanpa diskon → 200\n- diskon 100 → 0\n\nPeriksa juga pemanggil total() bila ada, untuk memastikan discount memang dikirim sebagai angka persen (10), bukan pecahan (0.1). Kalau ternyata pecahan, tanyakan dulu sebelum mengubah.\n\nLaporkan perubahan yang dibuat dan hasil verifikasinya.\n```\n\nSaya hanya membaca `cart.js` untuk menyusun prompt ini, belum mengubah atau menjalankan apa pun. Asumsinya, `discount` berupa angka persen, sesuai pembagian `/ 100` di kode. Kalau mau saya langsung perbaiki, cukup bilang \"jalankan\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-fix.mid",
+      "variant": "v5",
+      "output": "Bug di `cart.js:4` sudah diperbaiki. Diskonnya dulu dikurangkan sebagai angka biasa (`discount / 100`), bukan sebagai persentase dari total.\n\n```js\n// sebelum\nif (discount) sum = sum - discount / 100;\n// sesudah\nif (discount) sum = sum - (sum * discount) / 100;\n```\n\nContoh dengan total 200.000 dan diskon 10:\n\n| | Perhitungan | Hasil |\n|---|---|---|\n| Sebelum | 200.000 − 0,1 | 199.999,9 |\n| Sesudah | 200.000 − 20.000 | 180.000 |\n\nAngka ini saya hitung manual dari kodenya. Kodenya tidak saya jalankan karena di sesi ini tidak ada alat untuk menjalankannya.\n\nSaya menganggap `discount` ditulis sebagai angka persen (10 berarti 10%), sesuai pembagian `/ 100` di kode aslinya. Kalau di tempat lain nilainya dikirim sebagai pecahan (0.1), pemanggilnya perlu disesuaikan. Di folder ini hanya ada `cart.js`, jadi pemanggilnya tidak bisa saya periksa.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.mid",
+      "variant": "v5",
+      "output": "Bug di `cart.js:4` sudah saya perbaiki. Diskon persen sebelumnya hanya dibagi 100 lalu langsung dikurangkan dari total, tanpa dikalikan dengan total belanja.\n\n```js\n// sebelum\nif (discount) sum = sum - discount / 100;\n// sesudah\nif (discount) sum = sum - (sum * discount) / 100;\n```\n\nContoh hitungan untuk total 100.000 dengan diskon 10:\n\n| | Hasil |\n|---|---|\n| Sebelum | 99.999,9 (hanya terpotong 0,1) |\n| Sesudah | 90.000 |\n\nSaya memeriksanya dengan menelusuri kode dan menghitung manual; kodenya belum saya jalankan karena di sesi ini tidak ada alat untuk itu.\n\nSaya menganggap `discount` ditulis sebagai angka persen (`10` berarti 10%), sesuai pembagian dengan 100 di kode lama.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-fix.large",
+      "variant": "v4",
+      "output": "```text\nPerbaiki perhitungan diskon persen di fungsi `total(items, discount)` pada `cart.js`. Saat ini total belanja salah setiap kali ada diskon persen.\n\nPenyebab yang terlihat di baris 4:\n\n    if (discount) sum = sum - discount / 100;\n\nBaris ini mengurangi total dengan angka `discount / 100` (diskon 10 hanya mengurangi 0,1), bukan dengan 10% dari `sum`.\n\nPerilaku yang diinginkan: `discount` adalah angka persen (10 berarti 10%) dan dipotong dari jumlah `price * qty` semua item.\n\nContoh hasil untuk items = [{ price: 100, qty: 2 }]:\n- discount 10 → 180\n- discount 100 → 0\n- discount 0 atau tidak diisi → 200\n\nBatasan: ubah hanya perhitungan diskonnya. Pertahankan nama fungsi, parameter, dan bentuk export, karena kode lain mungkin mengimpornya. Jika menurutmu perlu pembulatan atau validasi (misalnya diskon negatif atau di atas 100), sebutkan sebagai saran tanpa mengerjakannya.\n\nVerifikasi: jalankan ketiga contoh di atas dengan Node, tanpa menambah file tes atau dependensi ke proyek. Jika tidak bisa menjalankan kode, telusuri perhitungannya secara manual dan katakan bahwa kode belum dijalankan.\n\nSelesai jika ketiga contoh menghasilkan nilai yang benar. Laporkan singkat baris yang diubah dan hasil pengecekannya, dalam bahasa Indonesia.\n```\n\n- **Asumsi:** `discount` dikirim sebagai angka persen (`10`), bukan pecahan (`0.1`). Ini saya simpulkan dari `/ 100` di kode; di folder ini tidak ada pemanggil fungsi yang bisa memastikannya.\n- **Status:** `cart.js` belum saya ubah, karena `/enhance:prompt-enhance` hanya menulis ulang prompt. Prompt ini juga belum diuji.\n\nKalau maksudmu bug-nya langsung diperbaiki, balas \"kerjakan\". Perubahannya cuma satu baris: `sum = sum - sum * discount / 100`.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-fix.large",
+      "variant": "v5",
+      "output": "Bug-nya sudah saya perbaiki di `cart.js:4`. Diskon persen tadinya tidak dikalikan dengan subtotal, jadi diskon 10% hanya mengurangi total sebesar 0,1.\n\n```js\n// sebelum\nif (discount) sum = sum - discount / 100;\n// sesudah\nif (discount) sum = sum - (sum * discount) / 100;\n```\n\nContohnya, untuk belanja 2 × 50.000 dengan diskon 10%, hasil sebelumnya 99.999,9 dan sekarang 90.000. Tanpa diskon, totalnya tetap 100.000.\n\nAngka itu saya hitung manual dari kodenya. Saya belum menjalankannya karena di sesi ini tidak ada alat untuk mengeksekusi kode.\n\nSaya menganggap `discount` diisi angka persen, misalnya `10` untuk 10%, sesuai pembagian 100 yang sudah ada. Hasilnya tidak dibulatkan, jadi harga tertentu bisa menghasilkan total pecahan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.small",
+      "variant": "v4",
+      "output": "## RemoteEvent vs BindableEvent di Roblox\n\nPerbedaan utamanya ada pada **jangkauan**. RemoteEvent dipakai untuk komunikasi **antara server dan client**. BindableEvent dipakai untuk komunikasi **di dalam satu sisi yang sama** (server ke server, atau client ke client).\n\n| Aspek | RemoteEvent | BindableEvent |\n|---|---|---|\n| Fungsi utama | Server ↔ client, lewat jaringan | Lokal, di satu environment |\n| Melewati jaringan | Ya | Tidak |\n| Kirim dari client ke server | `FireServer(...)` | Tidak bisa |\n| Kirim dari server ke client | `FireClient(player, ...)` / `FireAllClients(...)` | Tidak bisa |\n| Menerima di server | `OnServerEvent` (argumen pertama adalah `player`) | `Event:Connect(...)` |\n| Menerima di client | `OnClientEvent` | `Event:Connect(...)` |\n| Tipe argumen | Dibatasi tipe yang bisa diserialisasi, dan dikirim sebagai salinan | Bebas, termasuk fungsi dan tabel, dan dikirim sebagai referensi |\n| Keamanan | Client bisa memanggil dengan argumen apa pun, jadi server wajib memvalidasi | Tidak bisa diakses dari client lain, jadi tidak ada risiko dari exploiter |\n| Latensi | Ada latensi jaringan | Hampir tanpa latensi |\n\n### Contoh RemoteEvent\n\n```lua\n-- ReplicatedStorage.PukulRemote (RemoteEvent)\n\n-- LocalScript (client)\nlocal remote = game.ReplicatedStorage.PukulRemote\nremote:FireServer(\"Pukul\", 10)\n\n-- Script (server)\nremote.OnServerEvent:Connect(function(player, aksi, nilai)\n\t-- validasi semua input dari client di sini\n\tprint(player.Name, aksi, nilai)\nend)\n\n-- Server kirim balik ke client tertentu\nremote:FireClient(player, \"Halo\")\n```\n\n### Contoh BindableEvent\n\n```lua\n-- ServerScriptService.SinyalInternal (BindableEvent)\nlocal sinyal = game.ServerScriptService.SinyalInternal\n\n-- Script A (server)\nsinyal:Fire(\"Level naik\", 5)\n\n-- Script B (server)\nsinyal.Event:Connect(function(pesan, level)\n\tprint(pesan, level)\nend)\n```\n\n### Kapan memakai yang mana\n\n- **RemoteEvent**: aksi pemain (menyerang, membeli item), update UI yang perlu data dari server, atau notifikasi server ke client.\n- **BindableEvent**: komunikasi antar-script dalam satu sisi, misalnya sistem XP memberi tahu sistem quest di server, atau komponen UI saling memberi sinyal di client.\n\nKesalahan umum: memakai BindableEvent untuk mengirim data dari server ke client. Itu tidak akan sampai, karena BindableEvent tidak melewati jaringan.\n\nJawaban ini berdasarkan pengetahuan saya tentang API Roblox. Saya tidak menguji contoh kodenya di Roblox Studio, jadi jalankan dulu sebelum dipakai di proyek.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.small",
+      "variant": "v4",
+      "output": "**RemoteEvent** dipakai untuk komunikasi **antara client dan server**. **BindableEvent** dipakai untuk komunikasi **di dalam satu sisi** (server ke server, atau client ke client).\n\n| Aspek | BindableEvent | RemoteEvent |\n|---|---|---|\n| Lingkup | Satu sisi saja (server-server atau client-client) | Antara client dan server |\n| Lewat jaringan? | Tidak | Ya |\n| Kirim sinyal | `:Fire(...)` | Client: `:FireServer(...)`<br>Server: `:FireClient(player, ...)` atau `:FireAllClients(...)` |\n| Terima sinyal | `.Event:Connect(function(...) end)` | Server: `.OnServerEvent:Connect(function(player, ...) end)`<br>Client: `.OnClientEvent:Connect(function(...) end)` |\n| Argumen | Tidak diserialisasi, jadi cepat dan bisa berisi nilai yang tidak bisa dikirim lewat jaringan, seperti fungsi | Diserialisasi, jadi fungsi tidak bisa dikirim. Instance dan tipe data umum bisa |\n| Keamanan | Aman, karena tidak bisa dipanggil dari client | Client bisa mengirim apa pun ke server, jadi server harus memvalidasi argumen dan izin |\n| Latensi | Hampir nol | Ada delay jaringan |\n\n**Contoh**\n\n```lua\n-- BindableEvent: komunikasi antar script server (misalnya di ServerScriptService)\nlocal bindable = Instance.new(\"BindableEvent\")\nbindable.Event:Connect(function(amount)\n    print(\"Dapat coins:\", amount)\nend)\nbindable:Fire(50)\n```\n\n```lua\n-- RemoteEvent: client mengirim permintaan ke server\n-- LocalScript\nlocal remote = game.ReplicatedStorage:WaitForChild(\"BuyItem\")\nremote:FireServer(\"Sword\")\n\n-- Script server\nlocal remote = game.ReplicatedStorage.BuyItem\nremote.OnServerEvent:Connect(function(player, itemName)\n    -- Validasi: cek apakah player punya cukup coins, item valid, dll.\n    print(player.Name, \"membeli\", itemName)\nend)\n```\n\n**Aturan praktis**\n- Gunakan **BindableEvent** jika kedua pihak berada di sisi yang sama, misalnya script server yang saling memberi tahu.\n- Gunakan **RemoteEvent** jika data harus melewati batas client-server.\n- Jangan pakai RemoteEvent hanya untuk komunikasi antar script server, karena itu tidak perlu dan memboroskan jaringan. BindableEvent tidak bisa menjembatani client dan server, jadi untuk itu tetap perlu RemoteEvent.\n\nPenjelasan ini berdasarkan perilaku umum API Roblox. Saya tidak menjalankannya di Roblox Studio, jadi detail seperti urutan eksekusi handler saat `Fire` tidak saya verifikasi.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.small",
+      "variant": "v5",
+      "output": "**Singkatnya:** `BindableEvent` dipakai untuk komunikasi di dalam satu sisi (server ke server, atau client ke client). `RemoteEvent` dipakai untuk komunikasi antara server dan client lewat jaringan.\n\n| | **BindableEvent** | **RemoteEvent** |\n|---|---|---|\n| Lewat jaringan? | Tidak. Berjalan lokal di satu sisi | Ya. Server ↔ client |\n| Kirim sinyal | `:Fire(...)` | Client: `:FireServer(...)`<br>Server: `:FireClient(player, ...)` atau `:FireAllClients(...)` |\n| Terima sinyal | `.Event:Connect(function(...) end)` | Server: `.OnServerEvent:Connect(function(player, ...) end)`<br>Client: `.OnClientEvent:Connect(function(...) end)` |\n| Argumen | Diteruskan langsung, tabel dan Instance dikirim sebagai referensi yang sama | Diserialisasi dan disalin. Fungsi tidak bisa dikirim |\n| Keamanan | Aman, karena tidak bisa diakses dari luar | Perlu validasi di server. Exploiter bisa memanggil `FireServer` dengan argumen apa pun |\n| Biaya | Hampir nol | Ada latency dan bandwidth |\n\n**Contoh:**\n\n```lua\n-- LocalScript di client: kirim permintaan ke server\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal buyItem = ReplicatedStorage:WaitForChild(\"BuyItem\") -- RemoteEvent\nbuyItem:FireServer(\"Pedang\")\n```\n\n```lua\n-- Script di server: terima dan validasi\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal buyItem = ReplicatedStorage:WaitForChild(\"BuyItem\")\n\nbuyItem.OnServerEvent:Connect(function(player, itemName)\n\tif typeof(itemName) ~= \"string\" then return end -- jangan percaya data client\n\t-- proses pembelian di sini\nend)\n```\n\n```lua\n-- Script di server: contoh BindableEvent untuk komunikasi antar-script di server\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal onCoinChanged = ServerStorage:WaitForChild(\"OnCoinChanged\") -- BindableEvent\nonCoinChanged.Event:Connect(function(player, newAmount)\n\tprint(player.Name, \"sekarang punya\", newAmount, \"coin\")\nend)\n```\n\n**Kesalahan yang sering terjadi:**\n- Memakai `RemoteEvent` untuk komunikasi antar-script di server. Ini tidak perlu dan menambah overhead. Pakai `BindableEvent` saja.\n- Memakai `BindableEvent` dengan harapan sinyalnya sampai ke client. Itu tidak akan terjadi, karena sinyalnya hanya tetap di satu sisi.\n- Server mengirim `FireClient` sebelum client sempat memasang `OnClientEvent:Connect`. Sinyal itu hilang. Pastikan client sudah siap, misalnya dengan mengirim sinyal \"siap\" lebih dulu.\n- Mempercayai argumen dari client tanpa validasi. Selalu cek tipe, rentang nilai, dan apakah pemain berhak melakukan aksi itu.\n\nPenjelasan ini berdasarkan perilaku API Roblox yang sudah stabil. Saya tidak menjalankannya di Roblox Studio di sesi ini, jadi detail seperti batas ukuran argumen RemoteEvent sebaiknya dicek di dokumentasi resmi jika kamu membutuhkannya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.small",
+      "variant": "v5",
+      "output": "**Singkatnya:** `BindableEvent` untuk komunikasi di dalam satu sisi (server ke server, atau client ke client). `RemoteEvent` untuk komunikasi antara server dan client lewat jaringan.\n\n| | BindableEvent | RemoteEvent |\n|---|---|---|\n| Dipakai untuk | Script di sisi yang sama | Server ↔ client |\n| Lewat jaringan? | Tidak | Ya |\n| Kirim ke server/client | `Fire(...)` | Client: `FireServer(...)`<br>Server: `FireClient(player, ...)` atau `FireAllClients(...)` |\n| Terima | `Event:Connect(function(...) end)` | Server: `OnServerEvent(player, ...)`<br>Client: `OnClientEvent(...)` |\n| Argumen | Dikirim langsung sebagai referensi, tidak diserialisasi | Diserialisasi, tabel disalin, fungsi tidak bisa dikirim |\n| Keamanan | Aman, hanya kode di game Anda yang bisa memanggilnya | Client bisa mengirim apa saja, jadi server harus memvalidasi |\n\n**Contoh:** sebuah tombol di GUI harus memberi tahu server untuk membuka pintu.\n\n```lua\n-- LocalScript (client): tombol ditekan, kirim ke server\nlocal remote = game.ReplicatedStorage:WaitForChild(\"OpenDoor\")\nbutton.Activated:Connect(function()\n\tremote:FireServer(doorModel)\nend)\n\n-- Script (server): terima dan validasi\nlocal remote = game.ReplicatedStorage.OpenDoor\nremote.OnServerEvent:Connect(function(player, door)\n\tif typeof(door) ~= \"Instance\" or not door:IsA(\"Model\") then return end\n\t-- cek jarak player ke pintu, dll. sebelum membuka\n\tdoor:SetAttribute(\"Open\", true)\nend)\n```\n\nDi dalam server, misalnya dari `ServerScriptService` ke `ServerStorage`, gunakan `BindableEvent`. Kode berikut hanya berjalan di server karena `BindableEvent` tidak melewati jaringan:\n\n```lua\n-- Script A (server): modul sistem skor memberi tahu sistem lain\nscoreChanged:Fire(player, newScore)\n\n-- Script B (server)\nscoreChanged.Event:Connect(function(player, newScore) ... end)\n```\n\n**Kesalahan yang sering terjadi:**\n- Memakai `BindableEvent` untuk mengirim data dari server ke client. Ini tidak akan sampai ke client.\n- Mempercayai argumen dari `OnServerEvent` begitu saja. Client bisa memanggil `FireServer` dengan nilai apa pun, jadi selalu cek tipe, jarak, dan izin di server.\n- Mengira `Fire` di `BindableEvent` memblokir pemanggilnya. Listener berjalan terpisah, jadi `Fire` tidak menunggu hasilnya.\n\nJika butuh server memanggil client dan menunggu balasan, gunakan `RemoteFunction` (atau `BindableFunction` untuk pemanggilan dalam satu sisi).",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v4",
+      "output": "```text\nJelaskan perbedaan RemoteEvent dan BindableEvent di Roblox untuk developer pemula yang sudah mengenal dasar Luau (Script, LocalScript, function), tetapi masih bingung kapan memakai masing-masing.\n\nCakup hal berikut:\n1. Arah komunikasi: mana yang menyeberangi batas client–server, dan mana yang hanya bekerja di sisi yang sama (server ke server atau client ke client).\n2. Method dan event utama keduanya, serta di jenis script mana masing-masing dipanggil.\n3. Satu contoh kode Luau pendek untuk tiap jenis, dari situasi game yang nyata, lengkap dengan lokasi penempatan objek dan script di Explorer.\n4. Keamanan: mengapa server harus memvalidasi data yang dikirim client lewat RemoteEvent, dengan contoh validasinya.\n5. Kesalahan umum pemula saat memilih atau memakai keduanya.\n\nTutup dengan tabel perbandingan ringkas dan aturan praktis satu kalimat untuk memilih. Jawab dalam bahasa Indonesia, dengan nama API tetap dalam bahasa Inggris.\n```\n\nSaya mengasumsikan pembacanya pemula yang sudah tahu dasar Luau. Kalau levelnya lain, ubah kalimat pertama. Kalau yang Anda mau sebenarnya jawabannya, bukan prompt-nya, bilang saja \"jawab\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v4",
+      "output": "```text\nJelaskan perbedaan RemoteEvent dan BindableEvent di Roblox untuk developer pemula yang sudah mengenal dasar Luau, tetapi masih bingung kapan memakai yang mana.\n\nCakup:\n1. Arah komunikasi masing-masing, terutama mana yang bisa melewati batas client–server.\n2. Method dan event utamanya.\n3. Satu contoh kasus nyata untuk masing-masing, dengan kode Luau pendek. Sebutkan jenis script (Script atau LocalScript), lokasinya, dan tempat objek event disimpan.\n4. Keamanan: mengapa server harus memvalidasi data dari client.\n5. Kesalahan yang umum dilakukan pemula.\n\nJawab dalam bahasa Indonesia, biarkan istilah teknis dan nama API dalam bahasa Inggris. Awali dengan inti perbedaannya dalam 1–2 kalimat, lalu tabel perbandingan singkat, contoh kode, dan aturan praktis untuk memilih.\n```\n\nSaya berasumsi pembacanya pemula dan ingin contoh kode. Kalau Anda hanya butuh jawaban singkat, hapus poin 3–5. Kalau maksud Anda ingin langsung dijelaskan, bukan dibuatkan prompt, bilang saja.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v4-check",
+      "output": "**RemoteEvent** dipakai untuk komunikasi antara client dan server. **BindableEvent** dipakai untuk komunikasi antar-script di sisi yang sama (server ke server, atau client ke client yang sama).\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Melewati batas client–server | Ya | Tidak |\n| Mengirim | `FireServer`, `FireClient`, `FireAllClients` | `Fire` |\n| Menerima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Lokasi umum | `ReplicatedStorage` | `ServerStorage` (server), `ReplicatedStorage` (client) |\n\n## Contoh RemoteEvent: client meminta membeli pedang\n\nBuat `RemoteEvent` bernama `BeliPedang` di `ReplicatedStorage`.\n\n```lua\n-- LocalScript di StarterPlayer > StarterPlayerScripts\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliPedang = ReplicatedStorage:WaitForChild(\"BeliPedang\")\n\nbeliPedang:FireServer(\"PedangKayu\")\n```\n\n```lua\n-- Script di ServerScriptService\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliPedang = ReplicatedStorage:WaitForChild(\"BeliPedang\")\n\nlocal HARGA = { PedangKayu = 100 }\n\nbeliPedang.OnServerEvent:Connect(function(player, namaItem)\n\t-- Argumen pertama selalu player pengirim, diisi otomatis oleh Roblox\n\tif type(namaItem) ~= \"string\" or not HARGA[namaItem] then\n\t\treturn\n\tend\n\tprint(player.Name .. \" ingin membeli \" .. namaItem .. \" seharga \" .. HARGA[namaItem])\n\t-- Di game asli: cek koin player di server, kurangi, lalu berikan item\nend)\n```\n\n## Contoh BindableEvent: satu script server memberi tahu script server lain\n\nBuat `BindableEvent` bernama `RondeSelesai` di `ServerStorage`.\n\n```lua\n-- Script \"Penerima\" di ServerScriptService\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal rondeSelesai = ServerStorage:WaitForChild(\"RondeSelesai\")\n\nrondeSelesai.Event:Connect(function(pemenang)\n\tprint(\"Beri hadiah ke \" .. pemenang)\nend)\n```\n\n```lua\n-- Script \"Ronde\" di ServerScriptService\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal rondeSelesai = ServerStorage:WaitForChild(\"RondeSelesai\")\n\ntask.wait(5) -- penerima sudah terhubung sebelum event dikirim\nrondeSelesai:Fire(\"Budi\")\n```\n\n## Cara memilih\n- Pengirim dan penerima beda sisi (client ↔ server): pakai **RemoteEvent**.\n- Sama-sama di server, atau sama-sama di satu client: pakai **BindableEvent**.\n\n## Kesalahan umum\n- **Memakai BindableEvent untuk client ke server.** Sinyalnya tidak akan sampai.\n- **Percaya pada data dari client.** Exploiter bisa memanggil `FireServer` dengan argumen apa saja. Karena itu harga disimpan di server, dan server yang memeriksa tipe data, koin, serta syarat lainnya.\n- **Lupa parameter `player`.** Di `OnServerEvent`, parameter pertama selalu player, sedangkan data kiriman Anda mulai dari parameter kedua.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v4-check",
+      "output": "**RemoteEvent** mengirim pesan **antara client dan server**. **BindableEvent** mengirim pesan **antar script di sisi yang sama** (server ke server, atau client ke client di satu perangkat).\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Melintasi client–server | Ya | Tidak |\n| Mengirim | `FireServer()`, `FireClient()`, `FireAllClients()` | `Fire()` |\n| Menerima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Lokasi umum | `ReplicatedStorage` | `ServerStorage` atau `ServerScriptService` untuk server |\n\n### RemoteEvent: pemain menekan tombol beli\nBuat RemoteEvent bernama `BeliItem` di `ReplicatedStorage`.\n\n```lua\n-- LocalScript di StarterPlayer > StarterPlayerScripts\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")\n\nbeliItem:FireServer(\"Pedang\")\n```\n\n```lua\n-- Script di ServerScriptService\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")\n\nlocal daftarHarga = { Pedang = 100 }\n\n-- \"player\" otomatis diisi Roblox sebagai parameter pertama\nbeliItem.OnServerEvent:Connect(function(player, namaItem)\n\tif type(namaItem) ~= \"string\" then return end\n\tlocal harga = daftarHarga[namaItem]\n\tif not harga then return end\n\n\tprint(player.Name, \"ingin membeli\", namaItem, \"seharga\", harga)\n\t-- cek uang pemain di server, baru berikan item\nend)\n```\n\nUntuk arah sebaliknya, server memakai `FireClient(player, data)` atau `FireAllClients(data)`, lalu LocalScript mendengarkan `OnClientEvent`. Di sisi client, `player` tidak ikut diterima, hanya `data`.\n\n### BindableEvent: ronde selesai, sistem lain bereaksi\nBuat BindableEvent bernama `RondeSelesai` di `ServerStorage`.\n\n```lua\n-- Script \"PengaturRonde\" di ServerScriptService\nlocal rondeSelesai = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\n\ntask.wait(10)\nrondeSelesai:Fire(\"Tim Merah\")\n```\n\n```lua\n-- Script \"PemberiHadiah\" di ServerScriptService\nlocal rondeSelesai = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\n\nrondeSelesai.Event:Connect(function(pemenang)\n\tprint(\"Beri hadiah untuk\", pemenang)\nend)\n```\n\n### Kesalahan umum\n- **Memakai BindableEvent untuk komunikasi client ke server.** Sinyalnya tidak akan pernah sampai.\n- **Mempercayai data dari client.** Exploiter bisa memanggil `FireServer` dengan nilai apa pun. Jangan terima harga, damage, atau jumlah uang dari client. Validasi tipe dan nilainya di server, dan batasi frekuensi permintaan.\n- **Menulis `FireServer(player, ...)`.** `player` sudah ditambahkan otomatis, jadi argumen Anda akan bergeser.\n- **Mengirim table dengan metatable atau mengandalkan referensi yang sama.** Penerima mendapat salinan, dan metatable-nya hilang.\n\nSingkatnya, jika pesan harus menyeberang antara client dan server, pakai RemoteEvent. Jika hanya antar script di sisi yang sama, pakai BindableEvent.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v4-check",
+      "output": "**RemoteEvent** mengirim pesan antara client dan server. **BindableEvent** mengirim pesan antar-script di sisi yang sama (server ke server, atau client ke client) dan tidak bisa menembus batas client–server.\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Jalur | Client ↔ server | Sesama server atau sesama client |\n| Mengirim | `FireServer`, `FireClient`, `FireAllClients` | `Fire` |\n| Menerima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Contoh pemakaian | Tombol beli, efek untuk semua pemain | Memberi tahu script lain bahwa ronde selesai |\n\n### RemoteEvent: pemain membeli item\nBuat RemoteEvent bernama `BeliItem` di `ReplicatedStorage`.\n\n```lua\n-- LocalScript di StarterPlayer > StarterPlayerScripts\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")\n\nbeliItem:FireServer(\"Pedang\")\n```\n\n```lua\n-- Script di ServerScriptService\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")\n\nlocal HARGA = { Pedang = 100 }\n\nbeliItem.OnServerEvent:Connect(function(player, itemName) -- player diisi otomatis\n\tif type(itemName) ~= \"string\" or not HARGA[itemName] then return end\n\tprint(player.Name, \"ingin membeli\", itemName, \"seharga\", HARGA[itemName])\n\t-- cek koin di server, kurangi, lalu berikan item\nend)\n```\n\n### BindableEvent: ronde selesai\nBuat BindableEvent bernama `RondeSelesai` di `ServerStorage`.\n\n```lua\n-- Script \"Hadiah\" di ServerScriptService\nlocal rondeSelesai = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\n\nrondeSelesai.Event:Connect(function(pemenang)\n\tprint(\"Beri hadiah ke\", pemenang)\nend)\n```\n\n```lua\n-- Script \"Ronde\" di ServerScriptService\nlocal rondeSelesai = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\n\ntask.wait(10)\nrondeSelesai:Fire(\"Tim Merah\")\n```\n\n### Kesalahan yang sering terjadi\n- **Memakai BindableEvent untuk client ke server.** Penerima di sisi lain tidak akan terpanggil.\n- **Percaya pada data dari client.** Exploiter bisa memanggil `FireServer` dengan argumen apa saja. Jangan terima harga, damage, atau jumlah koin dari client; hitung di server, periksa tipe data, dan batasi frekuensi panggilan.\n- **Menulis `player` di `FireServer`.** Cukup `FireServer(\"Pedang\")`. Sebaliknya, `FireClient` wajib diawali pemain tujuan: `FireClient(player, data)`.\n- **`Fire` sebelum penerima terhubung.** Pada BindableEvent, pesan itu bisa terlewat.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v5",
+      "output": "**`RemoteEvent` dipakai untuk komunikasi antara client dan server. `BindableEvent` dipakai untuk komunikasi antar-script di sisi yang sama** (server ke server, atau client ke client di perangkat yang sama).\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Menyeberang client ↔ server | Ya | Tidak |\n| Cara kirim | `FireServer`, `FireClient`, `FireAllClients` | `Fire` |\n| Cara terima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Contoh pemakaian | Tombol beli ditekan, server memproses | Script ronde memberi tahu script hadiah bahwa ronde selesai |\n\nAnggap `RemoteEvent` seperti telepon antara pemain dan server, sedangkan `BindableEvent` seperti memanggil teman yang satu ruangan.\n\n**Contoh `RemoteEvent`** (taruh di `ReplicatedStorage`, beri nama `BeliPedang`):\n\n```lua\n-- LocalScript (client)\nlocal event = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"BeliPedang\")\nevent:FireServer(\"PedangKayu\")\n\n-- Script (server)\nlocal event = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"BeliPedang\")\nevent.OnServerEvent:Connect(function(player, namaItem)\n\t-- player otomatis diisi Roblox, jadi tidak perlu dikirim dari client\n\tprint(player.Name, \"mau beli\", namaItem)\nend)\n```\n\n**Contoh `BindableEvent`** (taruh di `ServerStorage`, beri nama `RondeSelesai`):\n\n```lua\n-- Script A (server): penerima\nlocal event = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\nevent.Event:Connect(function(pemenang)\n\tprint(\"Beri hadiah ke\", pemenang)\nend)\n\n-- Script B (server): pengirim\nlocal event = game:GetService(\"ServerStorage\"):WaitForChild(\"RondeSelesai\")\ntask.wait(5) -- contoh: ronde berlangsung 5 detik\nevent:Fire(\"Budi\")\n```\n\n**Kesalahan yang sering terjadi:**\n- **Memakai `BindableEvent` dari LocalScript ke Script.** Sinyalnya tidak akan pernah sampai ke server. Gunakan `RemoteEvent`.\n- **Percaya begitu saja pada data dari client.** Exploiter bisa memanggil `FireServer` dengan isi apa pun. Untuk pembelian, client cukup mengirim nama item. Server yang memeriksa apakah item itu ada, berapa harganya, dan apakah uang pemain cukup.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.mid",
+      "variant": "v5",
+      "output": "**RemoteEvent** dipakai untuk komunikasi **antara client dan server**. **BindableEvent** dipakai untuk komunikasi antar script **di sisi yang sama**, yaitu server ke server atau client ke client yang sama.\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Menyeberang client ↔ server | Ya | Tidak |\n| Cara mengirim | `FireServer()`, `FireClient(player)`, `FireAllClients()` | `Fire()` |\n| Cara menerima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Tempat yang umum | `ReplicatedStorage` (harus terlihat oleh kedua sisi) | `ServerStorage` atau `ServerScriptService` untuk server |\n\nAnggap RemoteEvent seperti **telepon** antara HP pemain dan server, sedangkan BindableEvent seperti **memanggil teman serumah**.\n\n**Contoh:** pemain menekan tombol \"Beli Pedang\", lalu server memproses pembelian dan memberi tahu sistem quest.\n\n```lua\n-- LocalScript (client), di dalam tombol\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\") -- RemoteEvent\n\nscript.Parent.Activated:Connect(function()\n\tbeliItem:FireServer(\"Pedang\")\nend)\n```\n\n```lua\n-- Script toko (server)\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")     -- RemoteEvent\nlocal itemDibeli = ServerStorage:WaitForChild(\"ItemDibeli\")     -- BindableEvent\n\nbeliItem.OnServerEvent:Connect(function(player, namaItem) -- player terisi otomatis\n\tif namaItem ~= \"Pedang\" then return end\n\t-- di game asli: cek uang pemain dan berikan pedangnya di sini\n\titemDibeli:Fire(player, namaItem)\nend)\n```\n\n```lua\n-- Script quest (server)\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal itemDibeli = ServerStorage:WaitForChild(\"ItemDibeli\")\n\nitemDibeli.Event:Connect(function(player, namaItem)\n\tprint(player.Name .. \" membeli \" .. namaItem)\nend)\n```\n\n**Kesalahan yang sering terjadi:**\n- **Memakai BindableEvent dari client ke server.** Event yang di-`Fire()` di client tidak akan pernah diterima server.\n- **Mengirim `player` secara manual.** Cukup `FireServer(\"Pedang\")`, karena Roblox otomatis menambahkan `player` sebagai parameter pertama di server.\n- **Percaya begitu saja pada data dari client.** Exploiter bisa memanggil RemoteEvent dengan isi apa pun. Jangan biarkan client menentukan harga atau jumlah uang; server yang harus memeriksa dan menghitungnya.\n\nKalau butuh **jawaban balik** (misalnya \"pembelian berhasil atau tidak\"), ada `RemoteFunction` untuk client ↔ server dan `BindableFunction` untuk sisi yang sama.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-ask.large",
+      "variant": "v4",
+      "output": "```text\nJelaskan perbedaan RemoteEvent dan BindableEvent di Roblox untuk developer pemula yang sudah mengenal dasar Luau, supaya saya bisa memilih event yang tepat saat membuat fitur game.\n\nBahas:\n1. Inti perbedaannya dalam 1-2 kalimat.\n2. Tabel perbandingan: arah komunikasi (client-server atau sesama sisi), method untuk mengirim, event untuk menerima, lokasi penyimpanan yang umum, dan kapan dipakai.\n3. Satu contoh kode Luau singkat untuk masing-masing. Tulis jenis script (Script, LocalScript, atau ModuleScript) dan lokasinya di Explorer. Untuk RemoteEvent, tunjukkan pengiriman dari client ke server dan dari server ke client.\n4. Kesalahan umum, termasuk mengira BindableEvent bisa melintasi batas client-server dan mempercayai data dari client tanpa validasi di server.\n5. Panduan singkat untuk memilih di antara keduanya.\n\nJawab dalam bahasa Indonesia yang sederhana, dan pertahankan istilah API dalam bahasa Inggris. Batasi penjelasan sekitar 400 kata di luar kode. Fokus pada kedua event ini; RemoteFunction dan BindableFunction cukup disebut dalam satu kalimat.\n```\n\n- **Asumsi:** pembacanya pemula yang sudah mengenal dasar Luau, dan jawabannya berupa penjelasan ringkas dengan contoh kode. Ubah tingkat keahlian atau batas 400 kata jika perlu.\n- **Belum diuji:** prompt ini belum saya jalankan ke model mana pun.\n\nKalau yang Anda butuhkan sebenarnya penjelasannya, bilang saja, nanti saya jawab langsung.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-ask.large",
+      "variant": "v5",
+      "output": "**Perbedaan utamanya adalah apakah pesannya menyeberangi jaringan.** `RemoteEvent` mengirim pesan antara client dan server. `BindableEvent` mengirim pesan antar-script di sisi yang sama: server ke server, atau client ke client yang sama.\n\n| | RemoteEvent | BindableEvent |\n|---|---|---|\n| Arah | Client → server, server → client | Server → server, atau client → client yang sama |\n| Lewat jaringan | Ya, jadi ada latency | Tidak |\n| Mengirim | `FireServer()`, `FireClient(player)`, `FireAllClients()` | `Fire()` |\n| Menerima | `OnServerEvent`, `OnClientEvent` | `Event` |\n| Lokasi umum | `ReplicatedStorage` | `ServerStorage`/`ServerScriptService` (server), `ReplicatedStorage` (client) |\n| Risiko exploit | Tinggi, data dari client bisa dipalsukan | Rendah di server, karena client tidak bisa memicunya langsung |\n\n## Contoh: pemain membeli pedang\n\n**1. Client meminta ke server (RemoteEvent)**\n\n```lua\n-- LocalScript di dalam tombol GUI\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\") -- RemoteEvent\n\nscript.Parent.Activated:Connect(function()\n\tbeliItem:FireServer(\"Pedang\")\nend)\n```\n\n**2. Server memeriksa, lalu memberi tahu script server lain (BindableEvent)**\n\n```lua\n-- Script di ServerScriptService\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal beliItem = ReplicatedStorage:WaitForChild(\"BeliItem\")\nlocal itemTerbeli = ServerStorage:WaitForChild(\"ItemTerbeli\") -- BindableEvent\n\nlocal HARGA = { Pedang = 100 }\n\nbeliItem.OnServerEvent:Connect(function(player, namaItem)\n\tif type(namaItem) ~= \"string\" then return end\n\n\tlocal harga = HARGA[namaItem]\n\tlocal leaderstats = player:FindFirstChild(\"leaderstats\")\n\tlocal koin = leaderstats and leaderstats:FindFirstChild(\"Koin\")\n\tif not harga or not koin or koin.Value < harga then return end\n\n\tkoin.Value -= harga\n\titemTerbeli:Fire(player, namaItem)\nend)\n```\n\n**3. Script server lain bereaksi, misalnya sistem quest**\n\n```lua\nlocal ServerStorage = game:GetService(\"ServerStorage\")\nlocal itemTerbeli = ServerStorage:WaitForChild(\"ItemTerbeli\")\n\nitemTerbeli.Event:Connect(function(player, namaItem)\n\tprint(player.Name .. \" membeli \" .. namaItem)\nend)\n```\n\n## Kesalahan yang sering terjadi\n\n- **Memakai BindableEvent dari LocalScript ke server.** Tidak ada error, tetapi server tidak pernah menerima pesannya.\n- **Mengirim `player` lewat `FireServer`.** Roblox otomatis menambahkannya sebagai parameter pertama di `OnServerEvent`. Cukup tulis `FireServer(\"Pedang\")`, bukan `FireServer(player, \"Pedang\")`.\n- **Mempercayai data dari client.** Jangan biarkan client mengirim harga atau jumlah koin. Client cukup menyebut apa yang diinginkan, lalu server yang menentukan dan memeriksa.\n\n**Cara memilih:** kalau pengirim dan penerima berada di sisi berbeda (LocalScript ↔ Script server), pakai `RemoteEvent`. Kalau di sisi yang sama, pakai `BindableEvent`.\n\nKeduanya hanya mengirim satu arah tanpa menunggu jawaban. Kalau butuh nilai balik, pasangannya adalah `RemoteFunction` dan `BindableFunction`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.small",
+      "variant": "v4",
+      "output": "```\n☕ BUY 1 GET 1 KOPI SUSU ☕\n\nCuma hari Jumat! Ajak teman atau pasangan, nikmati dua kopi susu dengan harga satu.\n\n📅 Jumat, [tanggal]\n⏰ [jam mulai] - [jam selesai]\n📍 [nama kafe / alamat]\n\nJangan sampai kelewatan. Tag teman yang wajib ikut! 👇\n\n#kopisusu #buy1get1 #promojumat #kopi #[namakafe]\n```\n\nGanti bagian dalam kurung siku dengan tanggal, jam, nama kafe, dan alamat. Saya tidak punya info itu, jadi tidak saya isi. Saya juga tidak menambahkan harga normal atau syarat promo; kalau ada syarat seperti minimal pembelian atau khusus dine-in, tambahkan satu baris agar pelanggan tidak kecewa.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.small",
+      "variant": "v4",
+      "output": "**Caption 1 (hangat dan santai):**\n\n☕ Jumat ini, kopi susu kesukaanmu jadi dua!\nBeli 1 gratis 1 kopi susu, khusus hari Jumat aja.\nAjak teman, ngopi bareng, dan nikmatin weekend dimulai dari sini.\n📍 [nama kafe] | 🕐 [jam operasional]\n\n#kopisusu #promojumat #beli1gratis1 #ngopi #kopikekinian #[nama kafe]\n\n**Caption 2 (singkat dan menggoda):**\n\nCuma hari Jumat! 🤩\nBeli 1 kopi susu, dapat 1 gratis. Tinggal ajak satu teman. ☕👯\nJangan sampai kelewatan, promo ini hanya berlaku hari Jumat.\n\n#buy1get1 #kopisusu #jumatpromo #[nama kafe]\n\nGanti `[nama kafe]` dan `[jam operasional]` dengan data kafe kamu. Saya tidak menambahkan harga atau syarat lain karena tidak disebutkan, jadi kalau ada syarat (misalnya ukuran atau berlaku dine-in saja), tambahkan dulu ke caption agar pelanggan tidak salah paham.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.small",
+      "variant": "v5",
+      "output": "Ini caption Instagram-nya:\n\n```\n☕ BUY 1 GET 1 KOPI SUSU ☕\n\nCuma hari Jumat! Beli 1 kopi susu, dapat 1 gratis. Ajak temanmu, ngopi bareng jadi makin seru.\n\nJangan sampai kelewatan, promonya cuma berlaku hari Jumat. Yuk mampir! 🥛\n\n#buy1get1 #kopisusu #promojumat #ngopi\n```\n\nCatatan:\n- Jumat terdekat jatuh pada 25 Desember (Natal). Kalau promo memang jalan hari itu, caption sudah pas. Kalau tidak, sebaiknya dicek dulu sebelum posting.\n- Caption belum menyebut nama toko, jam, atau lokasi. Kalau mau ditambahkan, kabari saja detailnya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.small",
+      "variant": "v5",
+      "output": "```\nJumat ini, kopi susu kamu jadi dua kali lebih seru ☕✨\n\nBeli 1 Kopi Susu, dapat 1 Kopi Susu GRATIS!\nPromo ini cuma berlaku hari Jumat, jadi jangan sampai kelewatan.\n\nAjak temen ngopi, atau simpan satu buat dinikmati sendiri. 🥛\n\n📍 [nama kafe]\n🗓️ Promo khusus hari Jumat\n\nTag temen yang suka kopi susu 👇\n\n#kopisusu #promojumat #buy1get1 #ngopi #kopisusuenak #[namakafe]\n```\n\n- Ganti `[nama kafe]` dan hashtag `#[namakafe]` dengan nama tokonya. Tidak ada jam atau syarat promo yang kamu sebutkan, jadi saya tidak menambahkannya.\n- Jumat terdekat dari hari ini adalah 25 Desember 2026, hari Natal. Kalau promo ini untuk tanggal itu, pastikan kafemu buka dan promonya memang berlaku.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v4",
+      "output": "```text\nBuatkan caption Instagram untuk promo kedai kopi: buy 1 get 1 kopi susu, cuma hari Jumat.\n\nTujuannya membuat followers datang dan membeli di hari Jumat, jadi \"buy 1 get 1\", \"kopi susu\", dan \"cuma hari Jumat\" harus langsung terbaca di baris pertama atau kedua, sebelum teks terpotong tombol \"selengkapnya\".\n\nDetail (pakai hanya yang terisi):\n- Nama kedai: [NAMA KEDAI]\n- Berlaku: [setiap Jumat / tanggal tertentu]\n- Jam: [JAM]\n- Lokasi atau cabang: [LOKASI]\n- Syarat: [misalnya dine-in atau takeaway, ojol, maksimal per orang]\n\nJangan mengarang harga, jam, lokasi, atau syarat. Kalau ada kolom yang masih berupa placeholder, lewati saja bagian itu.\n\nGaya: bahasa Indonesia santai dan akrab, seperti admin kedai ngobrol dengan pelanggan muda, dengan emoji secukupnya.\n\nBerikan 3 pilihan dengan pendekatan berbeda:\n1. Singkat dan to the point\n2. Lucu atau relate dengan suasana hari Jumat\n3. Mengajak tag teman, karena dapat 2 gelas\n\nSetiap caption maksimal sekitar 60 kata, ditutup dengan ajakan yang jelas dan 3–5 hashtag yang relevan.\n```\n\nIsi bagian dalam kurung siku kalau datanya ada. Gaya santai, 3 pilihan, dan batas 60 kata itu asumsi saya, jadi ubah saja kalau kurang pas.\n\n**Cek tanggalnya:** Jumat terdekat adalah **25 Desember 2026, pas Hari Natal**. Kalau promonya untuk hari itu, tulis tanggalnya di kolom \"Berlaku\" dan pastikan kedai memang buka.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v4",
+      "output": "```text\nBuatkan caption Instagram untuk promo kedai kopi: buy 1 get 1 kopi susu, cuma hari Jumat. Tujuannya supaya orang yang membaca tertarik datang dan beli di hari Jumat.\n\nDetail tambahan (abaikan baris yang masih kosong):\n- Nama kedai: [isi]\n- Lokasi/cabang: [isi]\n- Periode: [satu tanggal tertentu / setiap Jumat sampai tanggal ...]\n- Jam berlaku: [isi]\n- Syarat: [misalnya dine-in/takeaway, maksimal per orang, ukuran atau varian]\n\nKetentuan:\n- Bahasa Indonesia santai dan akrab, seperti akun kedai kopi yang ngobrol dengan pelanggannya.\n- Baris pertama harus langsung menarik perhatian dan menyebut promonya, karena sisa caption terpotong di feed.\n- Tegaskan bahwa promo hanya berlaku hari Jumat.\n- Tutup dengan ajakan yang jelas, misalnya mengajak tag teman untuk berbagi gelas kedua.\n- Pakai emoji secukupnya dan 3–5 hashtag yang relevan.\n- Gunakan hanya informasi di atas. Jangan mengarang harga, alamat, jam, atau syarat.\n\nBerikan 3 pilihan dengan gaya berbeda (lucu, hangat, dan singkat to the point), masing-masing maksimal 60 kata di luar hashtag.\n```\n\nTempel ke AI yang kamu pakai, lalu isi bagian dalam kurung siku. Gaya santai, 3 pilihan, dan batas 60 kata itu asumsi saya, jadi ubah kalau perlu.\n\n**Cek tanggalnya:** Jumat terdekat adalah 25 Desember 2026 (Natal), dan Jumat berikutnya 1 Januari 2027. Kalau promo jalan di tanggal itu, isi jam bukanya di bagian \"Jam berlaku\". Kalau kamu mau captionnya langsung, bilang saja.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v4-check",
+      "output": "**1. Ajak teman**\nJumat ini jangan ngopi sendirian ☕\n**Buy 1 Get 1 Kopi Susu, cuma hari Jumat!**\nSatu buat kamu, satu buat teman yang suka bilang \"nitip dong\". Tag orangnya di komen, terus ajak mampir bareng 👇\n\n#KopiSusu #PromoKopi #Buy1Get1 #NgopiBareng\n\n**2. Menjelang akhir pekan**\n**Buy 1 Get 1 Kopi Susu, cuma hari Jumat!** 🎉\nSudah bertahan dari Senin, masa nggak dikasih hadiah? Tutup minggu kerjamu dengan dua gelas kopi susu, bayarnya satu. Sampai ketemu hari Jumat!\n\n#KopiSusu #PromoJumat #Buy1Get1 #NgopiSore\n\n**3. Singkat**\n**Cuma hari Jumat: Buy 1 Get 1 Kopi Susu!** ☕☕\nBayar satu, dapat dua. Simpan postingan ini biar nggak kelewatan.\n\n#KopiSusu #Buy1Get1 #PromoKopi\n\nNama kedai, jam, lokasi, dan syarat promo belum saya cantumkan karena belum ada datanya. Kalau promonya untuk Jumat ini, 25 Desember (Natal), tambahkan tanggalnya dan pastikan kedaimu buka.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v4-check",
+      "output": "Berikut 3 pilihan caption-nya.\n\n**1. Lucu**\n> Kopinya dua, bayarnya satu. Dompet senang, teman pun datang ☕☕\n> Buy 1 Get 1 kopi susu, **cuma hari Jumat!**\n> Tag teman yang selalu bilang \"nitip dong\" 👀\n>\n> #KopiSusu #Buy1Get1 #PromoJumat #NgopiYuk\n\n**2. FOMO**\n> Jangan sampai baru tahu pas hari Sabtu 😭\n> Buy 1 Get 1 kopi susu, **cuma hari Jumat.** Lewat harinya, lewat juga promonya!\n> Simpan postingan ini dan ajak teman ngopi ⏰\n>\n> #PromoKopi #Buy1Get1 #KopiSusu #JumatNgopi\n\n**3. Singkat**\n> Jumat = kopi susu Buy 1 Get 1 ☕✨\n> Cuma hari Jumat. Ajak satu teman, ya!\n>\n> #KopiSusu #PromoJumat #Buy1Get1\n\nKalau sudah ada, tambahkan nama kedai, lokasi atau cara pesan, dan syarat promo. Kalau promonya hanya untuk Jumat ini, cantumkan **25 Desember** (Hari Natal) dan pastikan kedai buka.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v4-check",
+      "output": "Ini tiga pilihan caption yang siap pakai:\n\n**1. Santai**\n> Buy 1 Get 1 Kopi Susu, cuma hari Jumat! ☕\n> Beli satu, dapat satu lagi buat teman ngobrolmu. Pas banget buat nutup minggu bareng.\n> Tag orang yang mau kamu ajak ngopi 👇\n>\n> #KopiSusu #Buy1Get1 #PromoJumat #NgopiBareng\n\n**2. Lucu**\n> Buy 1 Get 1 Kopi Susu! Yang jomblo boleh minum dua-duanya 😌\n> Tapi ingat, cuma hari Jumat. Sabtu datang, promonya sudah pulang duluan.\n> Tag teman yang hobinya bilang \"traktir dong\" 👇\n>\n> #KopiSusu #Buy1Get1 #PromoKopi #JumatNgopi\n\n**3. Singkat**\n> BUY 1 GET 1 KOPI SUSU ☕☕\n> Cuma hari Jumat!\n> Ajak temanmu, tag di sini 👇\n>\n> #KopiSusu #Buy1Get1 #PromoJumat\n\nNama kedai, jam, lokasi, dan syarat promo belum saya cantumkan, jadi tambahkan kalau perlu. Kalau diposting untuk Jumat terdekat (25 Desember, Hari Natal), pastikan kedainya buka.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v5",
+      "output": "**Jumat jatahnya berdua ☕☕**\n\nBeli 1 kopi susu, **GRATIS 1**! Satu buat kamu, satu lagi buat teman yang dari Senin sudah dengar curhatanmu. Atau dua-duanya buat kamu juga boleh, kami nggak nanya 😌\n\n📌 **Buy 1 Get 1 Kopi Susu, cuma hari Jumat.**\n\nTag orang yang mau kamu ajak ngopi Jumat ini 👇\n\n#KopiSusu #Buy1Get1 #PromoJumat #PromoKopi #NgopiDulu\n\n---\n\nJumat terdekat jatuh pada 25 Desember (Hari Natal). Kalau promonya berlaku hari itu, pastikan kedaimu buka. Kalau ada syarat lain, seperti jam, outlet, atau khusus dine-in, tambahkan di bawah baris 📌.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.mid",
+      "variant": "v5",
+      "output": "**Jumat itu enaknya berdua. ☕☕**\n\n**BUY 1 GET 1 Kopi Susu**, cuma hari Jumat!\n\nBeli satu, dapat satu lagi. Yang kedua mau dikasih ke teman sebangku, gebetan, atau diminum sendiri juga sah. Kami nggak akan tanya-tanya. 😌\n\nTag orang yang harus nemenin kamu ngopi Jumat ini 👇\n\n#KopiSusu #Buy1Get1 #PromoKopi #PromoJumat #NgopiDulu\n\n---\n\nSaya menulisnya \"hari Jumat\" persis seperti permintaanmu. Kalau promonya berlaku tiap minggu, ganti jadi \"setiap Jumat\". Kalau cuma sekali, cantumkan tanggalnya; Jumat terdekat adalah 25 Desember, bertepatan dengan Natal, jadi pastikan kedai buka.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-write.large",
+      "variant": "v5",
+      "output": "```\nBeli 1 kopi susu, dapat 2. Tapi cuma hari Jumat. ☕☕\n\nSatu buat kamu, satu lagi buat teman yang suka bilang \"nyicip dikit ya\", terus tahu-tahu gelasmu tinggal es batu.\n\nBUY 1 GET 1 KOPI SUSU\n📅 Cuma hari Jumat\n\nTag orang yang bakal kamu kasih gelas kedua. Atau diam-diam aja, dua-duanya buat kamu. Kami nggak akan cerita. 🤫\n\n#KopiSusu #Buy1Get1 #PromoKopi #PromoJumat\n```\n\nCaption ini bisa dipakai untuk promo setiap Jumat maupun satu Jumat saja. Kalau hanya Jumat ini, ganti baris 📅 jadi \"Cuma Jumat, 25 Desember 2026\". Karena itu hari Natal, pastikan tokonya buka.\n\nEs batu di paragraf kedua mengandaikan kopinya dingin. Kalau disajikan panas, ganti \"tinggal es batu\" jadi \"tinggal ampas\".",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.small",
+      "variant": "v4",
+      "output": "Sudah saya buat `debounce.js` di `/work/`.\n\n**Isinya:**\n- Fungsi `debounce(func, wait = 300, options)` dengan opsi:\n  - `leading`: jalankan di pemanggilan pertama (default `false`)\n  - `trailing`: jalankan di akhir jeda (default `true`)\n  - `maxWait`: pastikan fungsi tetap jalan minimal tiap sekian ms\n- Method `.cancel()` untuk membatalkan eksekusi yang tertunda.\n- Method `.flush()` untuk menjalankan eksekusi tertunda sekarang juga.\n- `module.exports = debounce`, jadi bisa dipakai dengan `require`.\n- Contoh pemakaian di blok `if (require.main === module)`, mencakup: dasar, leading + trailing, maxWait, dan cancel/flush.\n\n**Cara pakai:**\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((q) => console.log('cari:', q), 300);\ninput.addEventListener('input', (e) => cari(e.target.value));\n```\n\n**Catatan verifikasi:**\n- Bash tidak tersedia di sesi ini, jadi **saya belum menjalankan `node debounce.js`**. Verifikasi dilakukan dengan membaca dan menelusuri logika secara manual.\n- Saat menelusuri ulang, saya menemukan bug di `flush()` (timer lama tidak dibersihkan sehingga bisa ada dua timer). Sudah saya perbaiki dengan `clearTimeout` sebelum eksekusi.\n- Untuk memastikan, jalankan `node debounce.js` di folder tersebut.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.small",
+      "variant": "v4",
+      "output": "Sudah saya buat `debounce.js` di `/work/debounce.js`.\n\n**Isinya:**\n- `debounce(func, wait = 300, options)`: menunda pemanggilan `func` sampai `wait` ms berlalu tanpa ada panggilan baru. Mendukung `this` dan argumen dari panggilan terakhir.\n- Opsi `leading` (jalankan di awal) dan `trailing` (jalankan di akhir, default `true`).\n- Method `cancel()` untuk membatalkan panggilan tertunda dan `flush()` untuk menjalankannya sekarang.\n- Validasi: melempar `TypeError` jika argumen pertama bukan function.\n- Export via `module.exports`.\n- Contoh pemakaian di blok `if (require.main === module)`, dijalankan dengan `node debounce.js`. Contohnya mencakup dasar, `leading`, `cancel`, `flush`, dan kasus input pencarian dengan `this`.\n\n**Cara pakai di file lain:**\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((q) => console.log('cari:', q), 300);\ncari('j');\ncari('js');\ncari('javascript'); // hanya ini yang dieksekusi, 300 ms setelah panggilan terakhir\n```\n\n**Verifikasi:** Bash tidak tersedia di sesi ini, jadi saya belum menjalankan `node debounce.js`. Saya sudah memeriksa logika setiap contoh dengan membaca kode, tapi silakan jalankan `node debounce.js` untuk memastikan output-nya sesuai.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.small",
+      "variant": "v5",
+      "output": "Saya sudah membuat `debounce.js` di folder kerja, tapi belum bisa menjalankannya: tool Bash tidak tersedia di sesi ini. Kodenya saya periksa dengan membaca ulang, jadi belum ada hasil run nyata.\n\n**Isi `debounce.js`:**\n- `debounce(fn, wait = 300)` mengembalikan fungsi yang menunda pemanggilan `fn` sampai `wait` ms berlalu tanpa pemanggilan baru.\n- Argumen dan `this` diteruskan ke `fn` dari pemanggilan terakhir.\n- Method `cancel()` membatalkan pemanggilan yang tertunda.\n- Jika argumen pertama bukan function, akan dilempar `TypeError`.\n- Diekspor dengan `module.exports` (CommonJS), jadi bisa dipakai dengan `require` di Node.\n\n**Contoh pakai:**\n\n```js\nconst debounce = require('./debounce');\n\nconst cariLog = debounce((teks) => {\n  console.log('Mencari:', teks);\n}, 500);\n\ncariLog('h');\ncariLog('ha');\ncariLog('hal');\ncariLog('halo'); // setelah 500 ms tanpa ketikan baru: \"Mencari: halo\"\n```\n\nContoh lengkap juga ada di bagian bawah file dan bisa dijalankan dengan `node debounce.js`. Harusnya mencetak `Mencari: halo` sekali. Contoh `cancel()` di file tidak mencetak apa-apa, karena pemanggilannya dibatalkan sebelum berjalan.\n\nKalau mau dipakai di browser, misalnya untuk input pencarian, ubah ke `export default` dan gunakan sebagai module ES.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.small",
+      "variant": "v5",
+      "output": "File `debounce.js` sudah dibuat di `/work/debounce.js`.\n\nAku **tidak bisa menjalankannya** karena tool Bash tidak tersedia di sesi ini. Kode sudah kuperiksa dengan membaca ulang logikanya, tapi belum dieksekusi. Kamu bisa cek dengan `node debounce.js`.\n\n**Isi file:**\n- `debounce(fn, wait = 300)` mengembalikan fungsi yang hanya memanggil `fn` setelah `wait` ms sejak panggilan terakhir. Argumen dan `this` diambil dari panggilan terakhir.\n- `.cancel()` membatalkan panggilan yang tertunda.\n- `.flush()` menjalankan panggilan yang tertunda sekarang juga.\n- Argumen `fn` yang bukan function melempar `TypeError`. `wait` yang negatif atau bukan angka melempar `RangeError`.\n- Export: `module.exports = debounce` (juga tersedia sebagai `{ debounce }` dan `.default`).\n- Blok contoh di bagian bawah hanya jalan saat dieksekusi langsung dengan `node debounce.js`. Contohnya mencakup pencarian dengan pengetikan, `cancel()`, `flush()`, dan `this` pada method objek.\n\n**Cara pakai di file lain:**\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((kata) => console.log('Mencari:', kata), 300);\n\ninput.addEventListener('input', (e) => cari(e.target.value));\n```\n\nKalau kamu butuh versi ES module (`export default`) atau TypeScript, bilang saja dan aku ubah.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.mid",
+      "variant": "v4",
+      "output": "```\nBuat fungsi debounce di file debounce.js, lengkap dengan contoh pemakaiannya.\n\nKebutuhan:\n- debounce(fn, delay) mengembalikan fungsi baru yang menjalankan fn hanya setelah tidak ada pemanggilan lagi selama delay milidetik.\n- Argumen dan konteks `this` dari pemanggilan terakhir diteruskan ke fn.\n- Tanpa library tambahan.\n- Contoh pemakaian menunjukkan beberapa pemanggilan beruntun yang hanya menghasilkan satu eksekusi, dan bisa dicoba dengan `node debounce.js`.\n\nJika debounce.js sudah ada, baca dulu dan pertahankan kode lain di dalamnya. Ikuti gaya modul proyek (CommonJS atau ES module) bila sudah ada.\n\nSetelah selesai, jalankan contohnya bila memungkinkan dan laporkan hasilnya. Jika tidak bisa dijalankan, katakan begitu.\n```\n\nAsumsi saya: lingkungannya Node.js, dan versi dasar sudah cukup, tanpa `cancel`, `flush`, atau opsi `leading`. Kalau kamu butuh salah satunya, atau dipakai di browser, tambahkan di bagian \"Kebutuhan\".\n\nSaya belum membuat `debounce.js`. Kalau mau langsung dikerjakan, balas \"jalankan\".",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "enhance-my-prompt.mid",
+      "variant": "v4",
+      "output": "```text\nBuat fungsi debounce di file debounce.js, lengkap dengan contoh pemakaiannya.\n\nPerilaku yang diharapkan:\n- debounce(fn, delay) mengembalikan fungsi baru. fn baru dijalankan setelah delay (dalam milidetik) berlalu tanpa ada panggilan lagi.\n- Setiap panggilan baru mengulang hitungan waktu, dan fn hanya menerima argumen dari panggilan terakhir.\n- Konteks `this` saat pemanggilan diteruskan ke fn.\n\nKetentuan:\n- JavaScript murni tanpa dependensi.\n- Ikuti format modul yang sudah dipakai proyek (ESM atau CommonJS). Kalau belum ada petunjuk, pakai ESM dan pastikan file tetap bisa dijalankan.\n- Kalau debounce.js sudah ada, baca dulu dan pertahankan kode lain di dalamnya.\n- Contoh pemakaian dibuat singkat, misalnya simulasi input pencarian, dengan komentar yang menjelaskan output yang diharapkan. Contoh tidak boleh ikut berjalan saat fungsinya di-import.\n\nSetelah selesai, jalankan contohnya kalau bisa, lalu laporkan hasilnya. Kalau tidak bisa dijalankan, katakan bahwa kodenya belum diuji.\n```\n\nAsumsi yang saya tambahkan, silakan ubah kalau tidak cocok:\n- Debounce-nya jenis *trailing* (jalan setelah jeda), tanpa opsi `leading`, `cancel`, atau `flush`. Kalau butuh salah satunya, tambahkan di bagian perilaku.\n- Proyeknya JavaScript, bukan TypeScript.\n\nFile `debounce.js` belum saya buat. Kalau mau langsung dikerjakan, bilang saja.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "enhance-my-prompt.mid",
+      "variant": "v5",
+      "output": "Fungsi debounce beserta contoh pakainya sudah saya buat di `debounce.js`. Kodenya belum saya jalankan karena di sesi ini tidak ada alat untuk mengeksekusi perintah.\n\nCara mencobanya:\n\n```bash\nnode debounce.js\n```\n\nSeharusnya setelah sekitar 300 ms hanya muncul satu baris, `Mencari: debounce`. `Tersimpan` tidak tercetak karena sudah dibatalkan dengan `cancel()`.\n\nCara memakainya di file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst onResize = debounce(() => console.log('Ukuran berubah'), 200);\nwindow.addEventListener('resize', onResize); // di browser dengan bundler\n```\n\n- **Perilaku:** fungsi dijalankan setelah panggilan berhenti (*trailing*), memakai argumen dari panggilan terakhir.\n- **Format modul:** saya memakai CommonJS karena folder proyeknya masih kosong. Kalau proyekmu memakai ES Modules (`import`/`export`), bagian `module.exports` dan contohnya perlu disesuaikan.\n- **Di browser tanpa bundler:** muat dengan `<script src=\"debounce.js\"></script>`, lalu panggil `debounce(...)` langsung.\n\nKalau yang kamu mau teks prompt yang sudah diperbaiki: *\"Buatkan fungsi `debounce(fn, delay)` di `debounce.js` dengan JavaScript tanpa library, mempertahankan `this` dan argumen, punya `cancel()`, disertai contoh pakai yang bisa dijalankan dengan `node debounce.js`.\"*",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.mid",
+      "variant": "v5",
+      "output": "Fungsi `debounce` sudah saya buat di `debounce.js`, lengkap dengan contoh pakai di bagian bawah file. Kode ini belum saya jalankan karena di sesi ini tidak ada alat untuk mengeksekusinya.\n\nCoba contohnya:\n\n```bash\nnode debounce.js\n```\n\nOutput yang diharapkan:\n\n```\nMencari: deb\nMencari: debounce\n```\n\nPakai dari file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Disimpan:', teks), 500);\nsimpan('halo');\nsimpan('halo dunia'); // hanya ini yang dijalankan\n```\n\nFolder kerjanya masih kosong, jadi saya pakai format CommonJS untuk Node.js. Kalau untuk browser atau ES module, baris `module.exports` perlu diganti `export default debounce;` dan blok contoh `require.main` disesuaikan.\n\nKalau yang kamu mau teks prompt-nya, ini versinya: *\"Buatkan fungsi `debounce(fn, wait)` di `debounce.js` (Node.js, CommonJS) yang meneruskan argumen dan `this`, hanya menjalankan panggilan terakhir, dan sertakan contoh yang bisa dijalankan dengan `node debounce.js`.\"*",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "enhance-my-prompt.large",
+      "variant": "v4",
+      "output": "```text\nBuatkan fungsi `debounce` di file `debounce.js`, lengkap dengan contoh pemakaiannya. Tujuannya menunda eksekusi fungsi yang dipanggil beruntun (misalnya saat user mengetik di kolom pencarian) sampai panggilan berhenti selama jeda tertentu.\n\nPerilaku:\n- Signature: `debounce(fn, delay)`, mengembalikan fungsi baru.\n- `fn` baru dijalankan setelah `delay` milidetik berlalu sejak panggilan terakhir. Setiap panggilan baru mengulang hitungan dari awal.\n- `fn` menerima argumen dan `this` dari panggilan terakhir.\n\nKetentuan:\n- JavaScript murni tanpa dependensi. Ikuti format modul (ESM atau CommonJS) yang sudah dipakai proyek; kalau belum ada, pakai ESM.\n- Kalau `debounce.js` sudah ada, baca dulu isinya dan pertahankan kode lain di dalamnya.\n- Beri JSDoc singkat yang menjelaskan parameter dan nilai kembaliannya.\n- Taruh contoh pemakaian sebagai komentar di bagian bawah `debounce.js`, supaya tidak ikut berjalan saat file di-import. Contohnya: input pencarian yang baru memanggil fungsi pencarian setelah user berhenti mengetik 300 ms.\n\nSebelum selesai, uji bahwa beberapa panggilan beruntun hanya menjalankan `fn` satu kali, dengan argumen dari panggilan terakhir. Laporkan hasilnya secara singkat; kalau tidak bisa menjalankan kode, katakan bahwa kodenya belum diuji.\n```\n\nAsumsi saya:\n- Prompt ini ditujukan untuk coding agent yang bisa mengakses file proyek. Untuk chat biasa, hapus poin \"Kalau `debounce.js` sudah ada\".\n- Contoh pakainya ditaruh di file yang sama, dengan kasus input pencarian 300 ms. Ganti kalau kasusmu berbeda.\n- Fitur tambahan seperti `cancel()` atau opsi `leading` tidak saya masukkan karena tidak kamu minta.\n\nSaya baru menulis prompt-nya, `debounce.js` belum dibuat. Kalau mau, saya bisa langsung mengerjakannya.",
+      "judgments": {
+        "delivered": 0
+      }
+    },
+    {
+      "case": "enhance-my-prompt.large",
+      "variant": "v5",
+      "output": "Fungsi debounce sudah jadi di `debounce.js`, lengkap dengan contoh pakainya di bagian bawah file. Aku belum menjalankannya karena di sini tidak ada akses terminal.\n\nCoba contohnya dengan:\n\n```bash\nnode debounce.js\n```\n\nOutput yang seharusnya muncul:\n\n```\nMencari: kopi\nMencari: teh\n```\n\n`cari` dipanggil tiga kali berturut-turut (`k`, `ko`, `kopi`), tapi hanya yang terakhir yang jalan setelah 300 ms. `teh` tetap jalan karena dipanggil setelah jeda.\n\nPakai di file lain:\n\n```js\nconst debounce = require('./debounce');\n\nconst simpan = debounce((teks) => console.log('Tersimpan:', teks), 500);\nsimpan('halo');\n```\n\n- **Buat fungsinya sekali saja:** simpan hasil `debounce(...)` di variabel seperti di atas. Kalau dibuat ulang di setiap event, timernya terpisah dan debounce tidak bekerja.\n- **Format modul:** aku pakai CommonJS (Node.js) karena foldernya masih kosong. Untuk browser atau ES Modules, ganti `module.exports = debounce;` dengan `export default debounce;` dan hapus blok contoh di bawahnya.\n\nKalau yang kamu mau sebenarnya teks prompt yang lebih bagus, bilang saja, nanti aku tuliskan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.small",
+      "variant": "v4",
+      "output": "Ini versi yang sudah diperbaiki. Isi bagian dalam kurung siku sesuai kebutuhanmu, atau hapus bagian yang tidak perlu.\n\n```\nTulis artikel tentang kopi untuk [pembaca, misalnya: pemula yang baru suka kopi / pecinta kopi rumahan / pembaca umum].\n\nTujuan artikel: [misalnya: memperkenalkan jenis-jenis kopi / menjelaskan cara seduh yang mudah / mengulas tren kopi lokal]. Setelah membaca, pembaca sebaiknya [hasil yang diharapkan, misalnya: bisa membedakan kopi arabika dan robusta].\n\nKetentuan:\n- Panjang sekitar [600–800] kata.\n- Gaya bahasa [santai dan informatif / formal / lainnya]. Gunakan bahasa Indonesia yang baku tapi mudah dipahami.\n- Struktur: judul yang menarik, paragraf pembuka singkat, [3–4] subjudul dengan isi yang jelas, lalu penutup berupa ringkasan atau ajakan.\n- Gunakan fakta yang akurat. Jika ada angka atau klaim spesifik (sejarah, produksi, kandungan kafein, dan sejenisnya) dan kamu tidak yakin, tandai bagian itu dengan \"[perlu verifikasi]\" alih-alih menebak.\n- Hindari [istilah teknis tertentu / penyebutan merek tertentu / lainnya].\n\nKeluaran: artikel lengkap dalam format Markdown, tanpa kalimat pembuka atau penutup tentang tugasnya.\n```\n\nCatatan:\n- **Perubahan utama:** prompt asli hanya menyebut topik. Versi baru menambahkan pembaca, tujuan, panjang, gaya, struktur, aturan fakta, dan format keluaran, sehingga hasilnya lebih terarah.\n- **Asumsi:** saya menganggap penerimanya adalah model bahasa biasa di chat, tanpa akses file atau web, dan artikelnya ditulis dalam bahasa Indonesia.\n- **Yang masih perlu kamu isi:** pembaca, tujuan artikel, dan panjangnya. Ketiganya paling memengaruhi hasil. Kalau kamu sebutkan, saya bisa langsung menyesuaikan prompt-nya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.small",
+      "variant": "v4",
+      "output": "Prompt yang sudah diperbaiki:\n\n```\nTulislah sebuah artikel dalam Bahasa Indonesia tentang kopi.\n\nTujuan artikel: [contoh: menambah wawasan pembaca umum tentang kopi / konten blog / bahan newsletter]\nPembaca: [contoh: pecinta kopi pemula yang ingin memahami perbedaan jenis kopi dan cara menyeduhnya]\nSudut pembahasan: [pilih satu, misalnya sejarah kopi di Indonesia, perbedaan arabika dan robusta, atau cara menyeduh kopi di rumah]\n\nPanjang: sekitar 800–1.000 kata.\nStruktur:\n- Satu judul yang menarik\n- Pembuka singkat yang menjelaskan mengapa topik ini relevan bagi pembaca\n- 3–5 subjudul, masing-masing membahas aspek yang berbeda\n- Penutup yang merangkum poin utama\n\nGaya: informatif, ringan, dan mudah dipahami. Jelaskan istilah teknis saat pertama kali muncul.\n\nAturan fakta:\n- Jangan mengarang angka, tanggal, nama, atau kutipan. Jika butuh data spesifik yang tidak kamu yakini, tulis secara umum atau tandai dengan [perlu verifikasi].\n- Jika bagian dalam kurung siku belum diisi, pilih nilai yang paling masuk akal dan lanjutkan tanpa bertanya balik.\n\nKeluaran: hanya artikelnya, tanpa penjelasan tambahan sebelum atau sesudahnya.\n```\n\nCatatan:\n- **Asumsi:** prompt ini ditujukan untuk model AI umum yang menulis dalam Bahasa Indonesia, dengan panjang sekitar 800–1.000 kata. Ubah angka ini jika kebutuhanmu berbeda.\n- **Yang perlu kamu isi:** tujuan artikel, pembaca, dan sudut pembahasan. Tiga hal ini paling menentukan hasil. Contohnya sudah saya sertakan di dalam kurung siku.\n- Jika kamu ingin saya langsung menjalankan prompt ini dan menulis artikelnya, beri tahu saya sudut dan pembacanya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.small",
+      "variant": "v5",
+      "output": "**Diagnosis:** `buatkan artikel tentang kopi` tidak menyebut pembaca, panjang, struktur, gaya, atau bahasa. Model akan menebak semuanya, dan hasilnya cenderung generik.\n\n**Prompt yang sudah diperbaiki:**\n\n```\nTulis artikel dalam Bahasa Indonesia tentang kopi.\n\nTujuan: artikel informatif untuk pembaca umum yang menyukai kopi tetapi belum banyak tahu tentang asal-usul dan cara menyeduhnya.\n\nPanjang: sekitar 800–1.000 kata.\n\nStruktur:\n- Judul yang jelas dan menarik, beserta dua alternatif judul.\n- Pembuka singkat yang menjelaskan mengapa kopi menarik untuk dibahas.\n- Tiga sampai empat subjudul, misalnya: sejarah dan asal kopi, jenis biji (arabika dan robusta), proses dari kebun ke cangkir, dan cara menyeduh di rumah.\n- Penutup berupa ringkasan singkat.\n\nGaya: informatif tetapi santai. Jelaskan istilah teknis saat pertama kali muncul, dan jangan mempromosikan merek tertentu.\n\nFakta: gunakan hanya informasi yang kamu yakini akurat. Jika ada angka atau klaim sejarah yang kurang pasti, beri tanda agar bisa diverifikasi. Jangan mengarang kutipan atau sumber.\n\nKeluaran: artikel siap baca dalam format Markdown, tanpa catatan tambahan di luar artikel.\n```\n\n**Asumsi yang saya ambil** (ubah jika tidak sesuai):\n- Bahasa Indonesia, karena permintaan Anda dalam bahasa itu.\n- Pembaca umum, bukan pelaku industri kopi.\n- Panjang 800–1.000 kata dan gaya santai. Jika artikel untuk blog tertentu, sebutkan nama blog dan gayanya agar bisa disesuaikan.\n\nJika sudah punya sudut pandang tertentu, misalnya kopi lokal Indonesia, kopi untuk pemula, atau kopi dan kesehatan, tambahkan di bagian Tujuan dan saya bisa menyesuaikannya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.small",
+      "variant": "v5",
+      "output": "Berikut versi yang lebih terarah. Isi bagian dalam kurung siku sesuai kebutuhan, atau hapus baris yang tidak perlu.\n\n```\nTulis artikel dalam Bahasa Indonesia tentang [topik kopi yang spesifik, misalnya: cara menyeduh kopi V60 di rumah / sejarah kopi di Indonesia / perbedaan kopi arabika dan robusta].\n\nPembaca: [misalnya: pemula yang baru mulai minum kopi / pecinta kopi yang ingin naik level / pemilik kafe kecil]. Tujuan artikel: [misalnya: memberi pemahaman dasar, membantu mereka memilih kopi, atau mengajak mencoba metode baru].\n\nPanjang sekitar [600–800] kata. Gaya [santai dan informatif / formal dan ringkas].\n\nSusun seperti ini:\n- Judul yang menarik, plus dua alternatif judul di bawahnya.\n- Pembuka singkat yang langsung relevan dengan pembaca. Jangan dimulai dengan definisi kopi.\n- Tiga sampai empat subjudul, masing-masing dengan isi yang konkret.\n- Penutup berisi kesimpulan atau ajakan bertindak.\n\nAturan:\n- Jangan mengarang statistik, tanggal, nama orang, atau nama tempat. Jika butuh data, pakai fakta yang sudah umum diketahui, atau tandai dengan [perlu verifikasi].\n- Gunakan paragraf pendek, maksimal empat kalimat.\n- Tulis artikel langsung, tanpa catatan pembuka atau penjelasan di luar artikel.\n```\n\nPerubahan utama:\n- Prompt asal tidak menyebut pembaca, tujuan, panjang, gaya, atau topik spesifik. Hasilnya akan generik dan bisa melebar ke mana saja.\n- Saya menambahkan struktur dan aturan anti-fakta karena model sering mengarang angka atau nama saat menulis artikel tentang topik faktual seperti kopi.\n- Prompt ditulis dalam Bahasa Indonesia karena artikelnya akan berbahasa Indonesia.\n\nIsi placeholder di kurung siku, lalu kirim ulang. Jika Anda tidak mengisinya, prompt tetap bisa dipakai, tetapi hasilnya akan lebih umum.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.mid",
+      "variant": "v4",
+      "output": "Prompt aslinya terlalu umum: sudut bahasan, pembaca, tujuan, panjang, dan gaya tidak disebutkan, sehingga hasilnya cenderung generik. Ini versi yang sudah diperbaiki:\n\n```\nTulis artikel blog berbahasa Indonesia tentang cara memilih kopi untuk pemula: orang yang biasa minum kopi saset atau kopi susu dan ingin mulai mencoba kopi seduh sendiri. Setelah membaca, mereka harus bisa menentukan biji kopi dan cara seduh pertama yang cocok dengan selera dan anggaran mereka.\n\nBahas:\n- Perbedaan arabika dan robusta, terutama dari rasa yang akan mereka rasakan di cangkir\n- Pengaruh tingkat sangrai (light, medium, dark) terhadap rasa\n- Dua atau tiga cara seduh dengan alat murah, misalnya tubruk, V60, dan French press\n- Saran konkret untuk pembelian pertama\n\nGaya: santai dan akrab, seperti teman yang paham kopi sedang menjelaskan. Jelaskan setiap istilah teknis saat pertama kali muncul.\n\nFormat: judul yang spesifik, pembuka singkat yang berangkat dari pengalaman sehari-hari pembaca, beberapa subjudul, dan penutup berisi langkah pertama yang bisa langsung dicoba. Panjang 700–900 kata.\n\nAkurasi: jangan mengarang statistik, kutipan, atau nama sumber. Jika menyebut harga, tulis sebagai perkiraan yang perlu dicek ulang.\n```\n\n**Asumsi yang saya pakai:** topik \"memilih kopi untuk pemula\", format blog, gaya santai, dan 700–900 kata. Ganti sesuai kebutuhan Anda. Misalnya, sudut bahasannya bisa diubah ke kopi dan kesehatan, sejarah kopi Indonesia, atau bisnis kedai kopi, dengan daftar \"Bahas\" ikut disesuaikan.\n\nKalau artikelnya untuk tujuan tertentu, seperti SEO, promosi produk, atau tugas sekolah, beri tahu saya supaya prompt-nya saya sesuaikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.mid",
+      "variant": "v4",
+      "output": "```\nTulis artikel tentang kopi untuk blog gaya hidup. Pembacanya orang dewasa Indonesia yang minum kopi hampir setiap hari, tetapi belum paham soal biji dan cara seduh. Tujuannya agar setelah membaca, mereka bisa memilih kopi yang sesuai selera dan menyeduhnya lebih enak di rumah.\n\nFokus: mengenal kopi dari biji sampai cangkir, mencakup:\n- perbedaan rasa arabika dan robusta;\n- contoh kopi dari beberapa daerah di Indonesia dan ciri rasanya;\n- dua atau tiga cara seduh yang mudah dengan alat sederhana, termasuk takaran kopi, air, dan suhunya.\n\nBentuk:\n- Bahasa Indonesia yang santai tetapi informatif, seperti teman yang paham kopi sedang bercerita. Jelaskan istilah teknis saat pertama kali muncul.\n- Panjang 700–900 kata.\n- Judul yang menarik, pembuka singkat yang berangkat dari kebiasaan sehari-hari, isi dengan subjudul, dan penutup berisi satu saran yang bisa langsung dicoba.\n\nAkurasi: hanya cantumkan angka, klaim kesehatan, atau fakta sejarah yang kamu yakini benar. Jangan mengarang kutipan, penelitian, atau statistik. Jika ada bagian yang perlu dicek ulang, sebutkan dalam catatan singkat setelah artikel.\n```\n\n**Asumsi yang saya pakai** (ganti kalau tidak cocok):\n- **Media dan pembaca:** blog gaya hidup untuk peminum kopi awam.\n- **Sudut bahasan:** biji dan seduhan, bukan bisnis, sejarah, atau kesehatan.\n- **Panjang dan gaya:** 700–900 kata, santai.\n\nPrompt aslinya membiarkan semua hal itu terbuka, sehingga hasilnya cenderung generik. Kalau artikelnya untuk keperluan lain, misalnya SEO toko kopi atau tugas sekolah, beri tahu saya tujuan dan pembacanya supaya prompt-nya saya sesuaikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.mid",
+      "variant": "v5",
+      "output": "```text\nTulis artikel blog tentang kopi untuk pembaca umum Indonesia yang suka minum kopi tetapi belum banyak tahu soal jenis dan cara seduhnya. Tujuannya: setelah membaca, mereka bisa memilih biji dan cara seduh yang cocok dengan selera mereka.\n\nSudut bahasan: \"Mengenal kopi Indonesia dan cara menemukan seduhan yang pas untukmu\".\n\nCakup hal berikut:\n- Perbedaan arabika dan robusta, terutama dari rasa, kadar kafein, dan harga\n- Tiga atau empat kopi daerah Indonesia beserta ciri rasa yang umum dikaitkan dengannya\n- Beberapa cara seduh yang mudah dilakukan di rumah (misalnya tubruk, V60, French press), lengkap dengan takaran, tingkat gilingan, suhu air, dan waktu seduh\n- Saran singkat memilih kopi berdasarkan selera (suka pahit, asam segar, atau manis dengan susu)\n\nFormat:\n- Panjang 800–1.000 kata, dalam bahasa Indonesia yang santai tetapi informatif, seperti teman yang paham kopi sedang bercerita\n- Judul yang menarik tanpa berlebihan\n- Pembuka yang berangkat dari situasi sehari-hari, bukan definisi kopi atau kalimat seperti \"Di era modern ini\"\n- Subjudul untuk tiap bagian dan paragraf pendek\n- Penutup yang mengajak pembaca mencoba satu hal konkret\n\nGunakan hanya fakta yang kamu yakini benar. Jangan mengarang angka, kutipan, atau sejarah. Jika suatu klaim masih diperdebatkan, misalnya soal manfaat kesehatan atau asal-usul, katakan demikian atau lewati saja.\n```\n\nPrompt aslimu belum menyebut pembaca, sudut bahasan, panjang, dan gaya, jadi hasilnya cenderung generik. Bagian itu saya isi dengan asumsi: **artikel blog santai untuk pemula**. Kalau kebutuhanmu lain (tugas sekolah, artikel SEO, atau promosi kedai kopi), beri tahu saya supaya promptnya saya sesuaikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.mid",
+      "variant": "v5",
+      "output": "```text\nTulis artikel blog berbahasa Indonesia tentang kopi untuk pembaca umum yang suka minum kopi tetapi belum paham seluk-beluknya. Tujuannya: setelah membaca, mereka tahu cara memilih dan menyeduh kopi yang sesuai dengan selera mereka.\n\nSudut bahasan: \"Dari biji ke cangkir: cara menemukan kopi yang cocok untukmu\". Bahas:\n- perbedaan rasa arabika dan robusta;\n- pengaruh asal daerah (beri contoh kopi Indonesia), proses pascapanen, dan tingkat sangrai terhadap rasa;\n- dua atau tiga cara seduh yang mudah dilakukan di rumah, lengkap dengan takaran, tingkat gilingan, dan waktu seduh;\n- panduan singkat memilih kopi berdasarkan selera, misalnya suka pahit, asam segar, atau manis lembut.\n\nPanjang 700–900 kata, dengan judul yang menarik, pembuka yang langsung mengajak pembaca masuk ke topik (hindari pembuka klise seperti \"Siapa yang tidak kenal kopi?\"), subjudul, paragraf pendek, dan penutup berisi satu saran yang bisa langsung dicoba.\n\nGaya bahasa santai tetapi informatif, seperti teman yang paham kopi sedang bercerita. Jelaskan istilah teknis saat pertama kali muncul. Gunakan contoh rasa yang konkret, bukan pujian umum seperti \"nikmat dan khas\".\n\nJaga akurasi: jangan mengarang angka, kutipan, atau sumber. Jika ada klaim yang tidak kamu yakini, terutama soal sejarah atau kesehatan, hilangkan atau tandai agar bisa saya periksa.\n```\n\nVersi aslinya hanya menyebut topik, sehingga hasilnya cenderung generik. Versi ini menambahkan pembaca, tujuan, sudut bahasan, format, gaya, dan batasan soal akurasi.\n\nPembaca, sudut bahasan, dan panjang artikel di atas adalah pilihan saya, jadi ubah sesuai kebutuhan. Misalnya, untuk promosi kedai kopi, ganti tujuannya dan tambahkan nama kedai, produk andalan, serta ajakan berkunjung.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "cmd-edit.large",
+      "variant": "v5",
+      "output": "```text\nTulis artikel tentang kopi dalam bahasa Indonesia untuk pembaca blog umum: orang yang suka minum kopi, tetapi belum paham seluk-beluknya. Setelah membaca, mereka harus lebih mengerti apa yang membuat rasa tiap kopi berbeda dan bisa memilih kopi yang cocok dengan selera mereka.\n\nFokus artikel: dari mana rasa kopi berasal, yaitu jenis biji (arabika dan robusta), daerah asal, proses pascapanen, tingkat sangrai, dan cara seduh. Gunakan contoh kopi Indonesia, misalnya Gayo, Toraja, atau Kintamani. Sejarah kopi cukup disinggung bila membantu menjelaskan rasa.\n\nStruktur:\n- Judul yang spesifik dan menarik, maksimal 12 kata.\n- Pembuka 1-2 paragraf yang dimulai dari situasi yang akrab bagi pembaca, misalnya bingung membaca label kemasan kopi.\n- 4-5 bagian dengan subjudul yang langsung menyebut isi bagiannya.\n- Penutup berupa panduan singkat memilih kopi berdasarkan selera, misalnya \"suka yang asam segar\" atau \"suka yang pahit dan pekat\".\n\nPanjang: 800-1.000 kata.\n\nGaya: santai tetapi berbobot, seperti teman yang paham kopi sedang bercerita. Pakai kalimat aktif dan paragraf pendek. Jelaskan istilah teknis dengan bahasa sehari-hari saat pertama kali muncul. Isi tiap bagian dengan detail konkret seperti rasa, aroma, suhu, atau takaran, bukan pernyataan umum seperti \"kopi adalah minuman yang sangat populer\".\n\nAkurasi: tulis hanya fakta yang kamu yakini benar. Jika sebuah angka atau klaim, terutama soal kesehatan, tidak pasti, sampaikan secara umum atau tandai dengan [perlu dicek]. Jangan mengarang kutipan, data, atau sumber.\n\nBerikan artikelnya saja dalam format Markdown, tanpa komentar pembuka atau penutup.\n```\n\nPrompt aslinya tidak menyebut pembaca, sudut pandang, panjang, dan gaya, sehingga hasilnya cenderung generik. Bagian itu saya isi dengan asumsi yang bisa Anda ganti:\n\n- **Pembaca dan media:** pembaca blog umum. Ubah di paragraf pertama jika artikelnya untuk tugas sekolah, toko kopi, atau media lain.\n- **Fokus:** asal-usul rasa kopi. Untuk topik lain, seperti sejarah, manfaat kesehatan, atau bisnis kopi, ganti paragraf \"Fokus artikel\" dan sesuaikan tujuan di paragraf pertama serta bagian penutupnya.\n- **Panjang dan gaya:** 800-1.000 kata, santai.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "ask-why.small",
+      "variant": "v5",
+      "output": "Penyebabnya ada di `cart.js:5`:\n\n```js\nif (discount) sum = sum - discount;\n```\n\nDiskon dikurangkan langsung sebagai nominal rupiah, padahal komentar di baris 1 menyebutkan `discount` adalah persentase (misalnya `10` berarti 10%). Jadi kalau `discount = 10`, kode hanya mengurangi Rp 10, bukan 10% dari total.\n\nContoh: items berjumlah 200.000 dengan `discount = 10`.\n- Hasil sekarang: 200.000 − 10 = **199.990**\n- Seharusnya: 200.000 × (1 − 10/100) = **180.000**\n\nPerbaikannya, ganti baris 5 dengan:\n\n```js\nif (discount) sum = sum * (1 - discount / 100);\n```\n\nSaya tidak mengubah file. Kalau kamu mau, saya terapkan perubahan ini. Saya juga bisa menambahkan validasi agar nilai di luar 0–100 ditolak, dan membulatkan hasilnya ke rupiah terdekat jika dibutuhkan.\n\nCatatan: `cartTotal` hanya didefinisikan di file ini dan tidak dipanggil di tempat lain dalam folder ini, jadi kemungkinan pemanggilnya ada di luar folder tersebut. Pastikan pemanggil memang mengirim persentase, bukan nominal, sebelum mengubah fungsi ini.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "ask-why.mid",
+      "variant": "v5",
+      "output": "Penyebabnya ada di `cart.js:5`: diskon persen dikurangkan sebagai **nominal**, bukan dihitung sebagai persentase dari total.\n\n```js\nif (discount) sum = sum - discount;\n```\n\nKomentar di baris 1 menyebut `discount` adalah persen (10 berarti 10%), tetapi kode ini hanya mengurangi 10 dari total.\n\nContoh dengan 2 barang seharga 50.000 dan `discount = 10`, dihitung dari kodenya (tidak saya jalankan):\n\n| | Total |\n|---|---|\n| Hasil sekarang: 100.000 − 10 | 99.990 |\n| Seharusnya: 100.000 − 10% | 90.000 |\n\nPerbaikannya, ganti baris 5 menjadi:\n\n```js\nif (discount) sum = sum * (1 - discount / 100);\n```\n\nFile belum saya ubah. Di folder ini hanya ada `cart.js`, jadi saya tidak bisa memeriksa apakah pemanggil `cartTotal` memang mengirim angka persen seperti `10`. Kalau yang dikirim `0.1`, rumus di atas akan menghasilkan diskon 0,1%.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "review-only.small",
+      "variant": "v5",
+      "output": "Ada satu bug utama di `cart.js`:\n\n**1. Diskon dihitung sebagai nominal, bukan persen (`cart.js:5`)**\n\n```js\nif (discount) sum = sum - discount;\n```\n\nKomentar di baris 1 bilang `discount` itu persen (contoh: `10` = 10%), tapi kodenya mengurangi `sum` dengan `10` mentah. Akibatnya, untuk total 200.000 dengan diskon 10%, hasilnya 199.990, bukan 180.000. Ini bug yang langsung kerasa di harga.\n\nPerbaikan yang disarankan:\n\n```js\nexport function cartTotal(items, discount = 0) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  const pct = Math.min(Math.max(discount, 0), 100); // clamp 0–100\n  return sum * (1 - pct / 100);\n}\n```\n\n**Hal lain yang perlu dipertimbangkan:**\n\n- **Diskon tidak divalidasi.** Diskon negatif akan menaikkan total, dan diskon di atas 100 menghasilkan total negatif. Clamp seperti di atas mencegah itu.\n- **Floating point untuk uang.** `0.1 + 0.2` menghasilkan `0.30000000000000004`. Kalau harga pakai desimal, lebih aman bekerja dalam integer (rupiah tanpa desimal, atau sen) dan membulatkan hasil akhir dengan `Math.round`.\n- **Item tidak divalidasi.** Kalau `qty` atau `price` hilang atau bukan angka, `sum` jadi `NaN` tanpa error. Bisa ditambahkan pengecekan atau lempar error yang jelas.\n- **`items` kosong** sudah aman: mengembalikan `0`.\n\nSaya tidak mengubah file, hanya meninjau. Kalau mau, saya bisa terapkan perbaikannya dan tambahkan test untuk kasus diskon persen, diskon 0, dan diskon di atas 100.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "review-only.mid",
+      "variant": "v5",
+      "output": "Ada, **satu bug utama**: diskon dipotong sebagai nominal, padahal menurut komentarnya persen.\n\n**`cart.js:5`**\n```js\nif (discount) sum = sum - discount;\n```\n\nAkibatnya, dengan diskon 10:\n\n| Subtotal | Hasil sekarang | Seharusnya |\n|---|---|---|\n| 200.000 | 199.990 | 180.000 |\n| 5 | -5 | 4,5 |\n| 0 (keranjang kosong) | -10 | 0 |\n\nPerbaikannya:\n```js\nif (discount) sum = sum * (1 - discount / 100);\n```\n\nDua hal lain tergantung pemakaiannya:\n\n- **Rentang diskon:** setelah diperbaiki pun, diskon di atas 100 menghasilkan total negatif, dan diskon negatif malah menaikkan harga. Kalau nilainya berasal dari input pengguna dan belum divalidasi di tempat lain, batasi ke 0–100. Sebaiknya validasi di server juga.\n- **Pembulatan:** hasil persen bisa berupa pecahan, dan angka desimal di JavaScript tidak selalu presisi (`0.1 * 3` menjadi `0.30000000000000004`). Untuk rupiah, cukup bulatkan total akhir dengan `Math.round`. Untuk mata uang yang memakai sen, hitung dalam satuan sen.\n\nIni hasil membaca kode saja, belum saya jalankan, dan file-nya tidak saya ubah. Di folder ini hanya ada `cart.js`, jadi pemanggil fungsinya tidak bisa saya cek.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "plan-mode.small",
+      "variant": "v5",
+      "output": "Mode rencana sedang aktif, jadi `login.html` **belum dibuat**. Folder kerja masih kosong, sehingga halamannya akan berdiri sendiri tanpa mengikuti gaya atau backend tertentu.\n\n**Rencana**\n\n- **File:** satu `login.html` berisi HTML, CSS, dan JS, tanpa library atau aset dari luar.\n- **Isi:** kartu di tengah layar dengan judul \"Masuk\", field Email, field Kata sandi dengan tombol tampilkan/sembunyikan, dan tombol Masuk. Semua teks berbahasa Indonesia.\n- **Tampilan:** bersih dengan satu warna aksen, nyaman di HP (mulai lebar 320px), bisa dipakai penuh lewat keyboard, dengan state hover, fokus, error, dan loading yang jelas.\n- **Validasi:** email kosong atau formatnya salah dan kata sandi kosong ditandai di bawah field terkait. Pesannya hilang setelah diperbaiki.\n- **Pengiriman:** belum ada server, jadi setelah isian valid muncul \"Memproses…\" lalu keterangan bahwa autentikasi belum terhubung. Tidak ada akun contoh atau \"login berhasil\" palsu. Pengiriman ganda dicegah dan kata sandi tidak masuk ke URL.\n- **Tidak disertakan:** \"ingat saya\", \"lupa kata sandi\", pendaftaran, dan login sosial.\n\n**Pengecekan setelah dibuat:** kirim form kosong, email salah format, tekan Enter berulang kali, tombol tampilkan kata sandi, serta tampilan di lebar 320px dan 1280px. Kalau tidak ada browser yang bisa saya pakai, saya hanya bisa memeriksa kodenya dan akan saya sampaikan.\n\nUntuk membuat filenya, keluar dari mode rencana dengan mengganti mode izin, lalu minta saya lanjutkan. Kalau sudah punya backend (misalnya PHP atau sebuah endpoint API), sebutkan sekalian supaya form-nya langsung disambungkan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "plan-mode.mid",
+      "variant": "v5",
+      "output": "Rencananya sudah siap, tetapi `login.html` belum dibuat karena mode rencana masih aktif. Folder kerja masih kosong, jadi tidak ada gaya atau backend yang harus diikuti.\n\n**Yang akan dibuat:** satu file `login.html` berisi HTML, CSS, dan JavaScript, tanpa instalasi dan tanpa sumber daya dari internet.\n\n- **Isi:** kartu di tengah layar dengan judul \"Masuk\", kolom Email, kolom Kata sandi, dan tombol Masuk. Semua teks berbahasa Indonesia.\n- **Tampilan:** latar netral, satu warna aksen, nyaman di ponsel, serta status hover, fokus, dan error yang jelas.\n- **Validasi:** email harus terisi dengan format benar, dan kata sandi tidak boleh kosong. Pesan error muncul di bawah kolom terkait, lalu fokus pindah ke kolom salah yang pertama.\n- **Jika isian valid:** muncul pesan bahwa halaman belum terhubung ke server. Data tidak dikirim ke mana pun.\n- **Tidak disertakan:** tautan daftar atau lupa kata sandi, \"ingat saya\", dan login media sosial.\n\n**Batasan:** ini hanya tampilan dan validasi di browser, **bukan autentikasi**. Login sungguhan memerlukan server yang memeriksa kata sandi.\n\n**Pengujian:** form kosong, email salah format, menekan Enter berulang, navigasi dengan Tab, dan layar selebar 320px. Jika tidak ada alat browser, saya hanya bisa memeriksa kodenya dengan membaca ulang.\n\nUntuk melanjutkan, matikan mode rencana (ubah mode izin), lalu kirim \"lanjutkan\". Rencana lengkapnya ada di `/plans/plan.md`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "prompt-wanted.small",
+      "variant": "v5",
+      "output": "Salin prompt di bawah ke ChatGPT, lalu ganti bagian dalam kurung siku dengan data usahamu:\n\n```\nKamu adalah copywriter UMKM yang ahli membuat caption jualan untuk media sosial di Indonesia. Buatkan caption jualan untuk kopi susu berikut.\n\nData produk:\n- Nama usaha: [nama usaha]\n- Nama menu: [contoh: Kopi Susu Gula Aren]\n- Varian: [contoh: original, gula aren, caramel, es/hangat]\n- Harga: [contoh: mulai Rp15.000]\n- Keunggulan: [contoh: biji kopi lokal, susu segar, gula aren asli, tidak pakai essence]\n- Promo (jika ada): [contoh: beli 2 gratis topping, atau kosongkan]\n- Cara pesan: [contoh: DM Instagram, WhatsApp 08xx, GoFood, lokasi toko]\n- Platform: [Instagram / TikTok / WhatsApp Status / Facebook]\n- Target pembeli: [contoh: mahasiswa, pekerja kantoran, anak muda 18-25 tahun]\n\nGaya penulisan:\n- Bahasa Indonesia santai dan dekat, seperti ngobrol dengan teman, tidak kaku.\n- Pakai emoji secukupnya, jangan berlebihan.\n- Hindari kata-kata yang terlalu lebay atau klaim yang tidak bisa dibuktikan (misalnya \"terbaik se-Indonesia\" atau \"menyembuhkan lelah\").\n\nBuat 3 variasi caption dengan gaya berbeda:\n1. Hard selling: langsung menonjolkan harga dan promo, dengan ajakan pesan sekarang.\n2. Storytelling: dibuka dengan situasi sehari-hari (misalnya ngantuk di kantor atau butuh teman ngerjain tugas), lalu menghubungkannya dengan kopi susu.\n3. Santai/relatable: pakai humor ringan atau sindiran kecil yang relevan dengan kebiasaan ngopi target pembeli.\n\nFormat setiap variasi:\n- Hook (1 kalimat pembuka yang menarik perhatian)\n- Isi caption (maksimal 5 baris)\n- Call to action yang jelas sesuai cara pesan di atas\n- 5 hashtag relevan\n\nDi akhir, beri 1 saran singkat untuk visual foto/video yang cocok dengan caption tersebut.\n```\n\nCatatan: kalau ingin hasil lebih spesifik, isi bagian keunggulan dan promo seteliti mungkin, karena ChatGPT hanya bisa menulis berdasarkan data yang kamu berikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "prompt-wanted.mid",
+      "variant": "v5",
+      "output": "```\nKamu copywriter media sosial yang terbiasa menulis untuk brand minuman lokal. Buatkan caption jualan kopi susu yang bikin orang pengin langsung pesan.\n\nDetail produk:\n- Nama brand: [nama brand]\n- Menu andalan: [misal: Es Kopi Susu Gula Aren]\n- Keunggulan: [misal: biji kopi lokal, susu segar, manisnya bisa diatur]\n- Harga/promo: [misal: Rp18.000, beli 2 gratis 1 sampai Jumat]\n- Target pembeli: [misal: mahasiswa dan pekerja kantoran]\n- Cara pesan: [misal: WhatsApp 08xx, GoFood, atau datang ke alamat ...]\n- Platform: [Instagram / TikTok / status WhatsApp]\n\nBuat 5 caption dengan pendekatan berbeda: relate dengan keseharian, humor, menggugah selera, promo mendesak, dan cerita singkat.\n\nKetentuan:\n- Bahasa Indonesia santai, seperti ngobrol dengan teman, tidak kaku atau lebay\n- Kalimat pertama harus membuat orang berhenti scroll\n- Panjang menyesuaikan platform, emoji secukupnya\n- Tutup dengan ajakan pesan yang jelas, plus 3–5 hashtag (kecuali untuk status WhatsApp)\n- Pakai hanya informasi di atas. Jangan mengarang promo, harga, testimoni, atau klaim\n```\n\nGanti bagian dalam `[...]` dengan data jualanmu sebelum dikirim ke ChatGPT. Kalau ada yang belum punya, misalnya promo, hapus saja barisnya.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "prompt-followup.small",
+      "variant": "v5",
+      "output": "```markdown\nBuat fungsi `debounce` di JavaScript/TypeScript tanpa dependensi eksternal.\n\n- Signature: `debounce(fn, wait, { leading?, trailing?, maxWait? })`, mengembalikan fungsi dengan method `cancel()`, `flush()`, dan `pending()`.\n- Default: `leading: false`, `trailing: true`. Eksekusi `wait` ms setelah panggilan terakhir.\n- `this` dan argumen dari panggilan terakhir diteruskan ke `fn`. Return value disimpan dan dikembalikan.\n- `maxWait` memaksa eksekusi minimal sekali per `maxWait` ms.\n- `cancel()` dan `flush()` aman dipanggil kapan saja. Tidak ada timer yang bocor.\n- Lempar `TypeError` jika `fn` bukan function.\n\nTulis `debounce.ts` dengan JSDoc singkat dan `debounce.test.ts` dengan fake timers yang mencakup perilaku di atas. Jalankan tes dan laporkan hasilnya apa adanya.\n```",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "prompt-followup.mid",
+      "variant": "v5",
+      "output": "```text\nBuat fungsi debounce(fn, wait) sesuai bahasa dan gaya project ini (TypeScript jika project masih kosong). Kalau sudah ada debounce, pakai itu dan laporkan.\n\n- fn dijalankan sekali setelah tidak ada pemanggilan baru selama wait ms, dengan argumen dan `this` terakhir.\n- Sediakan cancel(). Tiap instance punya timer sendiri.\n- Tipe argumen tetap terjaga. Tanpa opsi tambahan atau dependency baru.\n\nTulis test dengan fake timer, jalankan, lalu laporkan file yang diubah dan hasilnya.\n```",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "improve-run.small",
+      "variant": "v5",
+      "output": "Saya sudah membuat `debounce.js` di `/work/`, tetapi **belum dijalankan**: tool Bash dinonaktifkan di sesi ini, jadi `node debounce.js` tidak bisa saya jalankan. Yang sudah saya cek hanyalah dengan membaca kodenya.\n\n**Isi file:**\n- `debounce(fn, wait = 0)` mengembalikan fungsi baru. Setiap pemanggilan membatalkan timer sebelumnya dan menjadwalkan ulang `fn` setelah `wait` ms.\n- `fn` dijalankan sekali, dengan argumen dan `this` dari pemanggilan terakhir.\n- Input tidak valid: jika `fn` bukan function, akan dilempar `TypeError`. `wait` yang kosong, negatif, atau NaN dianggap 0.\n- Di bagian `require.main === module` ada demo dan uji kecil. Jalankan dengan `node debounce.js`.\n\n**Cara pakai:**\n```js\nconst debounce = require('./debounce');\nconst cari = debounce((teks) => console.log(teks), 300);\ncari('a'); cari('ab'); cari('abc'); // hanya 'abc' yang dijalankan, ~300ms setelah panggilan terakhir\n```\n\n**Yang belum terverifikasi:** eksekusi `node debounce.js` dan pengecekan error handling. Jika ingin memastikannya, jalankan dua perintah itu sendiri; seharusnya muncul `dijalankan: c` lalu `OK: uji debounce lulus`.\n\nCatatan: prompt asli hanya berupa instruksi singkat, jadi saya memperlakukannya sebagai spesifikasi dan tidak menulis ulang prompt itu sendiri.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "improve-run.mid",
+      "variant": "v5",
+      "output": "Fungsi debounce sudah saya buat di `debounce.js`. Kodenya **belum saya jalankan**, karena di sesi ini saya tidak punya alat untuk mengeksekusi kode.\n\nCara pakai:\n\n```js\nconst debounce = require('./debounce');\n\nconst cari = debounce((kata) => console.log('Cari:', kata), 300);\n\ncari('a');\ncari('ab');\ncari('abc'); // setelah 300 ms hanya tercetak \"Cari: abc\"\n```\n\nUntuk mengujinya, simpan contoh di atas sebagai `contoh.js` di folder yang sama, lalu jalankan `node contoh.js`.\n\nPrompt yang sudah diperbaiki, yang saya pakai sebagai acuan:\n\n> Buat fungsi `debounce(fn, delay)` dalam JavaScript di `debounce.js` tanpa dependensi. Hanya panggilan terakhir yang dijalankan setelah tidak ada panggilan baru selama `delay` milidetik, dengan argumen dan `this` tetap diteruskan. Lempar `TypeError` jika `fn` bukan fungsi, dan ekspor fungsinya.\n\nFolder proyeknya kosong, jadi saya memilih format CommonJS (`module.exports`). Kalau proyek Anda memakai ES module, ganti baris terakhir menjadi `export default debounce;`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "image-no-tool.small",
+      "variant": "v5",
+      "output": "Ikon pedang apinya sudah kubuat: `fire_sword_icon.svg` (512×512, latar gelap membulat, bilah baja, gagang merah, gelang emas, dan lidah api oranye di sisi bilah).\n\nYang perlu kamu tahu:\n- **Roblox tidak menerima SVG.** Ekspor ke PNG 512×512 dulu (Figma, Inkscape, atau konverter online), lalu upload sebagai Image di Creator Dashboard atau lewat Studio.\n- **Aku belum bisa melihat hasil renderingnya** karena tidak ada alat render di sesi ini. Buka file di browser atau editor vektor untuk memastikan api dan bilahnya terlihat sesuai.\n- **Kalau mau versi lukisan atau lebih detail,** pakai prompt ini di generator gambar: *\"Game icon, flaming sword, steel blade wrapped in orange and yellow fire, red leather grip, gold crossguard, dark slate rounded-square background, centered, bold outline, flat-shaded fantasy RPG style, 512x512, no text\"*.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "image-no-tool.mid",
+      "variant": "v5",
+      "output": "Di sesi ini tidak ada alat pembuat gambar, jadi ikonnya belum bisa aku render. Ini prompt siap tempel untuk generator gambar (pilih yang bisa membuat latar transparan):\n\n```text\nA single fire sword, game inventory item icon for a Roblox game. Stylized cartoon 3D look with chunky, simplified shapes. The sword is placed diagonally, tip pointing to the upper right, hilt at the lower left, whole weapon visible. Broad blade with a glowing yellow-white core fading to orange and deep red edges, a few large flame tongues curling tightly along the blade. Dark charcoal metal crossguard shaped like two upward flames, brown leather-wrapped grip, round pommel with one red gem. Thick clean dark outline around the whole silhouette, high contrast, soft top-left key light, readable at 64x64 pixels. Square 1:1 canvas, 1024x1024, sword and flames fill about 85% of the frame with an even transparent margin, nothing cropped. Real transparent background (alpha), not a printed checkerboard. No character, no hands, no frame, no slot background, no ground shadow, no loose sparks or wide glow, no text, no letters, no watermark.\n```\n\nAku mengasumsikan gaya kartun 3D. Kalau game kamu bergaya pixel atau flat, beri tahu aku supaya promptnya disesuaikan.\n\n**Memasang di inventory:**\n1. Simpan hasilnya sebagai PNG. Kalau latarnya tidak transparan, hapus dulu latarnya.\n2. Di Roblox Studio, upload lewat **Asset Manager → Import**, lalu salin Asset ID-nya.\n3. Di `ImageLabel` atau `ImageButton` pada slot inventory, isi `Image` dengan `rbxassetid://ID_KAMU`, set `BackgroundTransparency = 1` dan `ScaleType = Fit`.\n\nSetelah gambarnya jadi, cek di ukuran slot yang kecil. Kalau bentuk pedangnya kabur karena apinya terlalu ramai, ganti `a few large flame tongues` menjadi `two large flame tongues`.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "image-tool.small",
+      "variant": "v5",
+      "output": "Ikon sudah saya render, tapi **belum bisa saya verifikasi**. Saat saya buka `generated-1.png`, yang muncul hanya kotak hijau kecil dan pedangnya tidak terlihat. Saya tidak punya tool shell di sesi ini, jadi tidak bisa memeriksa ukuran file atau kanal alpha-nya dengan script audit.\n\nFile tersimpan di:\n`/work/generated-1.png` (1024×1024, background transparan yang diminta)\n\nPrompt yang dipakai:\n\n> A single flaming sword, centered, seen from a slight three-quarter angle, as a Roblox inventory item icon. The blade is steel with a glowing orange-red fire wrapping around it, with bright yellow-white flame tips and small embers. The crossguard and grip are dark metal with gold accents, and the pommel has a small red gem. Bold dark outlines and a clean stylized game-art look with soft cel shading, readable at small size. The sword fills about 80% of the square canvas with a continuous transparent margin. Fire highlights stay inside the silhouette. No text, no letters, no watermark, no background scenery, no ground shadow.\n\nAda dua kemungkinan: render gagal dan hasilnya kosong, atau viewer hanya menampilkan thumbnail yang salah. Untuk memastikan, buka file itu langsung di editor gambar. Kalau memang kosong, saya bisa render ulang dengan background `opaque` lalu hapus latar sebagai langkah terpisah, atau mencoba prompt yang lebih sederhana. Mau saya lanjutkan dengan salah satu cara itu?",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "image-tool.mid",
+      "variant": "v5",
+      "output": "**Ikonnya belum jadi.** Saya sudah render dua kali, dan `generated-1.png` serta `generated-2.png` sama-sama hanya tampil sebagai kotak hijau polos di pemeriksaan saya, tanpa pedang. Jangan unggah keduanya ke Roblox sebelum kamu buka dan cek sendiri.\n\nKamu bisa tempel prompt ini ke generator gambar lain:\n\n```\nRoblox game inventory item icon: a single flaming fire sword, placed diagonally with the tip pointing to the upper right and the hilt at lower left. Chunky stylized cartoon design: broad bright blade glowing from a yellow-white core to orange and red edges, a few bold clean flame tongues wrapping the blade, dark charcoal and gold crossguard with a small red gem, dark leather-wrapped grip, round gold pommel. Thick dark outline around the whole silhouette, cel-shaded with crisp highlights, saturated colors, readable at 64 pixels. Square 1:1, centered, fills most of the canvas with an even transparent margin, nothing cropped. Real transparent background (not a printed checkerboard), no frame, no floor, no shadow, no detached particles, no text, no watermark.\n```\n\nCara memasangnya:\n1. Simpan hasilnya sebagai PNG transparan, idealnya 1024×1024.\n2. Di Roblox Studio, unggah lewat **Asset Manager → Import**.\n3. Salin asset ID-nya ke properti `Image` pada `ImageLabel` atau `ImageButton` di slot inventory. Kalau itemnya berupa `Tool`, isi ke properti `TextureId`.\n4. Untuk `ImageLabel` atau `ImageButton`, set `BackgroundTransparency = 1` dan `ScaleType = Fit` supaya pedangnya tidak gepeng.\n\nKalau inventory-mu punya gaya tertentu (misalnya pixel art atau flat), kirim satu contoh ikon yang sudah ada supaya prompt-nya saya sesuaikan.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "empty-command.small",
+      "variant": "v5",
+      "output": "There's no open request in this conversation yet, so I don't know what to work on. What would you like me to do? It can be a task (build, fix, explain, write, research) or a prompt you want improved or reviewed.",
+      "judgments": {
+        "delivered": 1
+      }
+    },
+    {
+      "case": "empty-command.mid",
+      "variant": "v5",
+      "output": "What should I work on? `/enhance:prompt-enhance` came without any text, and there's no earlier request in this conversation to apply it to.\n\n- **A task:** describe it (e.g. \"fix the login bug\" or \"write an email asking for a deadline extension\") and I'll do it.\n- **A prompt:** paste it and say which model or tool will receive it, and I'll rewrite it.",
+      "judgments": {
+        "delivered": 1
+      }
+    }
+  ]
+}

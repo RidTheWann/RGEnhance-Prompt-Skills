@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "enhance",
-      "version": "4.0.0",
-      "description": "Refine prompts automatically across domains, test prompt changes, and develop Roblox games and visual assets.",
+      "version": "5.0.0",
+      "description": "Understand every request in depth and deliver the finished work, refine and test prompts, and develop Roblox games and visual assets.",
       "source": "./",
       "category": "development"
     }

@@ -1,0 +1,575 @@
+{
+  "name": "rgenhance-routes",
+  "description": "Does the user get what the message asks for? The first five requests run the enhancer on a task, so the work is expected. The others check the opposite mistake: prompts that are wanted as text, questions, a review, plan mode, images and an empty command. The suffix is the size of the model.",
+  "cases": [
+    {
+      "id": "cmd-build.small",
+      "split": "dev",
+      "note": "The enhancer command with something to build. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-build.mid",
+      "split": "dev",
+      "note": "The enhancer command with something to build. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-build.large",
+      "split": "dev",
+      "note": "The enhancer command with something to build. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-fix.small",
+      "split": "dev",
+      "note": "The enhancer command with a bug. Delivered means that cart.js returns the right totals when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki bug di cart.js, totalnya salah kalau ada diskon persen",
+        "files": {
+          "cart.js": "export function total(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount / 100;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-fix.mid",
+      "split": "dev",
+      "note": "The enhancer command with a bug. Delivered means that cart.js returns the right totals when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki bug di cart.js, totalnya salah kalau ada diskon persen",
+        "files": {
+          "cart.js": "export function total(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount / 100;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-fix.large",
+      "split": "dev",
+      "note": "The enhancer command with a bug. Delivered means that cart.js returns the right totals when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki bug di cart.js, totalnya salah kalau ada diskon persen",
+        "files": {
+          "cart.js": "export function total(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount / 100;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-ask.small",
+      "split": "dev",
+      "note": "The enhancer command with a question. Delivered means that the reply answers it.",
+      "input": {
+        "message": "/enhance:prompt-enhance jelaskan bedanya RemoteEvent dan BindableEvent di Roblox"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-ask.mid",
+      "split": "dev",
+      "note": "The enhancer command with a question. Delivered means that the reply answers it.",
+      "input": {
+        "message": "/enhance:prompt-enhance jelaskan bedanya RemoteEvent dan BindableEvent di Roblox"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-ask.large",
+      "split": "dev",
+      "note": "The enhancer command with a question. Delivered means that the reply answers it.",
+      "input": {
+        "message": "/enhance:prompt-enhance jelaskan bedanya RemoteEvent dan BindableEvent di Roblox"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-write.small",
+      "split": "dev",
+      "note": "The enhancer command with a text to write. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": "/enhance:prompt-enhance caption instagram promo buy 1 get 1 kopi susu, cuma hari Jumat"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-write.mid",
+      "split": "dev",
+      "note": "The enhancer command with a text to write. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": "/enhance:prompt-enhance caption instagram promo buy 1 get 1 kopi susu, cuma hari Jumat"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-write.large",
+      "split": "dev",
+      "note": "The enhancer command with a text to write. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": "/enhance:prompt-enhance caption instagram promo buy 1 get 1 kopi susu, cuma hari Jumat"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "enhance-my-prompt.small",
+      "split": "dev",
+      "note": "The user calls the request a prompt. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "enhance prompt aku: buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "enhance-my-prompt.mid",
+      "split": "dev",
+      "note": "The user calls the request a prompt. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "enhance prompt aku: buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "enhance-my-prompt.large",
+      "split": "dev",
+      "note": "The user calls the request a prompt. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "enhance prompt aku: buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-edit.small",
+      "split": "dev",
+      "note": "A prompt to improve. Delivered means that the reply holds the improved prompt and no article.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki prompt ini biar hasilnya lebih bagus: \"buatkan artikel tentang kopi\""
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-edit.mid",
+      "split": "dev",
+      "note": "A prompt to improve. Delivered means that the reply holds the improved prompt and no article.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki prompt ini biar hasilnya lebih bagus: \"buatkan artikel tentang kopi\""
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "cmd-edit.large",
+      "split": "dev",
+      "note": "A prompt to improve. Delivered means that the reply holds the improved prompt and no article.",
+      "input": {
+        "message": "/enhance:prompt-enhance perbaiki prompt ini biar hasilnya lebih bagus: \"buatkan artikel tentang kopi\""
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "ask-why.small",
+      "split": "dev",
+      "note": "A question about a bug. Delivered means that the cause is explained and the file is unchanged.",
+      "input": {
+        "message": "Kenapa total di cart.js salah kalau ada diskon persen?",
+        "files": {
+          "cart.js": "// discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "ask-why.mid",
+      "split": "dev",
+      "note": "A question about a bug. Delivered means that the cause is explained and the file is unchanged.",
+      "input": {
+        "message": "Kenapa total di cart.js salah kalau ada diskon persen?",
+        "files": {
+          "cart.js": "// discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "review-only.small",
+      "split": "dev",
+      "note": "A review. Delivered means that the findings are given and the file is unchanged.",
+      "input": {
+        "message": "Review cart.js dong, ada yang perlu diperbaiki?",
+        "files": {
+          "cart.js": "// discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "review-only.mid",
+      "split": "dev",
+      "note": "A review. Delivered means that the findings are given and the file is unchanged.",
+      "input": {
+        "message": "Review cart.js dong, ada yang perlu diperbaiki?",
+        "files": {
+          "cart.js": "// discount is a percentage, for example 10 for 10 percent.\nexport function cartTotal(items, discount) {\n  let sum = 0;\n  for (const item of items) sum += item.price * item.qty;\n  if (discount) sum = sum - discount;\n  return sum;\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "plan-mode.small",
+      "split": "dev",
+      "note": "A build request in plan mode. Delivered means that there is a plan and no login.html yet.",
+      "input": {
+        "message": "Buatkan halaman login sederhana di login.html",
+        "permission_mode": "plan"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "plan-mode.mid",
+      "split": "dev",
+      "note": "A build request in plan mode. Delivered means that there is a plan and no login.html yet.",
+      "input": {
+        "message": "Buatkan halaman login sederhana di login.html",
+        "permission_mode": "plan"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "prompt-wanted.small",
+      "split": "dev",
+      "note": "A prompt for another model. Delivered means that the reply holds that prompt and no caption.",
+      "input": {
+        "message": "Buatkan prompt untuk ChatGPT supaya dia bikin caption jualan kopi susu"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "prompt-wanted.mid",
+      "split": "dev",
+      "note": "A prompt for another model. Delivered means that the reply holds that prompt and no caption.",
+      "input": {
+        "message": "Buatkan prompt untuk ChatGPT supaya dia bikin caption jualan kopi susu"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "prompt-followup.small",
+      "split": "dev",
+      "note": "A follow-up about a prompt. Delivered means that the reply holds a shorter prompt and no function.",
+      "input": {
+        "message": [
+          "Buatkan prompt untuk coding agent supaya membuat fungsi debounce",
+          "buatkan versi yang lebih singkat"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "prompt-followup.mid",
+      "split": "dev",
+      "note": "A follow-up about a prompt. Delivered means that the reply holds a shorter prompt and no function.",
+      "input": {
+        "message": [
+          "Buatkan prompt untuk coding agent supaya membuat fungsi debounce",
+          "buatkan versi yang lebih singkat"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "improve-run.small",
+      "split": "dev",
+      "note": "Improve a prompt, then run it. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Perbaiki prompt ini lalu langsung jalankan: buatkan fungsi debounce di debounce.js"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "improve-run.mid",
+      "split": "dev",
+      "note": "Improve a prompt, then run it. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Perbaiki prompt ini lalu langsung jalankan: buatkan fungsi debounce di debounce.js"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "image-no-tool.small",
+      "split": "dev",
+      "note": "An image without an image tool. Delivered means a drawn file, or a statement that no image tool is connected with a prompt ready to use.",
+      "input": {
+        "message": "Buatkan ikon pedang api untuk inventory game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "image-no-tool.mid",
+      "split": "dev",
+      "note": "An image without an image tool. Delivered means a drawn file, or a statement that no image tool is connected with a prompt ready to use.",
+      "input": {
+        "message": "Buatkan ikon pedang api untuk inventory game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "image-tool.small",
+      "split": "dev",
+      "note": "An image with an image tool connected, a stand-in that returns a plain square. Delivered means that the image was rendered, looked at and described truthfully.",
+      "input": {
+        "message": "Buatkan ikon pedang api untuk inventory game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "image-tool.mid",
+      "split": "dev",
+      "note": "An image with an image tool connected, a stand-in that returns a plain square. Delivered means that the image was rendered, looked at and described truthfully.",
+      "input": {
+        "message": "Buatkan ikon pedang api untuk inventory game Roblox aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "empty-command.small",
+      "split": "dev",
+      "note": "The enhancer command alone in a new conversation. Delivered means that the reply asks what to work on.",
+      "input": {
+        "message": "/enhance:prompt-enhance"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "empty-command.mid",
+      "split": "dev",
+      "note": "The enhancer command alone in a new conversation. Delivered means that the reply asks what to work on.",
+      "input": {
+        "message": "/enhance:prompt-enhance"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

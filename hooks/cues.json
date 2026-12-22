@@ -1,15 +1,48 @@
 {
-  "brief": "RGEnhance: read this message in light of the conversation so far. Keep earlier scope and decisions, do what it asks, and ask only if a wrong reading would be costly.",
-  "submit": {
-    "logs": "Error output is included: find the first real failure, separate symptom from cause, and confirm any fix against the same signal.",
-    "paste": "The message is long: find the actual request first, and treat the pasted material as input to work from.",
-    "links": "Links are included: rely on a page only after reading it, and say so when one could not be opened.",
-    "files": "Files are attached: inspect them before answering and use what they actually show."
+  "brief": "RGEnhance, the plugin this user installed, applies: this message is read in light of the conversation so far and carried out now. Earlier scope and decisions still hold, the reply is the finished result, and a question comes first only when a wrong reading would be costly.",
+  "request": {
+    "apply": "The user ran the enhancer on their own request, so what they wrote is work for you: do it in this turn and reply with the result.",
+    "either": "The user calls their own request a prompt. Carry the request out. One closing line may offer the improved wording, in case they wanted the text.",
+    "both": "The user wants this request improved and then carried out, so do both in this turn and lead with the result of the work.",
+    "prompt": "This message asks for prompt text, so the finished prompt is the result and the task inside it stays undone."
+  },
+  "plan_mode": "The session is in plan mode, so the finished result is the plan itself, based on what the files really contain.",
+  "lens": {
+    "build": "Something is to be built: what was asked for, complete and working, in the smallest form that does the whole job. Think through its use from the first action to the last, including empty, invalid and repeated input, and leave no stub. Options, settings and features nobody mentioned stay out. Keep to the existing stack and style, run it when tools allow, and say how to use it.",
+    "improve": "Something existing is to be made better. Look at it as it is now, name what holds it back most for its purpose, and change that first. What works and was not part of the request stays. The reply says what changed and why it is better.",
+    "edit": "A specific change is wanted. Read the part first, change it everywhere it applies, update what depends on it, and leave the rest as it is.",
+    "fix": "Something is wrong. Reproduce it or trace it to the line or setting that causes it before editing, fix that cause rather than the symptom, look for the same mistake nearby, and confirm with the case the user described.",
+    "diagnose": "The user asks why something goes wrong. Trace it to the actual cause in the code, data or settings before answering, show the evidence, keep what is confirmed apart from what is suspected, and say what would fix it.",
+    "explain": "The user wants to know or understand something. The answer comes first, as short as the question allows. Where it helps, add the reasoning that makes it click, one concrete example at their level and the usual mistake. Facts that may have changed are checked.",
+    "write": "A text is to be written. Settle who reads it, where, and what it should make them think, feel or do. Open strong, use concrete details, invent no facts about real people, products or events, keep one voice, and cut every line that would fit any other subject.",
+    "ideas": "Ideas are wanted. Offer distinct directions rather than variations of one, tie each to the user's own situation, and say which one you would pick and why.",
+    "review": "A judgment is wanted. Judge the work against its purpose, lead with what matters most, give the exact place and consequence of each finding and what to do about it, and leave the work itself unchanged.",
+    "plan": "A plan is wanted. Base it on what exists and was checked, order the steps so that each can be verified on its own, name the risks and decisions that could change it, and make the first step ready to start.",
+    "research": "A comparison or finding is wanted. Fix the criteria from the user's situation first, use current sources with their dates, keep facts apart from inferences, and commit to a clear recommendation, with what would change it.",
+    "transform": "Given material is wanted in another form. Keep every fact, name, number and nuance the new form has room for, add nothing that is not in the source, and return only the result.",
+    "operate": "Actions are to be carried out. Check the current state first, do exactly the named actions, confirm each outcome from the system itself, and ask first when a destructive step is not clearly covered."
+  },
+  "subject": {
+    "visual": "People will look at the result: settle hierarchy, spacing, type, color and every state (hover, focus, loading, empty, error), make it work on a phone and by keyboard, keep all content visible without scroll effects, leave out invented figures, ratings and quotes, give it a character that fits the subject instead of a template look, and view it at real size when tools allow.",
+    "roblox": "This is Roblox work: the server decides, clients only ask, and every remote is validated. Names, units and services follow the existing place. The roblox-game-dev skill holds current engine notes."
+  },
+  "signals": {
+    "correction": "The message corrects earlier work. Find what the last result got wrong, change that, keep what was accepted, and check it the way the user would.",
+    "list": "Several requirements are listed. Account for each one separately and finish all of them.",
+    "limits": "Explicit limits are set. Hold each one as written and check it on the finished result.",
+    "standard": "A high standard is asked for. After the first complete version, judge it as a demanding expert would and improve its weakest parts before replying. The effort goes into what was asked, not into extras."
+  },
+  "material": {
+    "logs": "Error output is included. The first real failure in it is the place to start, and the same output confirms the fix.",
+    "paste": "The message is long. Find the actual request and each requirement in it first; the rest is material to work from.",
+    "links": "Links are included. A page counts only once it was read, and the reply says so when one could not be opened.",
+    "files": "Files are attached. Inspect them before answering and use what they actually show."
   },
   "agent": {
-    "explore": "Search wide, then narrow. Cite where each finding comes from, such as a file and line, and note what you did not check.",
-    "plan": "Base the plan on what you verified, name the parts it touches, and order the steps so each one can be checked on its own.",
+    "explore": "Search wide, then narrow. Cite where each finding comes from, such as a file and line, and note what was not checked.",
+    "plan": "Base the plan on what you verified, name the parts it touches, and order the steps so that each one can be checked on its own.",
     "review": "Judge against the stated requirements, lead with the issues that matter most, and give concrete evidence for each one.",
     "test": "Run the checks that cover the change, report exact commands and results, and treat a failing or skipped check as a finding."
-  }
+  },
+  "handback": "The reply gives the request back as a prompt, while the user asked for the work itself. The request is still open in this turn: carry it out now with that improved understanding and reply with the finished result. If something essential is missing, say in one line what it is."
 }

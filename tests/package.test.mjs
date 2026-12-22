@@ -75,6 +75,34 @@ test('entry metadata parses and each guide is reachable without a sibling skill'
   }
 });
 
+test('skills hand over the work, and prompt text only when that is what the user asks for', () => {
+  const parts = name => {
+    const [, head, body] = read(join(root,'skills',name,'SKILL.md')).replaceAll('\r\n','\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    return {description:JSON.parse(head.split('description: ')[1]), body};
+  };
+  const inOrder = (text, ...marks) => marks.reduce((from, mark) => {
+    const at = text.indexOf(mark,from);
+    assert(at !== -1, mark);
+    return at;
+  },0);
+
+  const enhance = parts('prompt-enhance');
+  assert.match(enhance.description,/understand the request in depth, then do it/);
+  assert.match(enhance.description,/gets the finished work, not a prompt about it/);
+  // The choice comes before any advice on writing prompts, and work comes first.
+  inOrder(enhance.body,'**The work.**','finished result','nothing done','**Prompt text.**','## Enhance the work','## Refine a prompt',
+    'gives no permission to carry it out');
+
+  const art = parts('roblox-art-prompt');
+  assert.match(art.description,/renders and reviews the image when an image tool is connected/);
+  assert.doesNotMatch(art.body,/prompts by default/);
+  inOrder(art.body,'**The art.**','render it','Without an image tool, say so in the first line','**The prompt.**','## Work through the brief');
+
+  const game = parts('roblox-game-dev');
+  assert.doesNotMatch(game.description,/refine development prompts/);
+  inOrder(game.body,'**Build, enhance or repair**','the feature itself gets better','**Write a prompt or brief** only when');
+});
+
 test('documentation uses local links and contains no external URLs', () => {
   for (const doc of ['README.md', ...['skills','docs'].flatMap(d=>files(join(root,d)).map(f=>join(d,f)))]) {
     if (!doc.endsWith('.md')) continue;

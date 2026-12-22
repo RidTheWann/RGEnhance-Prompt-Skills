@@ -1,3 +1,3 @@
 interface:
   display_name: "Roblox Art Prompt"
-  short_description: "Turn Roblox art briefs into consistent 2D prompts"
+  short_description: "Create consistent 2D Roblox art, or prompts for it"

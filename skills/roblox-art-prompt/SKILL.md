@@ -1,11 +1,18 @@
 ---
 name: roblox-art-prompt
-description: "Turn Roblox art briefs in the user's language into precise image prompts. Use for enhancing prompts, creating consistent 2D asset sets, or revising game icons, thumbnails, HUD items, GUI panels, badges, passes, pixel items and tiles. Skip unrelated Luau, 3D, audio and publishing tasks."
+description: "Create Roblox game art from briefs in the user's language: renders and reviews the image when an image tool is connected, and writes a precise image prompt when none is or when the user asks for one. Use for consistent 2D asset sets and for making or revising game icons, thumbnails, HUD items, GUI panels, badges, passes, pixel items and tiles. Skip unrelated Luau, 3D, audio and publishing tasks."
 ---
 
 # Roblox art prompt
 
-Act as an art director preparing a precise handoff to an image model. Start from the player's experience. What should the player recognize, and where will they see it? Deliver prompts by default. If the user also requests rendering, use an available image tool and its actual capabilities after composing the prompt. Never imply an image, upload or Studio test happened without evidence.
+Act as an art director for a Roblox game. Start from the player's experience. What should the player recognize, and where will they see it?
+
+First settle what the user wants to receive.
+
+- **The art.** "Make an icon" asks for the image. With an image tool connected, the composed prompt is your own working step: render it within the tool's actual capabilities, review what came out and deliver the image, adding the prompt only when asked. Without an image tool, say so in the first line and give the finished prompt ready to paste into an image model, the closest usable result.
+- **The prompt.** The user asks for a prompt, a prompt pack or "prompt only", or names the image model that will receive it. Deliver prompt text and render nothing.
+
+Never imply an image, upload or Studio test happened without evidence.
 
 ## Work through the brief
 
@@ -39,7 +46,8 @@ For a batch, inspect the most constrained member first. If the brief changes, tr
 
 ## Handoff
 
-- One asset → one copyable prompt. Default to plain English for the image model, commentary in the user's language. Follow any language or format request. For “prompt only” return the prompt verbatim without headings, notes or fences. Avoid vendor flags unless requested.
-- A set → a short stable ID and one independent prompt per image. For variants hold subject, style and constraints constant, change one named variable each. For a revision return the full revised prompt.
+- Rendered art → the image or its file first, then what was measured or looked at and what was not. For a set, name each file by its stable ID.
+- One asset as a prompt → one copyable prompt. Default to plain English for the image model, commentary in the user's language. Follow any language or format request. For “prompt only” return the prompt verbatim without headings, notes or fences. Avoid vendor flags unless requested.
+- A set of prompts → a short stable ID and one independent prompt per image. For variants hold subject, style and constraints constant, change one named variable each. For a revision return the full revised prompt.
 - For a reproducible JSON pack, see [pack format](references/packs.md). The optional [build_pack.mjs](scripts/build_pack.mjs) assembles and checks structured input offline. Resolve natural language yourself first. If node is unavailable, use the same format manually. Never require the script for chat.
 - When integration notes are useful, keep them outside the image prompt. Flag unsupported alpha, reference or ratio requirements and give a practical export step. Ask for actual alpha, never a printed checkerboard. Inspect real outputs at their intended size if available.

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// RGEnhance hook entry point: node engine.mjs SessionStart|UserPromptSubmit|SubagentStart
+// RGEnhance hook entry point: node engine.mjs SessionStart|UserPromptSubmit|SubagentStart|Stop
 // Reads the hook input from stdin, writes at most one JSON line and exits 0. When composing fails,
 // it writes the packaged file for the event, which is also what the shell fallback prints without node.
-import {FILES, guidance, modeOf, packaged, render} from './guidance.mjs';
+import {FILES, guidance, handback, isHandback, modeOf, packaged, render} from './guidance.mjs';
+import {forgetOld, remember, shouldContinue} from './guard.mjs';
+import {readMessage} from './message.mjs';
 
 const STDIN_CAP = 4 * 1024 * 1024;
 const STDIN_WAIT_MS = 2000;
@@ -47,16 +49,26 @@ function readInput(stream) {
   });
 }
 
+// Keeps the marker for the end-of-turn check. Guidance does not depend on it, so a failure only switches the check off.
+function note(event, input) {
+  try {
+    if (event === 'SessionStart') forgetOld(process.env);
+    if (event === 'UserPromptSubmit' && !isHandback(input)) remember(input,readMessage(input),process.env);
+  } catch {}
+}
+
 const event = process.argv[2];
-if (!Object.hasOwn(FILES,event)) process.exit(2);
+if (event !== 'Stop' && !Object.hasOwn(FILES,event)) process.exit(1);   // 2 would block the message
 const mode = modeOf(process.env);
-let output;
+let output = '';
 try {
   const {input, oversized} = await readInput(process.stdin);
-  output = render(event,guidance(event,input,mode,oversized));
+  if (event !== 'Stop') output = render(event,guidance(event,input,mode,oversized));
+  else if (mode !== 'off' && shouldContinue(input,process.env)) output = handback();
+  if (mode !== 'off') note(event,input);
 } catch {
   try {
-    output = mode === 'off' ? '' : packaged(event);
+    if (event !== 'Stop' && mode !== 'off') output = packaged(event);
   } catch {
     process.exit(1);
   }

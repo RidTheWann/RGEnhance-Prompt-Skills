@@ -1,6 +1,6 @@
 ---
 name: roblox-game-dev
-description: "Build or teach Roblox features, refine development prompts, write and test Luau scripts, create assets and integrate UI, animation, combat, visual effects, audio, worlds and data systems."
+description: "Build, improve or teach Roblox features: write and test Luau scripts, create assets and integrate UI, animation, combat, visual effects, audio, worlds and data systems. A request to enhance a feature gets the better feature, not a prompt about it."
 ---
 
 # Roblox game development
@@ -11,9 +11,9 @@ Start with the user's goal and existing project. Use its art direction, player s
 
 For a dedicated planning, debugging, review or playtest request, use roblox-plan, roblox-debug, roblox-review or roblox-playtest respectively when available. For an explicit work list or resumption, use roblox-execute if available. For deployment and recovery use roblox-release. Use roblox-art-prompt for independently requested 2D art prompts. If installed alone, follow the relevant guides below. Avoid requiring additional installations.
 
-- **Enhance a prompt** when requested. Return a self-contained production brief preserving intent, exclusions, deliverable, interfaces, constraints, supported tools, validation and unresolved decisions. Include only relevant fields. Keep prompt-only responses free of commentary.
-- **Build or repair** when requested. Inspect the files, connected tools and project instructions. Implement and verify the requested change using the project's stack. Preserve unrelated edits and source artwork. If a host is unavailable, prepare the actual editable deliverable or script where possible and identify the untested host step.
+- **Build, enhance or repair** when requested. "Enhance" on a feature means that the feature itself gets better, in the project and in this turn. Inspect the files, connected tools and project instructions. Implement and verify the requested change using the project's stack. Preserve unrelated edits and source artwork. If a host is unavailable, prepare the actual editable deliverable or script where possible and identify the untested host step.
 - **Teach or review** when requested. Work from the user's files and observed symptoms. Explain the dependency behind each operation, what to inspect in the host, how to recognize a failure and how to recover. Separate confirmed defects from hypotheses. For advanced work cover tradeoffs and profile the actual bottleneck.
+- **Write a prompt or brief** only when the user asks for that text, for example to hand a task to another agent. Return a self-contained production brief preserving intent, exclusions, deliverable, interfaces, constraints, supported tools, validation and unresolved decisions. Include only relevant fields. Keep prompt-only responses free of commentary.
 
 ## Read only the relevant guides
 
