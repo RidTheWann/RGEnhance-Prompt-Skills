@@ -4,7 +4,9 @@
     "apply": "The user ran the enhancer on their own request, so what they wrote is work for you: do it in this turn and reply with the result.",
     "either": "The user calls their own request a prompt. Carry the request out. One closing line may offer the improved wording, in case they wanted the text.",
     "both": "The user wants this request improved and then carried out, so do both in this turn and lead with the result of the work.",
-    "prompt": "This message asks for prompt text, so the finished prompt is the result and the task inside it stays undone."
+    "prompt": "This message asks for prompt text, so the finished prompt is the result and the task inside it stays undone.",
+    "shown": "What the user gave the enhancer reads like a prompt that a model will run later: it sets a role or leaves blanks to fill in. Improve that prompt and reply with it. If it holds a task you can finish right now, do the task instead.",
+    "declined": "The user does not want a prompt back, they want the work itself. If this message only complains, the task is the request still open in the conversation. Carry it out in this turn and reply with the finished result."
   },
   "plan_mode": "The session is in plan mode, so the finished result is the plan itself, based on what the files really contain.",
   "lens": {

@@ -1,9 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root,file),'utf8');
@@ -78,10 +79,41 @@ test('a task given to the enhancer comes back as work, and the design notes quot
   for (const [size, label] of [['small','Small'],['mid','Mid-size'],['large','Large']])
     inTable(label, ...['v4','v5'].map(v => score(v, id => tasks.exec(id)?.[1] === size)));
   inText(`in ${score('v4-check', () => true)} runs`);
-  inText(`${score('v5', id => !tasks.test(id))} runs`);
+  const given = /^(?:role|template)/, ruled = /^(?:declined|data)-/;
+  const texts = runs.filter(r => r.case.startsWith('text-')), drafts = runs.filter(r => r.variant === 'v5-draft' && given.test(r.case));
+  inText(`in ${score('v5', id => !tasks.test(id) && !ruled.test(id) && !/^(?:text|complaint)-/.test(id))} runs`);
+  inText(`in ${texts.filter(r => r.judgments.left_alone === 1).length} of ${texts.length} runs`);
+  inText(`${drafts.filter(r => r.judgments.delivered === 0).length} of these ${drafts.length} runs`);
+  const [before, after] = ['v5-draft','v5'].map(v => group => score(v, id => group.test(id)));
+  inText(`in ${before(/^complaint-file/)} runs without the cue and in ${after(/^complaint-file/)} with it`);
+  for (const group of [/^complaint-text/,ruled]) {
+    assert.equal(before(group), after(group));
+    inText(`(${after(group)})`);
+  }
   const {variants, comparison} = graded('routes','v4','v5');
   assert.equal(variants.v5.passed_runs, variants.v5.runs);
   assert.deepEqual(comparison.regressions, []);
+});
+
+test('the check at the end of the turn sends back every recorded prompt and leaves every other reply alone', async t => {
+  const hook = name => import(pathToFileURL(join(root,'hooks',name)).href);
+  const {readMessage} = await hook('message.mjs'), {remember, shouldContinue} = await hook('guard.mjs');
+  const env = {CLAUDE_PLUGIN_DATA:mkdtempSync(join(tmpdir(),'rg replies '))};
+  t.after(() => rmSync(env.CLAUDE_PLUGIN_DATA, {recursive:true, force:true}));
+  let back = 0, alone = 0;
+  for (const name of ['routes','work','guidance']) {
+    const inputs = new Map(load(name + '-suite').cases.map(c => [c.id, typeof c.input === 'string' ? {message:c.input} : c.input]));
+    for (const [at, run] of load(name + '-results').runs.entries()) {
+      const {message, permission_mode = 'default'} = inputs.get(run.case);
+      const record = {session_id:name + at, permission_mode};
+      for (const prompt of [message].flat()) remember({...record, prompt}, readMessage({...record, prompt}), env);
+      const handedBack = run.variant === 'v4' && run.judgments.delivered === 0;
+      const sent = shouldContinue({...record, stop_hook_active:false, last_assistant_message:run.output}, env);
+      assert.equal(sent, handedBack, [name, run.case, run.variant].join(' '));
+      if (handedBack) back++; else alone++;
+    }
+  }
+  inText(`sends all ${back} of those replies back to work and leaves the other ${alone} alone`);
 });
 
 test('the design notes quote the comparison on ordinary work', () => {

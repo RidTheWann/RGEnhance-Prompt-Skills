@@ -30,6 +30,8 @@ You get prompt text only when you ask for it.
 | "Enhance my prompt: build a login page" | The login page, and one closing line with the improved wording |
 | "Improve this prompt, then run it: ..." | The result of the improved prompt |
 | "Improve this prompt: ..." or "Write a prompt for ..." | The finished prompt, with the task inside it left undone |
+| `/enhance:prompt-enhance` followed by a role such as "You are a support agent for ..." or a template with blanks | That prompt, improved |
+| "Not a prompt, do it" or "Why do I get a prompt back?" | The work for the request that is still open |
 
 Start a message with `*` to send it without guidance for that turn. Slash commands that do not belong to this plugin and messages the host generates itself also pass without guidance.
 
@@ -37,7 +39,7 @@ Start a message with `*` to send it without guidance for that turn. Slash comman
 
 The hooks do not change, log or send your messages. The hook engine reads the host's hook input only to classify the message as described above, and copies no part of it into the guidance. It recognizes English and Indonesian wording; a message in another language gets the turn guidance with fewer cues.
 
-For the check at the end of the turn, the engine keeps one small file per session in the plugin's own data folder. The file has a hashed name and holds three labels: whether you asked for work or for prompt text, the kind of work, and the id of the turn. It holds nothing you wrote. Files older than 30 days are removed when a session starts.
+For the check at the end of the turn, the engine keeps one small file per session in the plugin's own data folder. The file has a hashed name and holds a few labels: whether you asked for work or for prompt text, the kind of work, which text it is about, such as a caption or an email, and the id of the turn. The labels are words from fixed lists, and nothing else you wrote is kept. Files older than 30 days are removed when a session starts.
 
 The hooks start no other agents and call no other model: the active model does the refinement in its own response. A reply that is sent back to work uses the same model for a longer turn. Results depend on the model and the context available to it.
 

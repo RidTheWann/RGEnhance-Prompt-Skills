@@ -64,7 +64,7 @@ test('packaged guidance stays within budget, ASCII and plain in tone', () => {
   assert.deepEqual(Object.keys(cues),['brief','request','plan_mode','lens','subject','signals','material','agent','handback']);
   assert.deepEqual(Object.keys(lens),['build','improve','edit','fix','diagnose','explain','write','ideas','review','plan',
     'research','transform','operate']);
-  assert.deepEqual(Object.keys(request),['apply','either','both','prompt']);
+  assert.deepEqual(Object.keys(request),['apply','either','both','prompt','shown','declined']);
   assert.deepEqual(Object.keys(cues.agent),['explore','plan','review','test']);
   const flat = (value, name) => typeof value === 'string' ? [[name,value]] :
     Object.entries(value).flatMap(([key,item]) => flat(item,name + '.' + key));
@@ -82,7 +82,7 @@ test('packaged guidance stays within budget, ASCII and plain in tone', () => {
   assert(lines(core,longest(lens),longest(subject)).length <= 1750,'usual turn');
   assert(lines(core,longest(request),cues.plan_mode,longest(lens),...Object.values(subject),...Object.values(signals),
     ...Object.values(material)).length <= 3200,'largest turn');
-  assert(lines(cues.brief,cues.plan_mode,signals.correction,material.files).length <= 640,'brief');
+  assert(lines(cues.brief,longest(request),cues.plan_mode,signals.correction,material.files).length <= 850,'brief');
   for (const role of Object.values(cues.agent)) assert(lines(agentCore,role).length <= 800,'agent');
 });
 
@@ -117,6 +117,9 @@ test('the turn text adds what fits the message, in a fixed order', () => {
   assert.equal(submit('enhance prompt aku: ' + build),lines(core,request.either,lens.build));
   assert.equal(submit('Enhance prompt ini lalu langsung kerjakan: ' + build),lines(core,request.both,lens.build));
   assert.equal(submit('Write a system prompt for a tutoring agent, at most 120 words'),lines(core,request.prompt,signals.limits));
+  assert.equal(submit('/enhance:prompt-enhance You are the support assistant of a shoe shop. Answer in Indonesian.'),lines(core,request.shown));
+  assert.equal(submit(build + ' Jangan kasih prompt, aku mau hasil jadinya.'),lines(core,request.declined,lens.build,signals.limits));
+  assert.equal(submit('kok malah dikasih prompt? kerjakan dong'),lines(cues.brief,request.declined,signals.correction));
   assert.equal(submit('/enhance:prompt-enhance'),core);
   assert.equal(submit(build,{permission_mode:'plan'}),lines(core,cues.plan_mode,lens.build));
   assert.equal(submit('masih salah, tolong buatkan halaman admin yang profesional tanpa library:\n1. login\n2. daftar user\n3. hapus user'),
@@ -359,10 +362,10 @@ test('the PowerShell variant runs the engine, or writes the packaged file when n
 test('the design notes quote current guidance sizes and the README documents the controls', () => {
   const size = group => Object.values(group).map(cue => cue.length);
   const roles = Object.values(cues.agent).map(cue => lines(agentCore,cue).length);
-  const largest = lines(core,request.either,cues.plan_mode,lens.build,...Object.values(subject),...Object.values(signals),
+  const largest = lines(core,request.shown,cues.plan_mode,lens.build,...Object.values(subject),...Object.values(signals),
     ...Object.values(material)).length;
   assert.equal(Math.max(...size(lens)),lens.build.length);
-  assert.equal(Math.max(...size(request)),request.either.length);
+  assert.equal(Math.max(...size(request)),request.shown.length);
   const rows = [
     ['Session start, resume, clear, compaction or fork', session.length],
     ['Turn of no known kind', core.length],

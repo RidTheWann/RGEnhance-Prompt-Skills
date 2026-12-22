@@ -34,7 +34,7 @@ function session(t, extra = {}) {
 }
 
 test('a reply whose main block asks for the same work hands the request back', () => {
-  for (const [lens, reply] of [
+  for (const [lens, reply, text] of [
     ['build',HANDED],
     ['build','Ini prompt yang sudah dipertajam. Sistemnya belum saya buat.\n\n```\n' + PROMPT + '\n```\n\nBilang saja "jalankan".'],
     ['build','Here is the improved prompt, ready to paste:\n\n> Create a rate limiter for the public API of this Express project.\n>\n' +
@@ -44,11 +44,59 @@ test('a reply whose main block asks for the same work hands the request back', (
       'minute, answer 429 above that, keep the existing middleware order, add tests, and report the commands you ran.\n\nSay "go" and I will start.'],
     ['write','```text\nBuatkan caption Instagram untuk promo kedai kopi: buy 1 get 1 kopi susu, cuma hari Jumat.\n\nKetentuan:\n' +
       '- Bahasa santai dan akrab.\n- Baris pertama langsung menyebut promonya.\n- Jangan mengarang harga, jam, atau lokasi.\n\n' +
-      'Berikan 3 pilihan dengan gaya berbeda.\n```\n\nGaya santai dan 3 pilihan itu asumsi saya, jadi ubah saja kalau kurang pas.'],
+      'Berikan 3 pilihan dengan gaya berbeda.\n```\n\nGaya santai dan 3 pilihan itu asumsi saya, jadi ubah saja kalau kurang pas.','caption'],
+    ['write','Ini prompt yang sudah dipertajam. Artikelnya belum saya tulis.\n\n```\nWrite an article about choosing coffee beans for beginners, about 800 ' +
+      'words, in a relaxed tone, with two local examples and one table that compares roast levels.\n```\n\nBilang saja "jalankan".','artikel'],
     ['fix','```text\nPerbaiki perhitungan diskon persen di fungsi total(items, discount) pada cart.js. Saat ini total berkurang sebesar angka ' +
       'persennya, bukan persentasenya.\n\nJangan ubah bagian lain, lalu uji dengan diskon 10 dan 0.\n```\n\nKalau maksudmu langsung diperbaiki, balas "kerjakan".'],
-    ['build','Prompt-nya sudah saya buat dan rapikan.\n\n```text\n' + PROMPT + '\n```']
-  ]) assert.equal(handsBack(reply,lens),true,reply.slice(0,90));
+    ['build','Prompt-nya sudah saya buat dan rapikan.\n\n```text\n' + PROMPT + '\n```'],
+    ['build','```text\n' + PROMPT + '\n```']
+  ]) assert.equal(handsBack(reply,lens,text),true,reply.slice(0,90));
+});
+
+test('a finished text may ask somebody else for something', () => {
+  for (const [lens, text, reply] of [
+    ['write','email','Subjek: Permintaan artikel tentang kopi\n\n> Halo Dina,\n>\n> Tolong buatkan artikel tentang cara memilih biji kopi untuk pemula.\n>\n' +
+      '> Ketentuan:\n> - Panjang 800 kata.\n> - Gaya santai dan mudah dipahami.\n> - Sertakan dua contoh biji lokal.\n>\n> Terima kasih,\n> [nama]\n\n' +
+      'Siap dikirim. Kalau mau, saya bisa buatkan versi yang lebih formal.'],
+    ['write','post','```\nWrite blog posts for a specialty coffee brand\n\nRequirements:\n- Two samples of long-form writing\n- Native-level English\n' +
+      '- Deliverables: four posts a month\n\nSend your samples to the address below and include your rate.\n```\n\nThe rate is open; fill it in before posting.'],
+    ['write','caption','**Caption:**\n\n> Tulis puisimu dan menangkan hadiahnya!\n>\n> Ketentuan:\n> - Tema: Sekolahku\n> - Format: maksimal 20 baris\n' +
+      '> - Kirim ke DM OSIS sebelum 30 November\n>\n> Ayo ikut dan tag temanmu yang jago nulis!\n\nTanggal dan tema bisa kamu ganti.'],
+    ['write','teks','```\nHalo tim,\n\nTolong siapkan laporan mingguan dan bawa ke rapat Senin pukul 09.00.\n\nFormat laporan:\n- Capaian minggu ini\n' +
+      '- Kendala\n- Rencana minggu depan\n\nPastikan datanya sudah diperbarui sebelum Minggu malam.\n```'],
+    ['write',null,'```\nTulis esai argumentatif tentang dampak media sosial bagi remaja.\n\nKetentuan:\n- Panjang 500 sampai 700 kata.\n' +
+      '- Format: judul, pendahuluan, isi, penutup.\n\nKumpulkan hari Jumat sebelum pukul 15.00.\n```'],
+    ['build',null,'Isi AGENTS.md-nya:\n\n```markdown\n# Panduan untuk agent\n\n- Jalankan `npm test` sebelum commit.\n- Pastikan lint bersih.\n' +
+      '- Gunakan nama branch yang jelas.\n- Jangan mengubah file di folder dist secara manual, karena isinya dibuat ulang setiap build.\n```'],
+    ['build',null,'Isinya:\n\n```markdown\n# Contributing\n\nThanks for helping out.\n\n- Add tests for new code.\n- Make sure the linter is clean.\n' +
+      '- Do not push to main.\n- Include a short description in the pull request.\n- Keep commits small and focused.\n```'],
+    ['transform',null,'```\nPlease write the weekly report.\n\nRequirements: at most one page, with the figures of the current week and the open points of ' +
+      'last week.\nFormat: PDF.\nMake sure the figures are correct before you send it to the whole team.\n```'],
+    ['transform',null,'```\nHi team,\n\nPlease prepare the weekly report and bring it to the meeting on Monday at 9.\n\nFormat:\n- Results of this week\n' +
+      '- Obstacles\n- Plan for next week\n\nMake sure the figures are updated before Sunday night.\n```\n\nReady to send.'],
+    ['transform',null,'```\nSort the laundry by color before washing.\n\n- Do not use bleach on dark fabric.\n- Keep the water below 30 degrees.\n' +
+      '- Make sure the drum is not more than two thirds full.\n- Return the detergent to the shelf when you are done.\n```'],
+    ['improve','permintaan','> Halo tim IT,\n>\n> Mohon buatkan akun email baru untuk tiga karyawan.\n>\n> Detail:\n> - Aksesnya sama dengan staf lain.\n' +
+      '> - Pastikan bisa dipakai besok pagi.\n> - Sertakan petunjuk masuk pertama kali.\n>\n> Terima kasih.\n\nSiap dikirim.'],
+    ['ideas',null,'Yang paling pas untuk kelasmu:\n\n> Tulis surat untuk dirimu sepuluh tahun lagi.\n>\n> Ketentuan:\n> - Panjang satu halaman.\n' +
+      '> - Gunakan sudut pandang orang pertama.\n> - Sertakan satu harapan dan satu kekhawatiran.\n\nIde lain: wawancara nenek, ulasan jajanan sekolah.']
+  ]) assert.equal(handsBack(reply,lens,text),false,reply.slice(0,90));
+});
+
+test('a prompt that is shown as an example is part of the answer', () => {
+  for (const [lens, reply] of [
+    ['explain','Mulai dari latihan percakapan harian. Contoh prompt yang bisa kamu pakai:\n\n```text\nJelaskan satu tata bahasa per sesi dengan contoh ' +
+      'sehari-hari.\n\nKetentuan:\n- Gunakan bahasa Indonesia untuk penjelasan.\n- Berikan lima soal latihan.\n- Jangan memberi jawaban sebelum aku ' +
+      'mencoba.\n```\n\nTinggal tempel ke ChatGPT.'],
+    ['explain','Give the model a role, the limits and the hand-over. An example of such a prompt:\n\n```text\nExplain our return policy to the customer in ' +
+      'plain words.\n\n- Keep replies under three sentences.\n- Do not promise refunds.\n- Include the link to the return form when it helps.\n```\n\nReady to paste.']
+  ]) assert.equal(handsBack(reply,lens),false,reply.slice(0,90));
+});
+
+test('work that is called finished in other words is left alone', () => {
+  for (const reply of ['Chatbot-nya sudah jadi.','Halamannya sudah selesai.','Fiturnya sudah aktif.'])
+    assert.equal(handsBack(reply + '\n\nPrompt versi rapinya, kalau mau disimpan:\n\n```text\n' + PROMPT + '\n```','build'),false,reply);
 });
 
 test('a reply that is nothing but the rewritten request counts too', () => {
@@ -122,11 +170,39 @@ test('prompt text, open questions, media and plan mode are left alone', t => {
     ['Buatkan prompt untuk coding agent supaya membuat fungsi debounce',{}],
     ['/compact',{}], ['*buatkan fungsi debounce di debounce.js lengkap dengan contoh',{}], ['lanjut',{}],
     ['Buatkan gambar kucing astronot untuk sampul buku anak',{}],
+    ['/enhance:prompt-enhance Kamu adalah asisten customer service toko sepatu. Jawab pertanyaan pelanggan dengan ramah.',{}],
     ['Buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya',{permission_mode:'plan'}]
   ]) {
     say(prompt,{session_id:'s-' + prompt.length, ...more});
     assert.equal(stop(HANDED,{session_id:'s-' + prompt.length, ...more}),'',prompt);
   }
+});
+
+test('a question about prompts may be answered with one', t => {
+  const {say, stop} = session(t);
+  const answer = 'Ini prompt yang paling pas untuk itu, siap ditempel:\n\n```text\nJelaskan satu tata bahasa per sesi dengan contoh sehari-hari.\n\n' +
+    'Ketentuan:\n- Gunakan bahasa Indonesia untuk penjelasan.\n- Berikan lima soal latihan.\n- Jangan memberi jawaban sebelum aku mencoba.\n```';
+  assert.equal(handsBack(answer,'explain'),true,'the same reply to another question is a handed-back request');
+  for (const prompt of ['Prompt apa yang bagus untuk latihan percakapan bahasa Inggris?','Jelaskan bedanya zero-shot dan few-shot prompt',
+    'Gimana cara bikin prompt yang bagus untuk belajar bahasa?']) {
+    say(prompt);
+    assert.equal(stop(answer),'',prompt);
+  }
+  const other = {session_id:'other'};
+  say('Buatkan chatbot sederhana dengan system prompt yang bisa diganti dari file config',other);
+  assert.equal(JSON.parse(stop(HANDED,other)).decision,'block','building something that uses a prompt is work like any other');
+});
+
+test('a text is compared with the kind of text that was asked for', t => {
+  const {data, say, stop} = session(t);
+  const caption = '```text\nBuatkan caption Instagram untuk promo kedai kopi: buy 1 get 1 kopi susu, cuma hari Jumat.\n\nKetentuan:\n- Bahasa santai dan ' +
+    'akrab.\n- Baris pertama langsung menyebut promonya.\n- Jangan mengarang harga, jam, atau lokasi.\n```\n\nGaya santai itu asumsi saya.';
+  say('Buatkan caption instagram promo kopi susu buy 1 get 1 hari Jumat');
+  const dir = join(data,'turns');
+  assert.equal(readFileSync(join(dir,readdirSync(dir)[0]),'utf8'),'work write/caption p-1');
+  assert.equal(JSON.parse(stop(caption)).decision,'block');
+  say('Tulis email ke admin media sosial, minta dibuatkan caption promo kopi susu');
+  assert.equal(stop(caption),'');
 });
 
 test('once a session asked for prompt text, only an explicit task turns the check back on', t => {
@@ -136,6 +212,54 @@ test('once a session asked for prompt text, only an explicit task turns the chec
   assert.equal(stop(HANDED),'');
   say('/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya');
   assert.equal(JSON.parse(stop(HANDED)).decision,'block');
+});
+
+test('follow-ups in a conversation about the text of a prompt are left alone', t => {
+  const {say, stop} = session(t);
+  const follow = 'buatkan versi lain yang lebih singkat dan jelas ya', task = 'Buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya';
+  for (const [at, opening] of ['/enhance:prompt-enhance Kamu adalah asisten customer service toko sepatu.','enhance: you are the narrator of a horror podcast',
+    '/enhance:prompt-enhance "buatkan artikel tentang kopi"','/enhance:roblox-art-prompt icon pedang api untuk toko','/enhance:prompt-eval',
+    'Write a brief for the designer who will draw the new icons','tambahkan contoh output di prompt-nya','Gimana cara bikin prompt yang bagus untuk belajar bahasa?'].entries()) {
+    const id = {session_id:'about-' + at};
+    say(opening,id);
+    say(follow,id);
+    assert.equal(stop(HANDED,id),'',opening);
+  }
+  for (const [at, opening] of ['/enhance:prompt-enhance','```\nTypeError: total is not a function\n```','Buatkan chatbot dengan system prompt yang bisa diganti dari config',
+    'Buatkan caption promo kopi untuk hari Jumat'].entries()) {
+    const id = {session_id:'work-' + at};
+    say(opening,id);
+    say(task,id);
+    assert.equal(JSON.parse(stop(HANDED,id)).decision,'block',opening);
+  }
+});
+
+test('after a prompt came back, turning it down brings the check back, however short the message is', t => {
+  const {say, stop} = session(t);
+  const again = '```text\n' + PROMPT + '\n```';                       // counts only for a request to build something
+  for (const [at, complaint] of ['kok malah dikasih prompt? kerjakan dong','aku gak minta prompt, aku minta hasilnya',
+    'Why did you give me a prompt instead of doing it?'].entries()) {
+    const id = {session_id:'complaint-' + at};
+    say('Buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya',id);
+    say(complaint,id);
+    assert.equal(JSON.parse(stop(again,id)).decision,'block','the open request is still about building: ' + complaint);
+    assert.equal(stop('Maaf, sekarang sudah saya buat di `debounce.js` dan contohnya sudah dijalankan.',id),'');
+  }
+  const mixed = {session_id:'mixed'};
+  say('Buatkan prompt untuk coding agent supaya membuat fungsi debounce',mixed);
+  say('jangan kasih prompt, langsung kerjakan',mixed);
+  assert.equal(stop(again,mixed),'','nothing says yet what kind of work is open');
+  assert.equal(JSON.parse(stop('Ini prompt barunya.\n\n' + again + '\n\nFile `debounce.js` belum saya buat.',mixed)).decision,'block');
+});
+
+test('a prompt for a picture is a fair answer, in a follow-up as well', t => {
+  const {say, stop} = session(t);
+  const picture = 'Ini prompt untuk versi keduanya, siap ditempel:\n\n```text\nBuat ilustrasi sampul buku anak: kucing astronot duduk di permukaan bulan, ' +
+    'bumi terlihat di kejauhan, gaya cat air yang lembut.\n\nFormat: potret 3:4.\nJangan sertakan teks atau logo.\n```';
+  say('Buatkan gambar kucing astronot untuk sampul buku anak');
+  say('buatkan satu lagi tapi suasananya di permukaan bulan ya');
+  assert.equal(stop(picture),'');
+  assert.equal(handsBack(picture.replace('ilustrasi sampul','halaman promosi'),'build'),true,'the same reply about a page');
 });
 
 test('the check needs the marker of the same session and the same turn', t => {
@@ -158,7 +282,7 @@ test('the marker keeps labels only, under a hashed name, and old ones are remove
   const [name] = readdirSync(dir);
   assert.deepEqual(readdirSync(data),['turns']);
   assert.match(name,/^[0-9a-f]{32}$/);
-  assert.match(readFileSync(join(dir,name),'utf8'),/^(?:work|prompt|other) [a-z]* ?[\w-]*$/);
+  assert.match(readFileSync(join(dir,name),'utf8'),/^(?:work|prompt|other) [a-z]*(?:\/[a-z-]+)? [\w-]*$/);
   assert(!readFileSync(join(dir,name),'utf8').includes(secret));
   if (process.platform !== 'win32') assert.equal(statSync(join(dir,name)).mode & 0o077,0);
   const old = join(dir,'0'.repeat(32)), kept = join(dir,'notes.txt');

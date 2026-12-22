@@ -5,7 +5,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const {mentionsPrompt, readMessage} = await import(pathToFileURL(join(root,'hooks/message.mjs')).href);
+const {mentionsPrompt, readMessage, workIn} = await import(pathToFileURL(join(root,'hooks/message.mjs')).href);
 const names = JSON.parse(readFileSync(join(root,'.claude-plugin/plugin.json'),'utf8')).skills.map(p => p.split('/').at(-1));
 const read = (prompt, extra = {}) => readMessage({prompt, ...extra});
 const each = (rows, check) => { for (const row of rows) check(...row); };
@@ -69,6 +69,229 @@ test('the enhancer is also recognized by its short name and in front of a reques
   assert.equal(read('/enhanced buatkan landing page').skip,true);
   assert.equal(read('kirim email ke halo@enhance.io dan @enhance.io besok pagi').command,null);
   assert.equal(read('Buatkan sistem poin harian, tolong pakai $enhance:prompt-enhance.').command,'prompt-enhance');
+});
+
+test('a prompt for a model that is given to the enhancer is not a task for this agent', () => {
+  each([
+    ['/enhance:prompt-enhance Kamu adalah asisten customer service toko sepatu. Jawab pertanyaan pelanggan dengan ramah.'],
+    ['/enhance:prompt-enhance You are a senior copywriter. Write product descriptions for the items the user gives you.'],
+    ['$enhance:prompt-enhance Act as a travel agent and plan trips for users'],
+    ['/enhance:prompt-enhance Bertindaklah sebagai guru matematika SMP'],
+    ['/enhance:prompt-enhance Summarize the following article in three bullets: {{article}}'],
+    ['/enhance:prompt-enhance Tulis deskripsi produk untuk [nama produk] dalam dua kalimat'],
+    ['enhance prompt aku: kamu adalah asisten customer service toko sepatu'],
+    ['Enhance this prompt: You are a helpful assistant for a shoe shop'],
+    ['enhance: you are the narrator of a horror podcast']
+  ],prompt => {
+    const message = read(prompt);
+    assert.deepEqual([message.skip,message.wants,message.request,message.lens],[false,'unclear','shown',null],prompt);
+  });
+  each([
+    ['/enhance:prompt-enhance you are right, now fix the login bug in auth.js','apply','fix'],
+    ['/enhance:prompt-enhance kenapa {{user.name}} tidak muncul di halaman profil?','apply','diagnose'],
+    ['/enhance:prompt-enhance ganti {{title}} jadi {{heading}} di semua template','apply','edit'],
+    ['/enhance:prompt-enhance kamu adalah ahli SEO, buatkan artikel tentang kopi 500 kata','apply','write'],
+    ['/enhance:prompt-enhance You are a senior engineer. Add a page where the user can change the password','apply','build'],
+    ['/enhance:prompt-enhance you are the best! buatkan landing page kedai kopi','apply','build'],
+    ['/enhance:prompt-enhance tulis artikel dari [catatan rapat](notes.md) ini','apply','write'],
+    ['Kamu adalah ahli SEO. Buatkan artikel tentang kopi 500 kata',null,'write']
+  ],(prompt,request,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens],['work',request,lens],prompt);
+  });
+});
+
+test('a question about prompts wants an answer, not the text of a prompt', () => {
+  each([
+    ['Gimana cara bikin prompt yang bagus?','explain'],
+    ['How do I write better prompts for coding agents?','explain'],
+    ['Ajari aku cara menulis prompt yang efektif','explain'],
+    ['Explain how to write a prompt for a grader','explain'],
+    ['Tips menulis prompt untuk Claude Code dong','explain'],
+    ['Should I write my system prompt in English or Indonesian?','research'],
+    ['Apa contoh prompt yang bagus untuk belajar bahasa Inggris?','explain'],
+    ['Jelaskan bedanya zero-shot dan few-shot prompt','explain'],
+    ['Why does my prompt keep returning invalid JSON?','explain']
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens,message.about],['work',null,lens,true],prompt);
+  });
+  for (const prompt of ['Can you write a prompt for a tutoring bot?','Bisa buatkan prompt untuk bot les privat?',
+    'Kasih contoh prompt untuk bikin logo kedai kopi','Give me three example prompts for a cooking bot',
+    'Baca cara kerja tokoku di README.md lalu buatkan prompt untuk bot customer service']) assert.equal(read(prompt).wants,'prompt',prompt);
+  assert.equal(read('Jelaskan bedanya RemoteEvent dan BindableEvent').about,false);
+  assert.equal(read('/enhance:prompt-enhance buatkan landing page kedai kopi').about,false);
+});
+
+test('a change inside a prompt is about its text, work that only touches a prompt is work', () => {
+  for (const prompt of ['tambahkan contoh output di prompt-nya','Tambahkan bagian format jawaban ke prompt ini: "ringkas artikel berikut"',
+    'Add a line about tone to my system prompt','Remove the second rule from the prompt','ganti nada prompt-nya jadi lebih formal',
+    'Ganti nama toko di prompt tadi jadi Sepatuku','Masukkan batasan 100 kata ke dalam prompt','Put the output format at the end of the prompt',
+    'sesuaikan prompt ini buat Gemini','lengkapi prompt ini dengan contoh']) {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens,message.about],['unclear',null,null,true],prompt);
+  }
+  each([
+    ['Tambahkan kolom prompt di halaman chat','build'],['Tambahkan tombol salin di samping prompt','build'],
+    ['Add a prompt history panel to the sidebar','build'],['Fix the bug where the prompt box loses focus','fix'],
+    ['Move the prompt into a config file','edit'],['Tampilkan prompt yang dipakai di halaman debug',null],
+    ['Update the app so the prompt is loaded from a file','edit']
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.lens],['work',lens],prompt);
+  });
+  for (const prompt of ['Prompt ini tolong diperbaiki dan dipersingkat ya','Ini prompt aku, tolong diperbaiki: "ringkas artikel ini"','System prompt-nya tolong dirapikan'])
+    assert.equal(read(prompt).wants,'prompt',prompt);
+});
+
+test('a prompt that a program stores, sends or shows is data, not the thing to write', () => {
+  each([
+    ['Make sure the installer shows no prompt'],['Make sure the prompt is loaded from config.json when the server starts'],
+    ['Send the prompt to the API through the server, not from the browser'],['Show the prompt in the debug panel'],
+    ['Show the current prompt above the chat window'],['Check the prompt length before sending it'],
+    ['Fix the prompt not being saved after refresh','fix'],['Edit the prompt column in the table so it wraps','edit'],
+    ['Convert the prompt to lowercase before hashing it','transform'],['Debug why the prompt is empty on the second request','fix'],
+    ['Create a prompts table in Postgres with a title and a body','build'],['Make the prompt textarea grow with its content'],
+    ['Add a copy button next to the prompt','build'],['Perbaiki prompt yang tidak tersimpan setelah refresh','fix'],
+    ['Cek panjang prompt sebelum dikirim ke API','review'],['Ubah prompt jadi huruf kecil sebelum di-hash','edit'],
+    ['Bikin textarea prompt-nya otomatis membesar'],['Buatkan API yang menerima prompt dan mengembalikan gambar','build'],
+    ['Write a script that sends each prompt in prompts.csv to the API','build']
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.notEqual(message.wants,'prompt',prompt);
+    assert.equal(message.request,null,prompt);
+    if (lens) assert.equal(message.lens,lens,prompt);
+  });
+  for (const prompt of ['Send me a prompt for a landing page','Show me a better prompt for this','Check my prompt for ambiguity',
+    'Check my prompt before sending it to ChatGPT','Fix the prompt so it stops inventing facts','Edit the prompt below and keep the variables',
+    'Convert this prompt to Indonesian','Debug this prompt: it keeps returning invalid JSON','Give me the prompt in JSON',
+    'Write a prompt that is read aloud by a voice bot','Buatkan prompt yang mudah dibaca anak SD','Perbaiki prompt yang aku tempel di bawah',
+    'Ubah prompt ini jadi bahasa Inggris','Buatkan daftar prompt untuk foto produk','Review the prompt in prompts/seo.md',
+    'Improve prompts/seo.md, the prompt is too vague']) assert.equal(read(prompt).wants,'prompt',prompt);
+});
+
+test('"my prompt" is the request itself only when it is to be improved', () => {
+  for (const prompt of ['Cek prompt aku, udah jelas belum?','Review my prompt: write an article about coffee','Shorten my prompt: write a long article about coffee',
+    'Perbaiki prompt aku, masih kepanjangan','Translate my prompt: buatkan artikel tentang kopi']) assert.equal(read(prompt).wants,'prompt',prompt);
+  each([
+    ['Perbaiki prompt aku: buatkan fungsi debounce di debounce.js','build'],['enhance prompt aku, buatkan halaman login','build'],
+    ['Improve my prompt: write an article about coffee','write'],['Upgrade prompt ini:\njelaskan bedanya RemoteEvent dan BindableEvent','explain']
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens],['work','either',lens],prompt);
+  });
+});
+
+test('a message that turns a prompt down asks for the work', () => {
+  each([
+    ['kok malah dikasih prompt? kerjakan dong',null],
+    ['aku gak minta prompt, aku minta hasilnya',null],
+    ['aku mau hasilnya bukan prompt-nya',null],
+    ['jangan kasih prompt, langsung kerjakan',null],
+    ['gak usah kasih prompt, langsung bikin aja websitenya','build'],
+    ['jangan balikin prompt lagi, buatkan halaman login-nya sekarang','build'],
+    ['bukan prompt yang aku mau, tapi halaman login-nya',null],
+    ['kenapa malah balikin prompt ke aku? harusnya kamu yang kerjain',null],
+    ['aku cuma dapat prompt, padahal aku minta artikelnya',null],
+    ['Buatkan landing page kopi. Jangan kasih prompt, aku mau hasil jadinya','build'],
+    ['Tulis caption kopi, tanpa prompt ya','write'],
+    ['Enhance prompt aku: buatkan halaman login. Jangan kasih prompt-nya, langsung kerjakan','build'],
+    ['/enhance:prompt-enhance buatkan halaman login, jangan balikin prompt ke aku','build'],
+    ["I don't want a prompt, I want the page",null],
+    ["I don't want a prompt for the page, I want the page",null],
+    ["I didn't ask for a prompt, build the login page",'build'],
+    ["don't give me a prompt, just do it",null],
+    ['Why did you give me a prompt instead of doing it?',null],
+    ['stop giving me prompts and write the article','write'],
+    ['Build a login page. Do not reply with a prompt.','build'],
+    ['no prompt please, just the finished caption',null],
+    ['I asked for the page, not for a prompt',null],
+    ['Do it yourself instead of writing a prompt',null],
+    ["that's a prompt, not the result. Do the task.",null],
+    ["don't rewrite my request as a prompt, just answer it",null],
+    ['Do not turn this into a prompt. Write the article.','write'],
+    ['jangan jadikan ini prompt, langsung buatkan artikelnya','write'],
+    ['jangan ubah permintaanku jadi prompt, buatkan halamannya','build'],
+    ['aku minta halaman login tapi dikasih prompt',null],
+    ['I asked for a landing page and got a prompt',null],
+    ['You returned a prompt. I wanted the page.',null],
+    ['kamu kasih prompt, padahal aku minta halaman login',null],
+    ['Please actually build it, I have no use for a prompt',null]
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens,message.about],['work','declined',lens,false],prompt);
+  });
+  for (const prompt of ['jangan dikerjakan, cukup prompt-nya','kasih prompt aja, jangan dikerjakan',"don't build it, just give me the prompt",
+    "don't build it just give me the prompt",'I want the prompt, not the page','aku mau prompt-nya aja bukan hasilnya','aku cuma mau prompt-nya',
+    'Buatkan prompt untuk gambar kucing, jangan kasih prompt negatif','Buat prompt untuk landing page, bukan prompt gambar',
+    "Write a system prompt for the bot. Don't write a user prompt",'Jangan lupa buatkan prompt-nya juga',
+    "Don't write a prompt for Midjourney, write a prompt for Flux",'why did you do the task? I asked for the prompt',
+    'You gave me a prompt, now make the prompt shorter','Improve this prompt so the model does not reply with a prompt']) assert.equal(read(prompt).wants,'prompt',prompt);
+});
+
+test('a complaint or a puzzled question is not read as a request for prompt text', () => {
+  for (const prompt of ['kok cuma prompt?','loh kok promptnya doang','ini kan cuma prompt, hasilnya mana?','bro ini prompt doang? hasilnya mana',
+    'emang aku ada bilang minta dibuatin prompt ya?','kalo aku mau prompt, pasti aku bilang dari awal','That is just the prompt. Where is the actual page?',
+    'why did you just rewrite my prompt??','bro i dont need a prompt, i need the bug fixed',"my prompt wasn't broken, my code is. fix the code",
+    'can you not turn everything into a prompt, just answer']) assert.notEqual(read(prompt).wants,'prompt',prompt);
+  for (const prompt of ['kasih promptnya aja ya, gak usah pake penjelasan','just the prompt, no explanation this time',
+    'dont answer the question, just write a prompt that asks it properly','coba kamu bikin 3 variasi prompt buat poster 17 agustusan'])
+    assert.equal(read(prompt).wants,'prompt',prompt);
+});
+
+test('a limit on a prompt or a prompt that has to stay as it is settles nothing about the result', () => {
+  for (const prompt of ['jangan kasih prompt yang terlalu panjang','bukan prompt itu, tapi yang satunya','jangan ubah prompt, cukup rapikan format-nya',
+    "Fix the typo in the intro, don't change the prompt"]) {
+    const message = read(prompt);
+    assert.deepEqual([message.request,message.about],[null,true],prompt);
+    assert.notEqual(message.wants,'prompt',prompt);
+  }
+  each([
+    ['Perbaiki halaman chat yang error, jangan ubah prompt-nya','fix'],
+    ['Refactor server.js tanpa mengubah prompt di dalamnya','improve'],
+    ['Kenapa prompt-nya gak jalan di Gemini?','diagnose'],
+    ['There is no prompt in the config, add a field for it to the settings page','build'],
+    ['Change the installer so it shows no prompt','edit']
+  ],(prompt,lens) => {
+    const message = read(prompt);
+    assert.deepEqual([message.wants,message.request,message.lens],['work',null,lens],prompt);
+  });
+});
+
+test('a suggestion is not a question', () => {
+  each([
+    ['Gimana kalau tombolnya dipindah ke kanan atas halaman?',null],
+    ['What if we use a queue instead of polling the server?',null],
+    ['How about making the header smaller on phones and tablets?',null],
+    ['Gimana cara mindahin tombolnya ke kanan atas halaman?','explain']
+  ],(prompt,lens) => assert.equal(read(prompt).lens,lens,prompt));
+});
+
+test('a heading such as "Format:" is not an instruction', () => {
+  assert.deepEqual(workIn('Format laporan:\n- Capaian minggu ini\n- Kendala'),{lens:null, text:null, media:false});
+  assert.equal(workIn('Format:\n- one page\n- PDF').lens,null);
+  assert.equal(workIn('Format json ini: {"a":1}').lens,'transform');
+  assert.deepEqual(workIn('Tolong buatkan artikel tentang cara memilih biji kopi'),{lens:'write', text:'artikel', media:false});
+  for (const [text, media] of [['Create a game icon of an ice sword on a dark background',true],['Buat ilustrasi sampul buku anak dengan gaya cat air',true],
+    ['Create a landing page with a hero image and three cards',false],['Buatkan fungsi yang mengubah ukuran gambar',false],['Tulis artikel tentang fotografi',false]])
+    assert.equal(workIn(text).media,media,text);
+});
+
+test('a request about a text also says which text, as a word from a fixed list', () => {
+  each([
+    ['Buatkan caption instagram promo kopi susu hari Jumat','caption'],
+    ['/enhance:prompt-enhance caption instagram promo kopi susu hari Jumat','caption'],
+    ['Tulis email ke copywriter freelance, minta dibuatkan artikel tentang kopi','email'],
+    ['Write a product description for a ceramic dripper','description'],
+    ['Buatkan fungsi debounce di debounce.js',null],
+    ['Tulis sesuatu tentang hujan di kota kecil',null],
+    ['Perbaiki email ini biar lebih sopan: kirim laporannya malam ini','email'],
+    ['Rapikan permintaan ini biar enak dibaca tim IT: tolong bikinin akun email baru buat 3 karyawan','permintaan'],
+    ['Terjemahkan pesan ini ke bahasa Inggris: besok toko tutup','pesan'],
+    ['Perbaiki form email di halaman kontak, tombol kirimnya tidak bisa diklik',null],
+    ['Ganti teks tombol simpan di halaman profil jadi lebih pendek',null],
+    ['Jelaskan isi email ini',null]
+  ],(prompt,text) => assert.equal(read(prompt).text,text,prompt));
 });
 
 test('after a command, a request may start with the thing it wants', () => {
@@ -195,6 +418,13 @@ test('the kind of work is read from the user\'s own words, in English and Indone
     ['npm install gagal terus, ini kenapa ya','diagnose'],
     ['Ada error ini waktu login, bagaimana cara memperbaikinya?','diagnose'],
     ['Data sebanyak ini sebaiknya disimpan dalam bentuk apa?','explain'],
+    ['bikin aja websitenya sekarang ya','build'],
+    ['bikin tombolnya merah','edit'],
+    ['Edit the header so it shows the name of the store','edit'],
+    ['Edit button is broken on mobile after the update','fix'],
+    ['Bikin halaman loginnya','build'],
+    ['Oke, sekarang buatkan captionnya','write'],
+    ['tulis kodenya di utils.js','build'],
     ['Semua dokumentasi harus berbahasa Inggris mulai sekarang ya',null],
     ['Los archivos de la carpeta principal cambiaron ayer por la tarde',null]
   ],(prompt,lens) => assert.equal(read(prompt).lens,lens,prompt));
@@ -318,8 +548,9 @@ test('reading stays fast and safe on hostile or huge input', () => {
   const started = process.hrtime.bigint();
   for (const prompt of ['a'.repeat(3_000_000),'prompt '.repeat(400_000),'- x\n'.repeat(500_000),'"'.repeat(1_000_000),
     '```\n'.repeat(300_000),'<pasted_content id="a">'.repeat(100_000),'buat '.repeat(500_000) + 'prompt','\n'.repeat(1_000_000),
-    ' '.repeat(1_000_000) + 'x','tidak '.repeat(300_000)]) assert.equal(typeof read(prompt).brief,'boolean');
+    ' '.repeat(1_000_000) + 'x','tidak '.repeat(300_000),"don't turn it into a ".repeat(300) + 'prompt','jangan kasih aku lagi '.repeat(300),
+    'why did you just give me a prompt '.repeat(300),'prompt is not '.repeat(300),'you gave me a prompt, i wanted '.repeat(300)]) assert.equal(typeof read(prompt).brief,'boolean');
   const ms = Number(process.hrtime.bigint() - started) / 1e6;
-  assert(ms < 3000,'ten huge messages read in ' + ms.toFixed(0) + ' ms');
+  assert(ms < 3000,'fifteen hostile messages read in ' + ms.toFixed(0) + ' ms');
   for (const record of [null,undefined,42,[],{},{prompt:42},{prompt:''}]) assert.equal(typeof readMessage(record).skip,'boolean');
 });

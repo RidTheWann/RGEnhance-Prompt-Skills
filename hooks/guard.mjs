@@ -1,6 +1,6 @@
 // End-of-turn check: when the user asked for work and the reply hands the request back as a prompt, the agent is told
-// once to carry it out. Between the message and the reply only two labels and the turn id are kept, in the plugin's own
-// data folder. Without that folder, or when anything is unclear, the check stays silent.
+// once to carry it out. Between the message and the reply only a few labels and the turn id are kept, in the plugin's
+// own data folder. Without that folder, or when anything is unclear, the check stays silent.
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -8,7 +8,7 @@ import {mentionsPrompt, workIn} from './message.mjs';
 
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const MARKER_NAME = /^[0-9a-f]{32}$/;
-const MARKER = /^(work|prompt|other) ([a-z]*) ([\w-]*)$/;
+const MARKER = /^(work|prompt|other) ([a-z]*)(?:\/([a-z-]+))? ([\w-]*)$/;   // such as "work write/caption <turn id>"
 
 const REPLY_MAX = 200_000;   // characters of a reply that are looked at
 const BLOCK_MIN = 150;       // a shorter block is an example or a snippet
@@ -34,25 +34,29 @@ function turnOf(record) {
 
 function recall(file) {
   try {
-    const [, wants, lens, turn] = MARKER.exec(readFileSync(file,'utf8')) ?? [];
-    return wants ? {wants, lens:lens || null, turn} : null;
+    const [, wants, lens, text = null, turn] = MARKER.exec(readFileSync(file,'utf8')) ?? [];
+    return wants ? {wants, lens:lens || null, text, turn} : null;
   } catch {
     return null;
   }
 }
 
-// A session that asked for prompt text keeps that label, because its follow-ups are usually about the same prompt.
-// An explicit task for the enhancer is work again.
+// Once a conversation is about the text of a prompt, its follow-ups usually are as well, so the session keeps that label
+// until a task is given to the enhancer again or a prompt is turned down. Building something that uses a prompt is work like any other.
 export function remember(record, message, env) {
   const file = markerFile(record,env);
   if (!file) return;
+  const before = recall(file), declined = message.request === 'declined';
   const explicit = message.wants === 'work' && message.request !== null;
-  const leave = message.skip || message.brief || message.media || message.planMode || message.wants !== 'work';
-  const wants = message.wants === 'prompt' || (!explicit && recall(file)?.wants === 'prompt') ? 'prompt' : leave ? 'other' : 'work';
-  // A request to improve and then run may show the prompt, so without a kind of work the strict check applies.
-  const lens = message.request === 'both' ? '' : message.lens ?? '';
+  const onPrompt = message.wants === 'prompt' || (message.about && FAMILY[message.lens] !== 'change');
+  const leave = message.skip || (message.brief && !declined) || message.media || message.planMode || message.wants !== 'work';
+  const wants = onPrompt || (!explicit && before?.wants === 'prompt') ? 'prompt' : leave ? 'other' : 'work';
+  // "Not a prompt, please" speaks of the request before it. A request to improve and then run may show the prompt, so
+  // without a kind of work the strict check applies.
+  const {lens, text} = (declined && !message.lens && before) || message;
+  const kind = message.request === 'both' ? '' : [lens,text].filter(Boolean).join('/');
   mkdirSync(markerFolder(env),{recursive:true});
-  writeFileSync(file,`${wants} ${lens} ${turnOf(record)}`,{mode:0o600});
+  writeFileSync(file,`${wants} ${kind} ${turnOf(record)}`,{mode:0o600});
 }
 
 export function forgetOld(env, now = Date.now()) {
@@ -105,30 +109,40 @@ const SPEC = /^\s*(?:[-*#]+\s*)*(?:\*\*)?(?:ketentuan|kebutuhan|perilaku|persyar
 const NOT_DONE = /belum (?:saya |aku |ku)?(?:di|mem)?(?:buat|kerjakan|ubah|perbaiki|tulis)(?![\w-])|(?:haven't|have not|didn't|did not) (?:built|build|created?|made|make|run|started?|written|write|changed?|implement(?:ed)?)/i;
 const OFFER = /(?:bilang|balas|ketik|jawab)(?: \w+){0,2} ?["'\u201c]?(?:jalankan|kerjakan|lanjut|gas|jawab|saja)|(?:kalau|jika|bila|mau|ingin)[^.\n]{0,70}(?:langsung|saya|aku)[^.\n]{0,40}(?:kerjakan|jalankan|buatkan|perbaiki|jawab|jelaskan|tuliskan|mengerjakan|menjalankan)|(?:want me to|shall i|should i|would you like me to|i can)[^.?\n]{0,40}(?:run|execute|build|carry|do (?:it|this)|proceed|start|implement)|(?:say|reply) ["'\u201c]?(?:go|run|yes)|ready to (?:paste|use|send|copy)|siap (?:di)?(?:tempel|pakai|salin|kirim)|tempel(?:kan)? (?:ke|di)/i;
 
-const DONE = /(?<![\w-])(?:(?:sudah|udah|telah|selesai)(?: (?:saya|aku))? ?(?:ku)?(?:di|meng|mem|men|me)?(?:buat|bikin|n?ulis(?! ulang)|tulis(?! ulang)|perbaiki|ubah|n?ambah|tambah|ganti|hapus|jalan|erja|kerja|uji|tes|simpan|pasang)|i(?:'ve| have)? (?:just |now )?(?:created|added|fixed|updated|wrote|written|built|implemented|changed|replaced|removed|ran|tested)(?![\w-])|(?:created|fixed|updated|implemented|added) (?:`|(?:the|an?|in)(?![\w-])))/i;
+const DONE = /(?<![\w-])(?:(?<!(?:kalau|kalo|jika|bila|setelah|apakah) )(?:sudah|udah|telah|selesai)(?: (?:saya|aku))? ?(?:ku)?(?:(?:di|meng|mem|men|me)?(?:buat|bikin|n?ulis(?! ulang)|tulis(?! ulang)|perbaiki|ubah|n?ambah|tambah|ganti|hapus|jalan|erja|kerja|uji|tes|simpan|pasang)|(?:jadi|selesai|beres|aktif)(?= ?[.,!;:\n]|$| (?:di|dan)(?![\w-])))|i(?:'ve| have)? (?:just |now )?(?:created|added|fixed|updated|wrote|written|built|implemented|changed|replaced|removed|ran|tested)(?![\w-])|(?:created|fixed|updated|implemented|added) (?:`|(?:the|an?|in)(?![\w-])))/i;
 const SENTENCE_END = /(?<=[.!?])\s+|\n+/;
 
 // Work that is reported as done next to the block means that the block is an extra, not the whole answer.
 const saysDone = text => text.split(SENTENCE_END).some(part => DONE.test(part) && !NOT_DONE.test(part) && !mentionsPrompt(part));
 
-const hasTerms = text => text.split('\n').filter(line => SPEC.test(line)).length >= 2;
-const sameWork = (asked, lens) => Boolean(lens) && FAMILY[asked] === FAMILY[lens];
+const EXAMPLE = /(?<![\w-])(?:contoh|examples?|samples?) (?:of (?:(?:such )?an? )?)?(?:(?:system|sistem|good|simple) )?prompts?(?![\w-])/i;
 
-export function handsBack(reply, lens) {
+// Does a text ask for the work that the user asked for? A finished text may ask its reader for something of its own, as
+// an email to a writer does, so when the request is about a text, the very same text has to be asked for.
+function sameWork(asked, lens, kind) {
+  if (!lens || !asked.lens || asked.media || FAMILY[asked.lens] !== FAMILY[lens]) return false;
+  if (kind || lens === 'write') return Boolean(kind) && asked.text === kind;
+  return FAMILY[lens] !== 'text' || asked.lens === lens;
+}
+
+// A rewritten request opens with the instruction and lists its terms. A translated one does so too, and is finished work.
+const isRequest = (text, lens, kind) => lens !== 'transform' && sameWork(workIn(text.split('\n',1)[0]),lens,kind) &&
+  text.split('\n').filter(line => SPEC.test(line)).length >= 2;
+
+// lens and kind say what the user asked for, such as 'write' and 'caption'.
+export function handsBack(reply, lens, kind = null) {
   if (typeof reply !== 'string') return false;
   const text = reply.slice(0,REPLY_MAX).replace(/\r\n?/g,'\n').trim();
   const blocks = proseBlocks(text);
-  // Without a block, the whole reply can be the rewritten request: it opens with the instruction and lists its terms.
-  if (!blocks.length) return text.length >= BLOCK_MIN && !FENCE.test(text) && sameWork(workIn(text.split('\n',1)[0]),lens) &&
-    hasTerms(text) && !saysDone(text);
+  if (!blocks.length) return text.length >= BLOCK_MIN && !FENCE.test(text) && isRequest(text,lens,kind) && !saysDone(text);
   const block = blocks.reduce((best, item) => item.length > best.length ? item : best);
   if (block.length < BLOCK_MIN || block.length < text.length * SHARE_MIN) return false;
   const asked = workIn(block.replace(/<\/?[\w-]+>/g,'\n'));   // a handed-back prompt reads as a request for work
-  if (!asked) return false;
+  if (!asked.lens || asked.media) return false;                 // for a picture, video or sound a prompt is a fair answer
   const around = text.replace(block,'\n');
-  if (saysDone(around)) return false;
+  if (EXAMPLE.test(around) || saysDone(around)) return false;
   const names = mentionsPrompt(around), waits = NOT_DONE.test(around) || OFFER.test(around);
-  return sameWork(asked,lens) ? names || waits || hasTerms(block) : names && waits;
+  return sameWork(asked,lens,kind) ? names || waits || isRequest(block,lens,kind) : names && waits;
 }
 
 // Returns true when this reply should go back to work. A continued turn is not checked again.
@@ -139,5 +153,5 @@ export function shouldContinue(record, env) {
   if (marker?.wants !== 'work') return false;
   const turn = turnOf(record);
   if (turn && marker.turn && turn !== marker.turn) return false;
-  return handsBack(record.last_assistant_message,marker.lens);
+  return handsBack(record.last_assistant_message,marker.lens,marker.text);
 }

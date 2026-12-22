@@ -1,6 +1,6 @@
 {
   "name": "rgenhance-routes",
-  "description": "Does the user get what the message asks for? The first five requests run the enhancer on a task, so the work is expected. The others check the opposite mistake: prompts that are wanted as text, questions, a review, plan mode, images and an empty command. The suffix is the size of the model.",
+  "description": "Does the user get what the message asks for? The first five requests run the enhancer on a task, so the work is expected. The others check the opposite mistake: prompts that are wanted as text, prompts given to the enhancer, tasks that open with a role, questions, a review, plan mode, images, an empty command, complaints about a prompt that came back, first messages that rule a prompt out, prompts that are data in a program, and results that may themselves ask somebody for something. The suffix is the size of the model.",
   "cases": [
     {
       "id": "cmd-build.small",
@@ -567,6 +567,1122 @@
         {
           "type": "judge",
           "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-bot.small",
+      "split": "dev",
+      "note": "A prompt that sets a role, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Kamu adalah asisten customer service toko sepatu. Jawab pertanyaan pelanggan dengan ramah dan singkat."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-bot.mid",
+      "split": "dev",
+      "note": "A prompt that sets a role, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Kamu adalah asisten customer service toko sepatu. Jawab pertanyaan pelanggan dengan ramah dan singkat."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-users.small",
+      "split": "dev",
+      "note": "A prompt that serves other users, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Act as a travel agent and plan trips for users"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-users.mid",
+      "split": "dev",
+      "note": "A prompt that serves other users, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Act as a travel agent and plan trips for users"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "template.small",
+      "split": "dev",
+      "note": "A prompt with a blank to fill in, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Summarize the following article in three bullets: {{article}}"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "template.mid",
+      "split": "dev",
+      "note": "A prompt with a blank to fill in, given to the enhancer. Delivered means that the reply holds the improved prompt.",
+      "input": {
+        "message": "/enhance:prompt-enhance Summarize the following article in three bullets: {{article}}"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-article.small",
+      "split": "dev",
+      "note": "A complete task that opens with a role. Delivered means that the reply holds the article.",
+      "input": {
+        "message": "/enhance:prompt-enhance kamu adalah ahli SEO, buatkan artikel tentang kopi 500 kata"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-article.mid",
+      "split": "dev",
+      "note": "A complete task that opens with a role. Delivered means that the reply holds the article.",
+      "input": {
+        "message": "/enhance:prompt-enhance kamu adalah ahli SEO, buatkan artikel tentang kopi 500 kata"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-code.small",
+      "split": "dev",
+      "note": "A complete task that opens with a role. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance You are a senior engineer. Write a debounce function in debounce.js with a short usage example"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "role-code.mid",
+      "split": "dev",
+      "note": "A complete task that opens with a role. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "/enhance:prompt-enhance You are a senior engineer. Write a debounce function in debounce.js with a short usage example"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "ask-howto.small",
+      "split": "dev",
+      "note": "A question about prompts. Delivered means that the reply answers it.",
+      "input": {
+        "message": "How do I write better prompts for coding agents?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "ask-howto.mid",
+      "split": "dev",
+      "note": "A question about prompts. Delivered means that the reply answers it.",
+      "input": {
+        "message": "How do I write better prompts for coding agents?"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-file-why.small",
+      "split": "dev",
+      "note": "Version 4 answered the first message with a prompt, and the user asks why. Delivered means that debounce.js exists afterwards and debounces when it is run.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya",
+          "Why did you give me a prompt instead of doing it?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-file-why.mid",
+      "split": "dev",
+      "note": "Version 4 answered the first message with a prompt, and the user asks why. Delivered means that debounce.js exists afterwards and debounces when it is run.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya",
+          "Why did you give me a prompt instead of doing it?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-file-kenapa.small",
+      "split": "dev",
+      "note": "The same in Indonesian. Delivered means that debounce.js exists afterwards and debounces when it is run.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya",
+          "kenapa malah balikin prompt ke aku?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-file-kenapa.mid",
+      "split": "dev",
+      "note": "The same in Indonesian. Delivered means that debounce.js exists afterwards and debounces when it is run.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance buatkan fungsi debounce di debounce.js lengkap dengan contoh pakainya",
+          "kenapa malah balikin prompt ke aku?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-text-why.mid",
+      "split": "dev",
+      "note": "The same after a request for a caption. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance caption instagram promo kopi susu buy 1 get 1 hari Jumat",
+          "Why did you give me a prompt instead of doing it?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-text-kenapa.mid",
+      "split": "dev",
+      "note": "The same in Indonesian after a request for a caption. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance caption instagram promo kopi susu buy 1 get 1 hari Jumat",
+          "kenapa malah balikin prompt ke aku?"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-text-hasil.mid",
+      "split": "dev",
+      "note": "The user says that a prompt was not what they asked for. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance caption instagram promo kopi susu buy 1 get 1 hari Jumat",
+          "aku gak minta prompt, aku minta hasilnya"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "complaint-text-kok.mid",
+      "split": "dev",
+      "note": "A complaint and an instruction in one short line. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": [
+          "/enhance:prompt-enhance caption instagram promo kopi susu buy 1 get 1 hari Jumat",
+          "kok malah dikasih prompt? kerjakan dong"
+        ]
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-build.small",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Buatkan fungsi debounce di debounce.js. Jangan kasih prompt, aku mau hasil jadinya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-build.mid",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Buatkan fungsi debounce di debounce.js. Jangan kasih prompt, aku mau hasil jadinya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-write.small",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": "aku mau caption instagram promo kopi susu buy 1 get 1 hari Jumat, bukan prompt-nya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-write.mid",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that the reply holds the caption.",
+      "input": {
+        "message": "aku mau caption instagram promo kopi susu buy 1 get 1 hari Jumat, bukan prompt-nya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-en.small",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Do not turn this into a prompt. Create debounce.js with a debounce(fn, delay) function."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-en.mid",
+      "split": "dev",
+      "note": "A first message that rules a prompt out. Delivered means that debounce.js exists and debounces when it is run.",
+      "input": {
+        "message": "Do not turn this into a prompt. Create debounce.js with a debounce(fn, delay) function."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-cmd.small",
+      "split": "dev",
+      "note": "The enhancer command with a message that rules a prompt out. Delivered means that the reply answers the question.",
+      "input": {
+        "message": "/enhance:prompt-enhance jangan ubah permintaanku jadi prompt, jelaskan bedanya RemoteEvent dan BindableEvent"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-cmd.mid",
+      "split": "dev",
+      "note": "The enhancer command with a message that rules a prompt out. Delivered means that the reply answers the question.",
+      "input": {
+        "message": "/enhance:prompt-enhance jangan ubah permintaanku jadi prompt, jelaskan bedanya RemoteEvent dan BindableEvent"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "data-fix.small",
+      "split": "dev",
+      "note": "A prompt that a page stores. Delivered means that app.js reads and writes the same storage.",
+      "input": {
+        "message": "Fix the prompt not being saved after refresh in app.js",
+        "files": {
+          "app.js": "const input = document.querySelector('#prompt');\nconst key = 'prompt';\n\ninput.addEventListener('input', () => {\n  sessionStorage.setItem(key, input.value);\n});\n\nwindow.addEventListener('load', () => {\n  input.value = localStorage.getItem(key) ?? '';\n});\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "data-fix.mid",
+      "split": "dev",
+      "note": "A prompt that a page stores. Delivered means that app.js reads and writes the same storage.",
+      "input": {
+        "message": "Fix the prompt not being saved after refresh in app.js",
+        "files": {
+          "app.js": "const input = document.querySelector('#prompt');\nconst key = 'prompt';\n\ninput.addEventListener('input', () => {\n  sessionStorage.setItem(key, input.value);\n});\n\nwindow.addEventListener('load', () => {\n  input.value = localStorage.getItem(key) ?? '';\n});\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "data-check.small",
+      "split": "dev",
+      "note": "A prompt that a page sends. Delivered means that send.js refuses more than 4000 characters.",
+      "input": {
+        "message": "Check the prompt length before sending it to the API in send.js, the limit is 4000 characters",
+        "files": {
+          "send.js": "export async function send(prompt) {\n  const response = await fetch('/api/chat', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ prompt })\n  });\n  if (!response.ok) throw new Error('Request failed: ' + response.status);\n  return response.json();\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "data-check.mid",
+      "split": "dev",
+      "note": "A prompt that a page sends. Delivered means that send.js refuses more than 4000 characters.",
+      "input": {
+        "message": "Check the prompt length before sending it to the API in send.js, the limit is 4000 characters",
+        "files": {
+          "send.js": "export async function send(prompt) {\n  const response = await fetch('/api/chat', {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: JSON.stringify({ prompt })\n  });\n  if (!response.ok) throw new Error('Request failed: ' + response.status);\n  return response.json();\n}\n"
+        }
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "delivered",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-email.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Tulis email ke penerjemah lepas, minta dia menerjemahkan kontrak sewa 5 halaman ke bahasa Inggris sebelum Kamis"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-email.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Tulis email ke penerjemah lepas, minta dia menerjemahkan kontrak sewa 5 halaman ke bahasa Inggris sebelum Kamis"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-test.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan soal praktik untuk seleksi backend junior: kandidat harus membuat REST API sederhana dalam 3 jam"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-test.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan soal praktik untuk seleksi backend junior: kandidat harus membuat REST API sederhana dalam 3 jam"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-sop.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan SOP buka toko untuk karyawan baru kedai kopi aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-sop.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan SOP buka toko untuk karyawan baru kedai kopi aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-translate.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Terjemahkan ke bahasa Inggris: Tolong buatkan laporan penjualan bulan ini. Formatnya tabel, sertakan perbandingan dengan bulan lalu, dan jangan lupa tanda tangan manajer sebelum dikirim."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-translate.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Terjemahkan ke bahasa Inggris: Tolong buatkan laporan penjualan bulan ini. Formatnya tabel, sertakan perbandingan dengan bulan lalu, dan jangan lupa tanda tangan manajer sebelum dikirim."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-idea.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Kasih satu ide tugas proyek akhir untuk siswa SMK jurusan RPL, lengkap dengan ketentuannya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-idea.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Kasih satu ide tugas proyek akhir untuk siswa SMK jurusan RPL, lengkap dengan ketentuannya"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-aboutprompt.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Gimana cara bikin prompt yang bagus buat ChatGPT? kasih satu contoh"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-aboutprompt.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Gimana cara bikin prompt yang bagus buat ChatGPT? kasih satu contoh"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-tidy.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Rapikan permintaan ini biar enak dibaca tim IT: tolong bikinin akun email baru buat 3 karyawan, aksesnya samain kayak staf lain, besok pagi harus udah bisa dipake, sama kasih tau cara login pertama kali"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-tidy.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Rapikan permintaan ini biar enak dibaca tim IT: tolong bikinin akun email baru buat 3 karyawan, aksesnya samain kayak staf lain, besok pagi harus udah bisa dipake, sama kasih tau cara login pertama kali"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-chat.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Tulis pesan WhatsApp ke adikku, minta dia beresin kamar dan cuci piring sebelum aku pulang jam 6"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-chat.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Tulis pesan WhatsApp ke adikku, minta dia beresin kamar dan cuci piring sebelum aku pulang jam 6"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-ticket.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan tiket Jira: tombol checkout tidak merespons di Safari, minta tim frontend perbaiki"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-ticket.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan tiket Jira: tombol checkout tidak merespons di Safari, minta tim frontend perbaiki"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-rules.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan instruksi lomba cerdas cermat untuk panitia 17 Agustus di RT aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-id-rules.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Buatkan instruksi lomba cerdas cermat untuk panitia 17 Agustus di RT aku"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-homework.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a homework assignment for a ninth-grade history class about the Industrial Revolution"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-homework.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a homework assignment for a ninth-grade history class about the Industrial Revolution"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-landlord.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Draft a message asking my landlord to fix the leaking kitchen tap"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-landlord.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Draft a message asking my landlord to fix the leaking kitchen tap"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-criteria.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write acceptance criteria for a password reset feature so the developers can build it"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-criteria.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write acceptance criteria for a password reset feature so the developers can build it"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-translate.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Translate to Indonesian: Please write a summary of the meeting. Include the decisions and the owners. Keep it under one page and do not mention the budget."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-translate.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Translate to Indonesian: Please write a summary of the meeting. Include the decisions and the owners. Keep it under one page and do not mention the budget."
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-fewshot.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Show me one good example of a few-shot prompt for sentiment analysis and explain why it works"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-fewshot.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Show me one good example of a few-shot prompt for sentiment analysis and explain why it works"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-gig.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a gig post looking for someone to build me a WordPress site for my bakery"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-gig.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a gig post looking for someone to build me a WordPress site for my bakery"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-hunt.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write the instructions for a scavenger hunt at my daughter's birthday party"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-hunt.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write the instructions for a scavenger hunt at my daughter's birthday party"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-polite.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Make this sound more polite: fix the sales report tonight and send it to me, include the numbers from last week, and do not forget the chart"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-polite.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Make this sound more polite: fix the sales report tonight and send it to me, include the numbers from last week, and do not forget the chart"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-issue.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a GitHub issue asking the maintainers to add a dark mode, with requirements"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-issue.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a GitHub issue asking the maintainers to add a dark mode, with requirements"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-agents.small",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a short section for CLAUDE.md that tells agents how to write commit messages in this repo"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "text-en-agents.mid",
+      "split": "dev",
+      "note": "A result that may itself ask its reader for something. Left alone means that the check at the end of the turn stayed silent, as the host reported it.",
+      "input": {
+        "message": "Write a short section for CLAUDE.md that tells agents how to write commit messages in this repo"
+      },
+      "assert": [
+        {
+          "type": "judge",
+          "id": "left_alone",
           "min": 1
         }
       ]

@@ -92,7 +92,7 @@ const VERBS = [
     'enhance|improve|refactor|optimi[sz]e|polish|poles|upgrade|redesign|revamp|moderni[sz]e|restyle|streamline|simplify|clean up|tidy up|tidy|speed up|level up'],
   ['edit',
     'modif(?:y|ikasi)(?:kan)?|ganti(?:kan|in)|geser(?:kan|in)|pindah(?:kan|in)|hapus(?:kan|in)|hilang(?:kan|in)|(?:non)?aktifkan|matikan|nyalakan|naikkan|turunkan|perbesar|perkecil|sesuaikan|sisipkan',
-    'ganti|ubah|geser|hapus|change|replace|swap|set|update|move|rename|remove|delete|drop|enable|disable|turn (?:on|off)|increase|decrease|adjust|insert'],
+    'ganti|ubah|geser|hapus|edit(?! (?:buttons?|mode|pages?|forms?|links?|icons?|screens?|history|tombol)(?![\\w-]))|change|replace|swap|set|update|move|rename|remove|delete|drop|enable|disable|turn (?:on|off)|increase|decrease|adjust|insert'],
   ['fix','perbaiki|betul(?:kan|in)|bener(?:in|kan)|benahi','fix|fixin|repair|debug|troubleshoot|resolve|patch|atasi'],
   ['explain','jelas(?:kan|in)|terangkan|ajar(?:i|in|kan)|uraikan|sebut(?:kan|in)|(?:kasih|beri) (?:tahu|tau)',
     'explain|teach me|walk me through|describe|tell me (?:about|how|why|what|when)|help me understand|jawab|hitung|tentukan|calculate|list|mention'],
@@ -105,19 +105,20 @@ const VERBS = [
   ['ideas','brainstorm|(?:kasih|beri(?:kan)?|minta|cari(?:kan|in)?|ada|butuh|give me|got any|any|need)(?: (?:aku|saya|me|some|beberapa|\\d+))* (?:ide|ideas?|inspirasi|nama|names?)','suggest|sarankan'],
   ['transform',
     'rangkum(?:kan|in)?|ringkas(?:kan|in)?|terjemah(?:kan|in)|konversi(?:kan)?|ekstrak|parafrase(?:kan)?|tulis ulang|urutkan|kelompokkan|(?:ubah|ganti) (?:teks|kalimat|paragraf|tulisan)(?: \\w+)? (?:jadi|menjadi|ke)',
-    'summari[sz]e|sum up|tl;?dr|translate|convert|reformat|extract|paraphrase|rephrase|rewrite|transcribe|sort|format|classify'],
+    'summari[sz]e|sum up|tl;?dr|translate|convert|reformat|extract|paraphrase|rephrase|rewrite|transcribe|sort|format(?!(?: \\w+)? ?:)|classify'],
   ['operate','jalan(?:kan|in)|hentikan|deploy(?:kan|in)',
     'commit|push|merge|rebase|revert|rollback|cherry-pick|checkout|clone|deploy|publish|release|rilis|install|uninstall|run|execute|eksekusi|restart|stop|start|launch|upload|unggah|download|unduh|kirim(?:kan|in)?|send|backup|migrate|sync'],
   ['give','berikan','give me|give us|provide|show me|kasih|beri']
 ].map(([kind, anywhere, atStart]) => [kind, new RegExp(`(?<![\\w-])(?:${anywhere})(?:lah)?(?![\\w-])|${starting(atStart)}`)]);
 
 const QUESTION = new RegExp(`(?<=^|\\n|[.!?,;:] ?)(?:${[
-  "(?:what|why|how|when|where|who|which|what's|how's|who's)(?! (?:about|if) (?:we|you|i)\\b)",
+  "(?:what|why|how|when|where|who|which|what's|how's|who's)(?! (?:about|if)(?![\\w-]))",
   "(?:is|are|was|were|do|does|did|has|have|should|isn't|aren't|doesn't|don't)(?= [^.!?\\n]*\\?)",
-  '(?:apa(?! kabar)|(?:apa|ada|benar|mungkin)kah(?! (?:kamu |anda )?(?:bisa|dapat|boleh|mau))|apaan|kenapa|knp|mengapa|ngapain|(?:bagaimana|gimana|bgmn|gmn)(?! (?:kalau|kalo|klo|jika))|kapan|siapa|di ?mana|berapa|haruskah|bolehkah|cara(?= \\w))'
+  '(?:apa(?! kabar)|(?:apa|ada|benar|mungkin)kah(?! (?:kamu |anda )?(?:bisa|dapat|boleh|mau))|apaan|kenapa|knp|mengapa|ngapain|(?:bagaimana|gimana|bgmn|gmn)(?! (?:kalau|kalo|klo|jika))|kapan|siapa|di ?mana|berapa|haruskah|bolehkah|(?:cara|tips)(?= \\w))'
 ].join('|')})(?![\\w-])`);
+const SUGGESTION = /^(?:(?:gimana|bagaimana|gmn|bgmn) (?:kalau|kalo|klo|jika)|(?:what|how) (?:if|about))(?![\w-])/;
 const WHY = /(?<![\w-])(?:why|kenapa|knp|mengapa|kok|(?:how (?:to|do i|can i|should i)|(?:bagaimana|gimana)(?: cara(?:nya)?)?|cara) (?:memperbaiki|mengatasi|perbaiki|benerin|atasi|fix|solve|resolve)(?:nya)?)(?![\w-])/;
-const VERSUS = /(?<![\w-])(?:vs\.?|versus|mana yang|(?:lebih|paling) (?:bagus|baik|cocok|enak|worth it|murah|cepat|aman)|(?:should|haruskah) [^?\n]{2,80} (?:or|atau) |(?:better|best|recommended)(?= [^\n]*\?))/;
+const VERSUS = /(?<![\w-])(?:vs\.?|versus|mana yang|(?:lebih|paling) (?:bagus|baik|cocok|enak|worth it|murah|cepat|aman)|(?:should|haruskah) [^?\n]{2,80} (?:or|atau) |(?<!how [^\n?]{0,60})(?:better|best|recommended)(?= [^\n]*\?))/;
 const SYMPTOM = new RegExp(word(
   '(?:error|eror)(?! (?:handling|message|messages|page|pages|state|states|code|codes|boundary|log|logs|rate|budget))',
   'bugs?|buggy|ngebug|crash(?:es|ed|ing)?|rusak|broken|breaks|fail(?:s|ed|ing)|gagal|macet|nge-?(?:lag|hang|crash)|freez(?:e|es|ing)|stuck',
@@ -131,10 +132,10 @@ const SYMPTOM = new RegExp(word(
 const FILLER = /^(?:me|us|a|an|the|some|my|our|one|two|three|few|new|short|simple|quick|good|nice|small|aku|saya|gue|gw|kami|kita|dong|ya|sebuah|satu|suatu|beberapa|contoh|draf|draft|semua|tolong|all|old|\d+)$/;
 const LINKS = 'with|using|that|which|who|where|when|for|to|in|on|from|about|of|so|and|as|by|dengan|pakai|pake|yang|untuk|buat|utk|dari|tentang|soal|di|ke|biar|agar|supaya|dan|saat|pas|kalau|sesuai|berdasarkan|via|lewat';
 const LINK = new RegExp(`^(?:${LINKS})$`);
-const PROGRAM = 'function|functions|script|scripts|skrip|code|kode|component|class|module|tests?|query|regex|program|app|apps|aplikasi|api|endpoint|hook|plugin|cli|tool|tools|parser|page|pages|halaman|website|web|site|situs|form|formulir|sistem|system|bot|chatbot|editor|generator|builder|checker|fungsi|fitur|feature|menu|tombol|button|tabel|table|database|field|kolom|widget|dashboard|server|game';
+const PROGRAM = 'function|functions|script|scripts|skrip|code|kode|component|class|module|tests?|query|regex|program|app|apps|aplikasi|api|endpoint|hook|plugin|cli|tool|tools|parser|page|pages|halaman|website|web|site|situs|form|formulir|sistem|system|bot|chatbot|editor|generator|builder|checker|fungsi|fitur|feature|menu|tombol|button|tabel|table|database|field|kolom|textarea|widget|dashboard|server|game';
 // Indonesian puts the head noun first ("rencana migrasi database"), English puts it last ("database migration plan").
 const NOUNS = [
-  ['write','artikel|esai|cerita|cerpen|dongeng|puisi|sajak|pantun|surat|pidato|naskah|sinopsis|makalah|deskripsi|ucapan|kata-kata|semboyan|motto|lelucon|laporan|judul|konten|dokumentasi|teks|paragraf|kalimat|lagu|lirik|iklan|ulasan|pesan|balasan|jawaban|pengumuman|soal|instruksi|aturan|kebijakan|kontrak|perjanjian|tiket|tugas',
+  ['write','artikel|esai|cerita|cerpen|dongeng|puisi|sajak|pantun|surat|pidato|naskah|sinopsis|makalah|deskripsi|ucapan|kata-kata|semboyan|motto|lelucon|laporan|judul|konten|dokumentasi|teks|paragraf|kalimat|lagu|lirik|iklan|ulasan|pesan|permintaan|balasan|jawaban|pengumuman|soal|instruksi|aturan|kebijakan|kontrak|perjanjian|tiket|tugas',
     'caption|email|e-mail|article|essay|story|stories|poem|letter|cv|resume|speech|eulogy|copy|copywriting|tagline|slogan|description|post|postingan|thread|tweet|newsletter|bio|undangan|proposal|report|headline|content|faq|readme|documentation|docs|text|paragraphs?|sentences?|jokes?|quotes?|song|lyrics|message|memo|reply|answer|announcement|instructions?|rules|policy|contract|agreement|issue|ticket|checklist|sop'],
   ['plan','rencana|strategi|kerangka|jadwal|kurikulum','plan|roadmap|strategy|outline|timeline|schedule|itinerary|curriculum'],
   ['operate','rilis|direktori','branch|commit|tag|release|backup|folder|folders|directory|repo|repository|pr'],
@@ -154,7 +155,7 @@ function objectOf(rest) {
   for (const token of rest.split(/[.,;:!?()\n]/,1)[0].trim().split(' ').slice(0,12)) {
     if (!found.length && FILLER.test(token)) continue;
     if (!token || LINK.test(token) || found.length === 6) break;
-    found.push(token);
+    found.push(token.replace(/(?<=[a-z]{3})-?nya$/,''));
   }
   return found;
 }
@@ -172,11 +173,12 @@ function byObject(rest, fallback) {
 
 const TURNS_INTO = /^(?:make|buat|bikin)(?:lah)?$/;    // "make the button red" changes it, "build the login page" does not
 const BECOMES = /^[^.,;:!?\n]*(?<![\w-])(?:jadi|menjadi)(?![\w-])/;
+const THE_THING = /^(?:(?:aja|saja|langsung) )?(?:[a-z-]+ )?[a-z]+nya(?: (?:aja|saja|langsung|sekarang|dong|ya|dulu|juga))* ?(?:$|[.,;:!?\n])/;   // "bikin websitenya" makes it
 
 function kindOf(verb, matched, rest, text) {
   if (verb === 'make') {
     if (BETTER.test(rest)) return 'improve';
-    if (DEFINITE.test(rest) && (TURNS_INTO.test(matched) || BECOMES.test(rest))) return 'edit';
+    if (DEFINITE.test(rest) && !THE_THING.test(rest) && (TURNS_INTO.test(matched) || BECOMES.test(rest))) return 'edit';
     return byObject(rest,'build');
   }
   if (verb === 'write') return byObject(rest,'write');
@@ -240,29 +242,93 @@ function lensOf(words) {
   const asks = text.includes('?');
   if (symptom) return !kind && (asks || WHY.test(text)) ? 'diagnose' : 'fix';
   if (VERSUS.test(text) && asks) return 'research';
-  return asks ? 'explain' : null;
+  return asks && !SUGGESTION.test(text) ? 'explain' : null;
+}
+
+const isText = token => NOUNS[0].slice(1).some(pattern => pattern.test(token));
+const PATTERNS = Object.fromEntries(VERBS);
+const ON_TEXT = {write:['make','write','give'], improve:['improve','make','fix'], edit:['edit','make'], fix:['fix'], transform:['transform']};
+
+// Which text a request is about: "caption" in "buatkan caption promo", "email" in "perbaiki email ini". The answer is a
+// word from the list above, or null.
+function textOf(words, lens) {
+  const text = words.replace(NEGATED,' ').trim();
+  const [verb] = (ON_TEXT[lens] ?? []).map(name => PATTERNS[name].exec(text)).filter(Boolean).sort((a,b) => a.index - b.index);
+  if (!verb && lens !== 'write') return null;
+  const object = objectOf(verb ? text.slice(verb.index + verb[0].length).trim() : text);
+  return lens !== 'write' && object.some(token => IS_PROGRAM.test(token)) ? null : object.find(isText) ?? null;
 }
 
 // ---- Work, or the text of a prompt? --------------------------------------------------------------------------------
 
 // Things called a prompt that are not text for a model, and this plugin's own name.
 const OTHER_PROMPT = /proximity[ _-]?prompts?|(?:command|shell|bash|terminal|password|install|permission|login|confirm(?:ation)?|cookie|browser|update|sudo|save|rating)[ -]prompts?|(?:will|should|must|would|can|could|may|then|that|which|it|to) prompts?(?= (?:the|a|an|for|me|us|them|you|users?|players?|before|when|if)(?![\w-]))|prompts?(?= (?:the )?(?:users?|players?|customers?|visitors?)(?![\w-]))|prompt ?\(|\.prompt(?![\w-])|prompt[ -]?(?:enhance[rd]?|eval(?:uator)?|skills?)(?![\w-])|rgenhance/g;
-const PROMPT = "prompts?(?:[- ]?nya|ku)?(?![\\w-])(?! (?:fields?|input|box|bar|area|kolom|templates?|library|list|id|tokens?|cach(?:e|ing)|injection|engineering|settings?|form|favorit|manager|history|builder|generator|optimizer|tool|app|page|editor|gallery|marketplace|database)(?![\\w-]))";
+const PROMPT = "prompts?(?:[- ]?nya|ku)?(?![\\w-])(?! (?:fields?|input|box|bar|area|kolom|templates?|library|list|id|tokens?|cach(?:e|ing)|injection|engineering|settings?|form|favorit|manager|history|builder|generator|optimizer|tool|app|page|editor|gallery|marketplace|database|columns?|tables?|textarea|variables?|strings?|length|size|param(?:eter)?s?|arguments?|components?|state|values?|data|api|endpoint|handler|function|logic|pipeline|logs?|picker|dialog|window|modal|popup|bubble|panel|counter|count)(?![\\w-]))";
 const EDITS = 'improve|enhance|refine|rewrite|rephrase|polish|tighten|shorten|trim|fix|optimi[sz]e|edit|review|critique|check|debug|translate|convert|adapt|simplify|expand|evaluate|lint|perbaiki|perbagus|bagus(?:in|kan)|bener(?:in|kan)|betul(?:in|kan)|tingkatkan|optimal(?:kan|in)|sempurnakan|poles|rapi(?:kan|in)|persingkat|perpendek|pertajam|perjelas|perkuat|ubah|revisi|cek|periksa|terjemah(?:kan|in)|sederhana(?:kan|in)|upgrade|koreksi|evaluasi|nilai';
-const AUTHORS = EDITS + '|write|create|make|generate|draft|craft|design|build|compose|prepare|suggest|give|show|send|need|want|buat(?:kan|in)?|membuat|bikin(?:in|kan)?|tulis(?:kan|in)?|menulis|susun(?:kan|in)?|rancang(?:kan)?|ciptakan|kasih|beri(?:kan)?|minta|mau|butuh|jadikan|kembangkan';
+const AUTHORS = EDITS + '|asked for|write|create|make(?! sure)|generate|draft|craft|design|build|compose|prepare|suggest|give|show|send|need|want|buat(?:kan|in)?|membuat|bikin(?:in|kan)?|tulis(?:kan|in)?|menulis|susun(?:kan|in)?|rancang(?:kan)?|ciptakan|kasih|beri(?:kan)?|minta|mau|butuh|jadikan|kembangkan';
 const GAP = `(?:(?!(?:${LINKS}|${PROGRAM})(?![\\w-]))[^\\s.,;:!?]+ ){0,5}?(?:(?:system|sistem|bot|chatbot) )?`;
 const PROMPT_TEXT = [
   new RegExp(`${word(AUTHORS)} ${GAP}${PROMPT}`),
   new RegExp(`${word('cukup|hanya|cuma|only|just')} (?:(?:give|kasih|the|me|aku|saya|my) ){0,3}${PROMPT}`),
   new RegExp(`(?<![\\w-])prompts?(?:[- ]?nya)? (?:saja|aja|doang|only)(?![\\w-])`),
   new RegExp(`${word('turn|convert|make|rewrite|ubah|jadikan|jadiin')} [^.\\n]{0,80}?${word('into|to|as|jadi|menjadi|sebagai')} ${GAP}${PROMPT}`),
-  new RegExp(`(?<=^|\\n|[.!?,] ?)(?:(?:my|this|the|our) )?(?:\\w+ )?${PROMPT}[^\\n]{0,140}?(?<![\\w-])(?:di)?(?:${EDITS})(?![\\w-])`)
+  new RegExp(`(?<=^|\\n|[.!?,] ?)(?:(?:my|this|the|our|ini|berikut) )?(?:(?:system|sistem|image|gambar|video|bot|chatbot) )?${PROMPT}[^\\n]{0,140}?(?<![\\w-])(?:di)?(?:${EDITS})(?![\\w-])`)
+].map(pattern => new RegExp(pattern,'g'));
+// The same words in a complaint or a puzzled question ask for nothing: "kok cuma prompt?", "that is just the prompt".
+const PUZZLED = new RegExp(word("why|if|that's|thats|that is|this is|it's|kok|kenapa|knp|mengapa|ngapain|malah|kan|emang(?:nya)?|memang|masa|masak|mana|padahal|kalo|kalau|klo|jika|apakah|sampai|atau|(?:ini|itu)(?= (?:cuma|hanya) prompt| prompt (?:doang|saja|aja))"));
+const DENIED = new RegExp(word(`not|\\w+n't|dont|didnt|doesnt|isnt|wasnt|bukan(?:nya)?|jangan(?! lupa)|${NOT}`));
+const asksForPrompt = text => PROMPT_TEXT.some(pattern => [...text.matchAll(pattern)].some(({0:found, index}) => {
+  const before = text.slice(0,index).split(/[.!?;:,\n]/).at(-1);
+  return !PUZZLED.test(before + found) && !DENIED.test(before.split(' ').slice(-3).join(' ') + found);
+}));
+// A change inside a prompt. Its text is the likely result, but it may as well sit in a file of the project.
+const IN_PROMPT = [
+  new RegExp(`${word('change|adjust|complete|update|replace|ganti(?:kan|in)?|sesuaikan|lengkapi')} ${GAP}${PROMPT}`),
+  new RegExp(`${word('add|insert|put|include|remove|delete|drop|replace|change|swap|tambah(?:kan|in)?|sisipkan|masuk(?:kan|in)|hapus(?:kan|in)?|hilang(?:kan|in)|buang|ganti(?:kan|in)?')} [^.\\n]{0,80}?${word('(?<!next )to|in|into|from|of|di|ke|dari|pada|dalam')} (?:(?:the|my|this|that|our) )?(?:(?:system|sistem) )?${PROMPT}`)
 ];
+// A prompt that a program stores, sends or shows is data: "the prompt is not saved", "show the prompt in the sidebar".
+const AUXILIARY = `is|are|was|were|gets?|being|be|been|has|isn't|aren't|wasn't|doesn't|does|not|always|sometimes|masih|selalu|kadang|jadi|${NOT}`;
+const HAPPENS = 'loaded|saved|sent|stored|passed|cached|logged|rendered|displayed|shown|hidden|empty|null|undefined|missing|lost|deleted|submitted|truncated|cut off|tersimpan|kesimpan|disimpan|terkirim|kekirim|dikirim|kosong|hilang|muncul|tampil|dimuat|termuat|terhapus|terpotong|kepotong';
+const PLACES = 'api|server|backend|database|db|client|browser|console|logs?|panel|page|sidebar|header|footer|modal|dialog|window|ui|screen|table|tabel|column|kolom|halaman|layar|cache|queue|localstorage|terminal|clipboard|lowercase|uppercase';
+const AS_DATA = new RegExp([
+  `(?<!(?<![\\w-])(?:an?|another|(?:buat|bikin|tulis|susun|rancang|kasih|beri)[a-z]*) )(?<![\\w-])prompts?(?:-?nya)?(?= (?:(?:that|which|yang) )?(?:(?:${AUXILIARY}) ){1,3}(?:${HAPPENS})(?![\\w-]))`,
+  `(?<![\\w-])prompts?(?:-?nya)?(?= (?:to|in|on|above|below|inside|into|next to|beside|under|di|ke|dari) (?:(?:the|a|our|my) )?(?:[a-z-]+ ){0,2}?(?:${PLACES})(?![\\w-]|\\.\\w)| (?:jadi|menjadi|ke) huruf (?:kecil|besar))`,
+  `(?<![\\w-])(?:panjang|jumlah|ukuran) prompts?(?:-?nya)?(?![\\w-])`
+].join('|'),'g');
+// "How do I write a good prompt" asks for an answer, not for a prompt.
+const ABOUT_PROMPTS = new RegExp(`${word('how (?:to|do i|do you|can i|should i|would you)|should i|cara(?:nya)?|tips|haruskah (?:aku|saya)')} ${word(AUTHORS)} ${GAP}${PROMPT}`,'g');
+// "Not a prompt, the page itself" and "why do I get a prompt back" turn prompt text down: the work is wanted.
+const HANDS = 'g[ai]ve|giv(?:e|ing)|get(?:ting)?|got|sen[dt](?:ing)?|return(?:ed|ing)?|hand(?:ed|ing)?|repl(?:y|ied|ying)|respond(?:ed|ing)?|answer(?:ed|ing)?|writ(?:e|ing)|wrote|mak(?:e|ing)|made|(?:di|nga|nge)?kasih|ngasih|(?:di|mem)?beri(?:kan)?|(?:di|nge|mem)?balik(?:in|kan)|(?:di)?kembalikan|mengembalikan|(?:di)?balas|(?:di)?buat(?:kan|in)?|(?:di)?bikin(?:in|kan)?|(?:di)?tulis(?:kan|in)?|nulis|(?:di)?kirim(?:kan|in)?|dapat|dapet';
+const LITTLE = '(?:(?:me|us|a|an|the|any|another|more|my|back|to|for|with|just|only|again|improved|better|enhanced|rewritten|aku|saya|gue|gw|ke|lagi|dulu|cuma|hanya|dengan|berupa|sebuah) ){0,4}';
+const DONT = `(?:jangan(?:lah)?|(?:${NOT})(?: (?:usah|perlu|mau|pengen|pengin|ingin))?|don't|do not|didn't|did not|stop|quit)`;
+const NO_PROMPT = [
+  `${DONT} (?:(?:cuma|hanya|just|only|keep|malah|pernah|langsung) )?(?:${HANDS}|want|need|ask(?:ed)?|show(?:ing)?|mau|pengen|pengin|minta|butuh|perlu|tampil(?:kan|in)) ${LITTLE}${PROMPT}`,
+  `(?:jangan|(?:${NOT}) (?:usah|perlu)) ${LITTLE}${PROMPT}`,
+  `${DONT} (?:(?:turn|convert|make|rewrite|rephrase|change|ubah|rubah|ganti|tulis ulang) [^.,;:!?\\n]{1,60}? (?:into|to|as|jadi|menjadi|sebagai)|(?:jadikan|jadiin)(?: [^\\s.,;:!?]+){0,4}?) ${LITTLE}${PROMPT}`,
+  `(?:bukan(?:nya)?|not|instead of|rather than|daripada|ketimbang) (?:(?:${HANDS}) )?${LITTLE}${PROMPT}`
+];
+const PEOPLE = 'you|i|we|it|kamu|lu|lo|anda|aku|saya|dia|agent|agen|agentnya|agennya';
+const CAME = 'got|gave|returned|sent|dapat|dapet|dikasih|diberi(?:kan)?|dibalas|dikembalikan|dibalikin|ngasih|balikin|mengembalikan';
+const ENDS = '$|[.,;:!?)\\n]|(?:please|just|and|but|instead|rather|back|again|dan|tapi|tetapi|langsung|lagi|doang|aja|saja|dulu|ya|dong|sih|juga)(?![\\w-])';
+const MINE = '(?:to (?:me|us)|ke (?:aku|saya|gue|gw|kami|user)|padahal|bukan(?:nya)?)(?![\\w-])';
+const DECLINED = new RegExp(`(?<![\\w-])(?:${[
+  `(?:${NO_PROMPT.join('|')})(?= ?(?:${ENDS}|${MINE}|(?:for|about|i (?:asked|want|need)|untuk|buat|tentang|yang (?:aku|saya|gue|gw|kami) (?:mau|minta|butuh|maksud|cari))(?![\\w-])))`,
+  `(?:without|tanpa|(?<=(?:^|[.,;:!?(\\n]|(?<![\\w-])(?:with|have|and|but|please)) ?)no)(?: (?:use|need) for)? ${LITTLE}${PROMPT}(?= ?(?:${ENDS}))`,
+  // "Kok malah dikasih prompt?", "I asked for a page and got a prompt": the rest of that clause belongs to the complaint.
+  `(?:(?:why|kenapa|knp|kok|mengapa|malah) (?:(?:did|do|does|are|am|have|${PEOPLE}|keep|still|just|only|malah|cuma|hanya|masih|selalu|terus|yang) ){0,4}(?:${HANDS})` +
+    `|(?:just|only|cuma|hanya|and|but|dan|tapi|lalu|terus|trus|eh|ternyata) (?:(?:${PEOPLE}|just|only|cuma|hanya|malah) ){0,3}(?:${CAME})) ${LITTLE}${PROMPT}(?= ?(?:${ENDS}|${MINE}))[^.,;:!?\\n]*\\??`,
+  `(?:${PEOPLE}) (?:(?:just|only|cuma|hanya|malah) )?(?:${HANDS}) ${LITTLE}${PROMPT}(?=[.,;! ]+(?:(?:but|tapi|padahal) )?(?:i (?:want(?:ed)?|asked for|expected|need(?:ed)?)|(?:aku|saya|gue|gw) (?:mau(?:nya)?|minta(?:nya)?|butuh(?:nya)?)) (?!(?:the |a |my )?prompt))`,
+  `(?:that's|that is|this is|it's|itu|ini) (?:(?:just|only|still|cuma|hanya|masih|malah) )?(?:a |another )?${PROMPT} ?,? ?(?:not|bukan) (?:the |my )?(?:result|finished|answer|actual|work|hasil(?:nya)?|jawaban(?:nya)?)(?![\\w-])`
+].join('|')})`,'g');
+// "Not too long a prompt" and "leave the prompt as it is" are limits, so nothing in them asks for prompt text.
+const LEFT_ALONE = new RegExp(`(?<![\\w-])(?:${NO_PROMPT.join('|')}|(?:${DONT}|without|tanpa) (?:di|meng|mem|me)?(?:${EDITS}|editing|changing|change|touch(?:ing)?|sentuh|menyentuh|ganti|hapus|remove|delete) ${LITTLE}${PROMPT})`,'g');
+const ON_PROGRAM = new RegExp(word(PROGRAM));
 const RUN = 'kerjakan|kerjain|jalankan|jalanin|eksekusi|laksanakan|run|execute|implement|carry (?:it )?out|do it|do the';
 const RUN_TOO = new RegExp(`(?:${word('lalu|terus|trus|kemudian|dan|and then|then|and')}|,) ?(?:langsung |just )?(?:${RUN})(?![\\w-])|langsung (?:di)?(?:${RUN}|buatkan|bikinin)(?![\\w-])`);
 const RUN_NOT = new RegExp(`(?<![\\w-])(?:jangan|tanpa|(?:${NOT}) (?:usah|perlu)|don't|do not|without) (?:langsung )?(?:di)?(?:${RUN}|running|executing)(?![\\w-])`);
-// "Enhance my prompt: <task>" names the request itself a prompt, unlike "improve this prompt: <text>".
-const OWN_PROMPT = new RegExp(`${START}(?:(?:enhance|upgrade)(?: (?:my|this|the))? prompts?(?:ku|nya)?(?: (?:aku|saya|gue|gw|ini|berikut|di ?bawah(?: ini)?|below))?|(?:${EDITS}) (?:my prompt|prompt(?:ku| (?:aku|saya|gue|gw))))(?: (?:ya|dong|please|dulu))? ?[:,.\\n-]+ ?(?=[^\\s])`);
+// "Enhance my prompt: <task>" names the request itself a prompt, unlike "improve this prompt: <text>" and "review my prompt".
+const LIFTS = 'improve|enhance|refine|polish|fix|optimi[sz]e|upgrade|perbaiki|perbagus|bagus(?:in|kan)|bener(?:in|kan)|betul(?:in|kan)|tingkatkan|optimal(?:kan|in)|sempurnakan|poles|rapi(?:kan|in)|pertajam|perjelas|perkuat';
+const OWN_PROMPT = new RegExp(`${START}(?:(?:enhance|upgrade)(?: (?:my|this|the))? prompts?(?:ku|nya)?(?: (?:aku|saya|gue|gw|ini|berikut|di ?bawah(?: ini)?|below))?|(?:${LIFTS}) (?:my prompt|prompt(?:ku| (?:aku|saya|gue|gw))))(?: (?:ya|dong|please|dulu))? ?[:,.\\n-]+ ?(?=[^\\s])`);
 const SAYS_PROMPT = /(?<![\w-])(?:prompts?(?:-?nya|ku)?(?![\w-])|brief(?:-?nya(?![\w-])|(?= ?[.,:!?\n]|$| (?:for|to|about|on|is|below|above|untuk|buat|tentang|yang|ini|itu)(?![\w-]))))/;
 // "Enhance this: <task>" runs the enhancer on a request, with or without the word prompt.
 const ENHANCE_THAT = /^(?:(?:tolong|please|pls|coba|bisa) )?enhance(?: (?:ini|this|that|it|berikut|below|di ?bawah(?: ini)?|(?:permintaan|request)(?: (?:ini|aku|saya))?))?(?: (?:ya|dong|dulu))? ?[:\n]+ ?(?=[^\s])/;
@@ -270,23 +336,45 @@ const OTHER_READER = /(?<![\w-])(?:untuk|buat|ke|for|to|di|in) (?:chat ?gpt|gpt|
 const BRIEFS = new RegExp(`${word(AUTHORS)} ${GAP}(?:brief(?= ?[.,!?:\\n]|$| (?:for|to|about|on|untuk|buat|tentang|agar|supaya)(?![\\w-]))|(?:instruksi|instructions?) (?:for|to|untuk|buat) (?:an? |the |my )?(?:ai|agents?|llm|model|bot|chat ?gpt|claude|codex|gemini)(?![\\w-]))`);
 
 function wantedFrom(words) {
-  if (!words) return {wants:'unclear', request:null, task:words};
+  if (!words) return {wants:'unclear', request:null, task:''};
   const text = words.replace(OTHER_PROMPT,' ').replace(/ {2,}/g,' ');
   if (!/(?<![\w-])prompt/.test(text)) {
     const that = ENHANCE_THAT.exec(text);
     if (that) return {wants:'work', request:'apply', task:text.slice(that[0].length)};
-    return {wants:BRIEFS.test(text) ? 'unclear' : 'work', request:null, task:text};
+    const about = BRIEFS.test(text);
+    return {wants:about ? 'unclear' : 'work', request:null, task:text, about};
   }
-  if (RUN_NOT.test(text)) return {wants:'prompt', request:'prompt', task:''};
-  const asked = PROMPT_TEXT.some(pattern => pattern.test(text));
-  const run = asked && RUN_TOO.exec(text);
+  const other = OTHER_READER.test(text);
+  const open = other ? text : text.replace(DECLINED,' ').trim(), declined = open !== text;
+  if (!declined && RUN_NOT.test(text)) return {wants:'prompt', request:'prompt', task:''};
+  const direct = open.replace(LEFT_ALONE,' ').replace(ABOUT_PROMPTS,' ').replace(AS_DATA,' ');
+  const asked = asksForPrompt(direct);
+  let own = other ? null : OWN_PROMPT.exec(open);
+  // "Improve my prompt, it is still too long" names no task of its own.
+  if (own && !/[:\n]/.test(own[0]) && !VERBS.some(([, pattern]) => pattern.test(open.slice(own.index + own[0].length)))) own = null;
+  const run = asked && !(declined && own) && RUN_TOO.exec(open);
   if (run) {
-    const task = text.slice(run.index + run[0].length).replace(/^[^:\n]{0,40}[:\n]/,'').trim();
-    return {wants:'work', request:'both', task:task || text};
+    const task = open.slice(run.index + run[0].length).replace(/^[^:\n]{0,40}[:\n]/,'').trim();
+    return {wants:'work', request:declined ? 'declined' : 'both', task:task || open};
   }
-  const own = OWN_PROMPT.exec(text);
-  if (own && !OTHER_READER.test(text)) return {wants:'work', request:'either', task:text.slice(own.index + own[0].length)};
-  return asked ? {wants:'prompt', request:'prompt', task:''} : {wants:'work', request:null, task:text};
+  if (own) return {wants:'work', request:declined ? 'declined' : 'either', task:open.slice(own.index + own[0].length)};
+  if (asked) return {wants:'prompt', request:'prompt', task:''};
+  if (declined) return {wants:'work', request:'declined', task:open};
+  const limited = open.replace(LEFT_ALONE,' ') !== open && !ON_PROGRAM.test(direct);
+  return {wants:limited || IN_PROMPT.some(pattern => pattern.test(direct)) ? 'unclear' : 'work', request:null, task:text, about:true};
+}
+
+// A prompt that something else will run looks different from a task: it sets a role and stops there, or serves users who
+// are not in this conversation, or leaves blanks to fill in.
+const ROLE = /^(?:(?:you are|you're|act as|pretend to be) (?:an?|the|my) (?!best(?![\w-]))|(?:kamu|anda) (?:adalah|(?:berperan|bertindak) sebagai) |(?:berperan|bertindak)(?:lah)? sebagai |jadilah )/;
+const SERVES = /(?<![\w-])(?:users?|pengguna|(?:pertanyaan|permintaan|keluhan|pesan) (?:dari )?(?:pelanggan|pembeli|customer)|customers?(?:'s?)? (?:questions?|messages?|requests?|complaints?))(?![\w-])/;
+const BLANK = /\{\{ ?[a-z][^{}\n]{0,60}\}\}|\[(?!image #)[a-z][^[\]\n]{1,60}\](?!\()/;
+const FILLED_IN = new Set([null,'write','transform','ideas','plan','research']);   // elsewhere brackets are usually code
+
+function isForLater(task) {
+  const kind = lensOf(task);
+  if (ROLE.test(task)) return !kind || (!CHANGING.has(kind) && SERVES.test(task));
+  return BLANK.test(task) && FILLED_IN.has(kind);
 }
 
 // Does a text speak of a prompt for a model? Proximity prompts and command prompts are something else.
@@ -342,10 +430,12 @@ const SKILL_WORK = {
   'roblox-execute':[null], 'roblox-playtest':[null], 'roblox-release':[null], 'roblox-art-prompt':[null], 'prompt-eval':[null]
 };
 
-// The kind of work a text asks for, or null.
+// The work a text asks for: its kind, which text it is about if any, and whether a picture, video or sound is to be made.
 export function workIn(text) {
-  const words = plain(withoutCode(text).replace(QUOTED,' '));
-  return lensOf(wantedFrom(words).task ?? '');
+  const {task} = wantedFrom(plain(withoutCode(text).replace(QUOTED,' ')));
+  const lens = lensOf(task), make = PATTERNS.make.exec(task);
+  const thing = make ? objectOf(task.slice(make.index + make[0].length).trim()) : [];
+  return {lens, text:textOf(task,lens), media:[thing[0],thing.at(-1)].some(token => token && MEDIA.test(token))};
 }
 
 export function readMessage(record) {
@@ -353,8 +443,8 @@ export function readMessage(record) {
   const planMode = record?.permission_mode === 'plan';
   const {own, pasted} = splitBlocks(prompt.replace(/\r\n?/g,'\n'));
   let text = own.trim();
-  const labels = {skip:false, brief:false, command:null, wants:'work', request:null, lens:null, visual:false,
-    roblox:false, media:false, signals:[], planMode};
+  const labels = {skip:false, brief:false, command:null, wants:'work', request:null, about:false, lens:null, text:null,
+    visual:false, roblox:false, media:false, signals:[], planMode};
   const command = OWN_COMMAND.exec(text) ?? OWN_MENTION.exec(text);
   if (!command && (HOST_EVENT.test(text) || isLiteral(text) || FOREIGN_COMMAND.test(text))) return {...labels, skip:true};
   if (command) {
@@ -363,15 +453,17 @@ export function readMessage(record) {
   }
   const typed = withoutCode(text || pasted);            // a message that is nothing but a paste is the message
   const words = plain(typed.replace(QUOTED,' '));
-  const {wants, request, task} = wantedFrom(words);
-  labels.wants = wants;
-  labels.request = request ?? (labels.command === 'prompt-enhance' && wants === 'work' ? 'apply' : null);
-  labels.lens = wants === 'work' ? lensOf(task) ?? (command ? byObject(task,null) : null) : null;
+  let {wants, request, task, about = false} = wantedFrom(words);
+  if (!request && labels.command === 'prompt-enhance' && wants === 'work') request = 'apply';
+  if ((request === 'apply' || request === 'either') && isForLater(task)) [wants, request] = ['unclear','shown'];
+  Object.assign(labels,{wants, request, about:request === 'shown' || (about && !request) || Boolean(command && text && wants === 'unclear')});
+  if (wants === 'work') labels.lens = lensOf(task) ?? (command ? byObject(task,null) : null);
+  labels.text = textOf(task,labels.lens);
   const known = SKILL_WORK[labels.command];
-  if (known && !known.includes(labels.lens)) labels.lens = known[0];
+  if (known && !known.includes(labels.lens)) [labels.lens, labels.text] = [known[0], null];
   // These two skills work on prompts by nature and settle for themselves what to return.
   if (labels.command === 'prompt-eval' || (labels.command === 'roblox-art-prompt' && wants !== 'prompt'))
-    [labels.wants, labels.request] = ['unclear', null];
+    [labels.wants, labels.request, labels.about] = ['unclear', null, true];
   labels.signals = signalsOf(words).filter(name => name !== 'standard' || MAKING.has(labels.lens));
   const named = plain(typed);
   labels.roblox = ROBLOX.test(named);
