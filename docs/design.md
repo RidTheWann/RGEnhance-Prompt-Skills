@@ -35,7 +35,7 @@ A false alarm would cost the user a longer turn, so every doubt ends in silence.
 
 `RGENHANCE_MODE` selects `full` (the default), `lite` (no session protocol, the one-line reminder on every turn, the assignment core without a role cue, and the check at the end of the turn) or `off` (no output and no file). Subagent role cues follow the agent type's name: exploring or researching, planning, reviewing or auditing, and testing or verifying. The engine uses only syntax and APIs available since Node 18; the test suite runs on Node 22.
 
-Hook support and trust are controlled by the host. Codex asks for a new review whenever a hook command changes. On Windows, Codex runs each hook's PowerShell form, and Claude Code runs the shell form in Git Bash when it is installed. An unavailable or disabled hook leaves the skills usable. Editable skill folders alone do not register lifecycle events.
+Hook support and trust are controlled by the host. Codex asks for a new review whenever a hook command changes. On Windows, Codex runs each hook's `commandWindows`, Copilot CLI runs its `powershell`, and Claude Code runs the shell form in Git Bash when it is installed. An unavailable or disabled hook leaves the skills usable. Editable skill folders alone do not register lifecycle events.
 
 ### Measured size
 

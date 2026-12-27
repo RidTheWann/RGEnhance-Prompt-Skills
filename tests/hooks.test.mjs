@@ -50,6 +50,9 @@ test('one synchronous hook per event, each able to fall back to its packaged fil
     assert.doesNotMatch(hook.commandWindows,/\$/);
     assert(hook.commandWindows.includes("'engine.mjs')) " + event + ';'));
     assert.equal(hook.commandWindows.split("'" + file + ".json'").length,2);
+    assert(hook.powershell.includes('/hooks/engine.mjs" ' + event + ';'));
+    assert(hook.powershell.includes('/hooks/' + file + '.json"'));
+    assert.doesNotMatch(hook.powershell,/&&|\|\|/);   // Windows PowerShell 5.1 cannot parse them
     const payload = read('hooks/' + file + '.json');
     assert.deepEqual(payload,{hookSpecificOutput:{hookEventName:event,
       additionalContext:payload.hookSpecificOutput.additionalContext}});
@@ -58,6 +61,8 @@ test('one synchronous hook per event, each able to fall back to its packaged fil
   assert(stop.command.endsWith('/hooks/engine.mjs" Stop || true'));
   assert.doesNotMatch(stop.commandWindows,/\$|json/);
   assert(stop.commandWindows.includes("'engine.mjs')) Stop"));
+  assert(stop.powershell.includes('/hooks/engine.mjs" Stop }'));
+  assert.doesNotMatch(stop.powershell,/&&|\|\||json/);
 });
 
 test('packaged guidance stays within budget, ASCII and plain in tone', () => {
@@ -331,29 +336,35 @@ test('sh writes the packaged file unchanged when node is missing', {skip:!posix}
   }
 });
 
-const ps = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
+// A full path on Windows, so that it still starts when a test empties PATH.
+const ps = process.platform === 'win32' ?
+  join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe') : 'pwsh';
 const hasPS = !spawnSync(ps,['-NoProfile','-Command','exit 0']).error;
-test('the PowerShell variant runs the engine, or writes the packaged file when node is missing or fails', {skip:!hasPS}, t => {
+// Codex runs `commandWindows` with PLUGIN_ROOT, Copilot CLI runs `powershell` with CLAUDE_PLUGIN_ROOT.
+for (const [host,key,rootName] of [['Codex','commandWindows','PLUGIN_ROOT'],['Copilot','powershell','CLAUDE_PLUGIN_ROOT']])
+test('the PowerShell variant for ' + host + ' runs the engine, or writes the packaged file when node is missing or fails', {skip:!hasPS}, t => {
   const bin = mkdtempSync(join(tmpdir(),'rg-empty-')), broken = mkdtempSync(join(tmpdir(),'rg-broken-'));
   t.after(()=>{ rmSync(bin,{recursive:true,force:true}); rmSync(broken,{recursive:true,force:true}); });
   cpSync(join(root,'hooks'),join(broken,'hooks'),{recursive:true});
   writeFileSync(join(broken,'hooks/engine.mjs'),'this is not JavaScript for any node version');
   const shell = posix ? which(ps) : ps;
   const run = (event, input, extra) => {
-    const inner = handler(event).commandWindows.match(/^powershell\.exe -NoProfile -NonInteractive -Command "([^"]+)"$/);
+    const command = handler(event)[key];
+    const inner = key === 'powershell' ? command :
+      command.match(/^powershell\.exe -NoProfile -NonInteractive -Command "([^"]+)"$/)?.[1];
     assert(inner);
-    return spawnSync(shell,['-NoProfile','-NonInteractive','-Command',inner[1]],{input, encoding:'utf8', timeout:20000, env:extra});
+    return spawnSync(shell,['-NoProfile','-NonInteractive','-Command',inner],{input, encoding:'utf8', timeout:20000, env:extra});
   };
   for (const [event,file] of [...EVENTS,['Stop',null]]) {
     const stdin = JSON.stringify({hook_event_name:event, prompt:'ok', agent_type:'Explore', source:'startup'});
     const packaged = file ? raw('hooks/' + file + '.json') : '';
-    const withNode = run(event,stdin,env({PLUGIN_ROOT:root}));
+    const withNode = run(event,stdin,env({[rootName]:root}));
     assert.equal(withNode.status,0,withNode.stderr);
     assert.equal(withNode.stdout.trim(),cli(event,stdin).stdout.trim(),event);
-    const without = run(event,stdin,{...process.env, PATH:bin, PLUGIN_ROOT:root});
+    const without = run(event,stdin,{...process.env, PATH:bin, [rootName]:root});
     assert.equal(without.status,0,without.stderr);
     assert.equal(without.stdout,packaged,event + ' without node');
-    const failing = run(event,stdin,env({PLUGIN_ROOT:broken}));
+    const failing = run(event,stdin,env({[rootName]:broken}));
     assert.equal(failing.stdout,packaged,event + ' with a node that cannot run the engine');
     assert.equal(failing.status,0);
   }

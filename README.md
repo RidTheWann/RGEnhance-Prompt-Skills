@@ -76,7 +76,7 @@ codex plugin add enhance@enhance-prompt-skills
 
 Open `/hooks` in a new session. Check that `SessionStart`, `UserPromptSubmit`, `SubagentStart` and `Stop` appear under `enhance`. In Codex, review and trust all four entries before use. Codex asks again whenever a hook changes, including after the update to version 5, which adds the `Stop` entry. If the host disables hooks, the individual skills remain available. To stop automatic refinement, set `RGENHANCE_MODE=off`, disable the hooks in the host or disable the plugin.
 
-On Windows, Codex runs the PowerShell form of each hook, and Claude Code runs hook commands in Git Bash when it is installed. Both forms fall back to the packaged guidance when `node` is missing or fails. If the hooks do not run, check that Git for Windows is installed and start a new session.
+On Windows, Codex and Copilot CLI each run their own PowerShell form of each hook, and Claude Code runs hook commands in Git Bash when it is installed. All forms fall back to the packaged guidance when `node` is missing or fails. If the hooks do not run, check that Git for Windows is installed and start a new session.
 
 ### Update an existing installation
 
