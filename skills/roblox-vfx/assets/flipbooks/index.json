@@ -1,0 +1,74 @@
+{
+ "burst": {
+  "use": "billboard, torn jets thrown in every direction",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "burst_ground": {
+  "use": "upright card, blast climbing from the floor",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "tongue_a": {
+  "use": "upright card, tall flare for walls, columns and auras",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "tongue_b": {
+  "use": "upright card, second flare that leans, mix it with the first",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "splash": {
+  "use": "upright card, liquid or frost thrown up in sheets with droplets",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "dust_ring": {
+  "use": "ground card, pressure wave rolling outward",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "slash_tear": {
+  "use": "facing card, crescent cut whose outer edge tears into the air",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "cone": {
+  "use": "velocity card, blast or gust pushed one way",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "arcs": {
+  "use": "billboard, electricity that jumps to a new path on every second frame",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "fire_loop": {
+  "use": "upright card, burning ground or body, loops without a seam",
+  "grid": 8,
+  "frames": 64,
+  "loop": true
+ },
+ "fireball": {
+  "use": "billboard, fire that rolls up into lit smoke and dissolves",
+  "grid": 8,
+  "frames": 64,
+  "loop": false
+ },
+ "ground_smoke": {
+  "use": "billboard, dust and smoke pushed out along the floor",
+  "grid": 8,
+  "frames": 64,
+  "loop": false
+ }
+}

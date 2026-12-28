@@ -9,9 +9,22 @@ What separates a modern move from a kid's game. Each rule has a sign that it is 
 - **Big, medium, small.** *Sign:* all particles have one size. *Fix:* one dominant shape, a few medium ones, many hairlines. Use `vary` with a range of at least two to one.
 - **Silhouette first.** Shrink the hit frame to a thumbnail in two values. If you cannot name the element or the action, change the shape before adding layers.
 
+## Detail and depth
+
+This is what separates a good effect from an epic one. The hits in the study show about 190 separate lit pieces at their richest moment, and most cheap effects show fewer than 100.
+
+- **Bodies churn.** *Sign:* a big card only scales and fades. *Fix:* use a flipbook for every shape that fills more than a tenth of the screen. Its inside has to tear, not just its outline.
+- **Dark inside the light.** *Sign:* the explosion is one bright patch. *Fix:* about half of the fibres in a flipbook are dark or deep. Keep `light` below 0.2 on them, because additive cards erase their own detail.
+- **Three depths.** Smoke and rays behind, the body in the middle, and dark rocks, shards and sparks in front. Something should pass between the light and the camera.
+- **Three sizes, many small ones.** One body, ten to twenty tongues or jets, and more than a hundred embers that outrun the body. The small ones carry the scale.
+- **Hot parts stay few.** Let only sparks, glints and thin cores exceed full brightness. When the whole body does, orange clips to flat yellow and red to pink.
+- **Smoke goes behind.** Dark, half-transparent smoke in front of a pale shape turns it grey. Sort smoke back and tint it deep.
+- **No straight feet.** *Sign:* a flame ends in a flat line above the floor. *Fix:* ragged lower edges and roots that sit slightly below the ground.
+
 ## Value and colour
 
 - **Pale core, coloured edge, dark remnant.** *Sign:* flat saturated colour from start to end. *Fix:* let value run from pale to hue to nearly black over the life. Keep the core pale for a third of the life. The side-by-side sheet shows at once when it cools too early.
+- **A deep ramp for bodies.** *Sign:* a fluid body looks pastel or evenly orange. *Fix:* give flipbooks a ramp that starts nearly black and stays saturated until its fourth step, such as `ember` in the Blaze kit, `abyss` in Frost and `blood` in Crimson. Keep the paler element ramp for lines and sparks.
 - **Never pure white for long.** *Sign:* the screen washes out and shapes merge. *Fix:* lower `light` toward 0.5 so overlaps stop adding up, and spend white on impact frames.
 - **Shift value, not brightness.** *Sign:* ice or steel turns grey when you darken it. *Fix:* pick a lower step on the same ramp instead of dimming the pale one.
 - **Contrast needs black.** Put something dark in front of the light: rocks, ink, the target's body. Dim the scene before the snap.
@@ -33,10 +46,12 @@ What separates a modern move from a kid's game. Each rule has a sign that it is 
 
 ## Weight
 
-- The floor takes light on the same frame as the hit, and cracks, frost or dust stay after it.
-- The camera kicks once and settles in about 6 frames. Constant shake hides the work.
+- The floor takes light on the same frame as the hit, breaks into slabs that tilt away from it, and keeps cracks, frost or dust.
+- Thrown rocks follow gravity, bounce once and stay for a second. They give the eye a scale for everything else.
+- A hit-stop of 1 or 2 frames on the snap makes it heavier than any extra particle. Light hits get none.
+- The camera stands low, so the effect towers over the horizon. It kicks once and settles in about 6 frames. Constant shake hides the work.
 - Bodies react: the target flashes for 2 to 4 frames and leaves its pose.
-- A second beat with a different silhouette tells the player that the hit was heavy.
+- A second and a third beat with a different silhouette tell the player that the hit was heavy: dome, then pillar, then a wave that runs outward.
 
 ## Leaving
 
@@ -46,4 +61,4 @@ What separates a modern move from a kid's game. Each rule has a sign that it is 
 
 ## In play
 
-A showcase camera is kind. Check the move from the player's camera, over bright and dark ground, with three casts at once and with the interface on. The telegraph must survive all of it. Do not mark a team or a danger by hue alone.
+A showcase camera is kind, and so is the kit camera. Check the move from the player's camera, over bright and dark ground, with three casts at once and with the interface on. The telegraph must survive all of it. Do not mark a team or a danger by hue alone.

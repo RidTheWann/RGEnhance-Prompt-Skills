@@ -121,6 +121,27 @@ def rock(rng, name):
     publish(name, bm)
 
 
+def slab(rng, name):
+    """Broken floor tile, about 2 studs across: flat painted top, rough tapered sides."""
+    n = int(rng.integers(5, 8))
+    a = np.sort((np.arange(n) + rng.uniform(-0.32, 0.32, n)) / n * TAU)
+    r = rng.uniform(0.72, 1.12, n)
+    bm = bmesh.new()
+    top = [bm.verts.new((r[i] * math.cos(a[i]), r[i] * math.sin(a[i]), 0.16)) for i in range(n)]
+    mid = [bm.verts.new((r[i] * 1.04 * math.cos(a[i]), r[i] * 1.04 * math.sin(a[i]), 0.02 * rng.uniform(-1, 1))) for i in range(n)]
+    low = [bm.verts.new((r[i] * rng.uniform(0.50, 0.80) * math.cos(a[i]), r[i] * rng.uniform(0.50, 0.80) * math.sin(a[i]), -0.30 * rng.uniform(0.7, 1.3))) for i in range(n)]
+    bm.faces.new(top)
+    bm.faces.new(low[::-1])
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((mid[i], mid[j], top[j], top[i]))
+        bm.faces.new((low[i], low[j], mid[j], mid[i]))
+    bmesh.ops.connect_verts_nonplanar(bm, faces=bm.faces, angle_limit=0.02)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    paint_uv(bm, 0.42, rng, 0.03)
+    publish(name, bm)
+
+
 def sweep(name, length, sections, bend, uv_u, z0=0.0, seg=26):
     """Loft a cross-section along +Z with a gentle bend toward -Y. sections(v) returns (x, y) points."""
     bm = bmesh.new()
@@ -151,6 +172,8 @@ for i, (sides, waist, sh) in enumerate(((6, 0.150, 0.68), (5, 0.125, 0.74), (6, 
     pieces[f"crystal_{i}"] = crystal(rng, f"crystal_{i}", sides, waist, sh)
 for i in range(5):
     rock(rng, f"rock_{i}")
+for i in range(6):
+    slab(rng, f"slab_{i}")
 # Katana: edge toward +Y, spine toward -Y, origin at the guard, blade up +Z
 taper = lambda v: 1 - 0.18 * v - 0.80 * max(0, (v - 0.93) / 0.07) ** 1.6
 sweep("katana_blade", 3.5, lambda v: [(0.0, 0.085 * taper(v)), (0.026 * taper(v), -0.02), (0.018, -0.075 * taper(v)), (-0.018, -0.075 * taper(v)), (-0.026 * taper(v), -0.02)], -0.32, (0.97, 0.55, 0.25, 0.25, 0.55))

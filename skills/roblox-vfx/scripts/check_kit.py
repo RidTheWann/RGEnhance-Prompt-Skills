@@ -3,7 +3,7 @@
 
     python3 check_kit.py kits/blaze/kit.json FRAMES_DIR [--limits limits.json] [--json report.json]
 
-FRAMES_DIR holds one rendered frame per kit frame, in order. Limits default to what was measured on 26 hits in two
+FRAMES_DIR holds the rendered frames in order, hit-stops included; repeated frames are skipped before measuring. Limits default to what was measured on 26 hits in two
 Roblox combat VFX showcases; study_reference.py writes a limits file for your own reference. Exit status 1 means a test
 failed. A pass says the picture and rhythm are in range. It does not say the move is beautiful, so look at it as well.
 """
@@ -21,11 +21,24 @@ LIMITS = {
     "white_max": 0.07,      # near-white share outside impact frames (90th percentile of the reference)
     "impact_white_max": 0.30,
     "impact_frames_max": 3,
-    "blob_max": 0.60,       # share of lit pixels that survive a 9 px opening at 640x360: lines score low, blobs high
+    "impact_run_max": 3,    # longest flash on screen, in shown frames, hit-stop included
+    "pieces_min": 145,      # separate lit shapes at the richest moment after the main hits, at 640x360 (25th percentile)
+    "beats_min": 2,         # hits after which new pieces keep arriving: one burst that only fades looks cheap
+    "blob_max": 0.75,       # share of lit pixels that survive a 9 px opening at 640x360: lines score low, blobs high (75th percentile)
     "snap_frames": 3,       # a hit reaches 70% of its area within this many frames
     "hold_ratio": 0.35,     # motion during a hold compared with the snap that follows it
     "gap_variation": 0.25,  # spread of the gaps between hits, standard deviation over mean
 }
+
+
+def shown(kit):
+    """Playback frame at which every kit frame first appears. A hit-stop repeats its frame."""
+    late, out = 0, []
+    stops = {s[0]: s[1] for s in kit.get("stops", [])}
+    for f in range(kit["length"]):
+        out.append(f + late)
+        late += stops.get(f, 0)
+    return out
 
 
 def run(kit, m, lim):
@@ -44,15 +57,22 @@ def run(kit, m, lim):
     add("picture: no white-out", m["white"][f] <= lim["white_max"], f"{m['white'][f]:.1%} near white at frame {f}", f"at most {lim['white_max']:.0%}")
     if impact:
         f = max(impact, key=lambda q: m["white"][q])
-        run_len = max(sum(1 for k in range(20) if a + k in impact and all(a + j in impact for j in range(k))) for a in impact)
-        add("picture: impact frames", m["white"][f] <= lim["impact_white_max"] and run_len <= 2 and len(impact) <= lim["impact_frames_max"],
-            f"{len(impact)} frames, longest run {run_len}, {m['white'][f]:.0%} near white", f"at most {lim['impact_frames_max']}, never more than 2 in a row, at most {lim['impact_white_max']:.0%} near white")
+        stops = {s[0]: s[1] for s in kit.get("stops", [])}
+        run_len = max(sum(1 + stops.get(a + k, 0) for k in range(20) if all(a + j in impact for j in range(k + 1))) for a in impact)
+        add("picture: impact frames", m["white"][f] <= lim["impact_white_max"] and run_len <= lim["impact_run_max"] and len(impact) <= lim["impact_frames_max"],
+            f"{len(impact)} frames, longest flash {run_len} shown frames, {m['white'][f]:.0%} near white", f"at most {lim['impact_frames_max']}, no flash longer than {lim['impact_run_max']}, at most {lim['impact_white_max']:.0%} near white")
     blob = float(np.median(m["blob"][active])) if active.any() else 1.0
     add("picture: lines, not blobs", blob <= lim["blob_max"], f"{blob:.0%} of lit pixels sit in blobs", f"at most {lim['blob_max']:.0%}, median over lit frames")
 
+    if "pieces" in m:
+        rich = [max((int(m["pieces"][f]) for f in range(h, min(h + 24, n)) if f not in impact), default=0) for h in beats.get("snaps", [])]
+        full = sum(v >= lim["pieces_min"] for v in rich)
+        add("picture: detail", full >= min(lim["beats_min"], len(rich)), f"{rich} separate lit pieces after the main hits", f"at least {lim['pieces_min']:.0f} after {min(lim['beats_min'], len(rich))} of them")
+
     for h in beats.get("snaps", []):
         base = m["lit"][h - 2]
-        win = m["lit"][h:h + 9].copy()
+        after = min([q for q in hits if q > h] + [n])
+        win = m["lit"][h:min(h + 9, after)].copy()      # the next hit is not part of this one
         for i in range(len(win)):
             if h + i in impact:
                 win[i] = np.nan
@@ -88,6 +108,9 @@ def main():
     kit = json.loads(a.kit.read_text())
     lim = {**LIMITS, **(json.loads(a.limits.read_text())["limits"] if a.limits else {})}
     files, tmp = frames_of(a.frames)
+    order = shown(kit)
+    if len(files) > order[-1]:
+        files = [files[i] for i in order]
     if len(files) < kit["beats"]["clear"]:
         raise SystemExit(f"{len(files)} frames, but the kit runs to frame {kit['beats']['clear']}")
     tests = run(kit, measure(files), lim)
