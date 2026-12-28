@@ -1,5 +1,7 @@
 # Real-time VFX
 
+For a skill, an ultimate or an effect whose look matters most, use roblox-vfx when it is available. It has painted textures, ready kits and picture tests. The notes below cover integration in a game.
+
 Start from the gameplay information the effect must convey, camera distance, visibility duration and acceptable occlusion. Map anticipation, decisive event and decay to the actual action clock. Keep the important silhouette and target indicator readable under overlapping effects and reduced quality settings.
 
 ## Choose and compose

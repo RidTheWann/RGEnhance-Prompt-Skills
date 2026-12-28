@@ -1,0 +1,117 @@
+{
+ "upload": [
+  {
+   "file": "textures/arcane-orbit_strip.fire.png",
+   "key": "arcane/orbit_strip:fire"
+  },
+  {
+   "file": "textures/arcane-sigil_core.fire.png",
+   "key": "arcane/sigil_core:fire"
+  },
+  {
+   "file": "textures/arcane-sigil_ring.fire.png",
+   "key": "arcane/sigil_ring:fire"
+  },
+  {
+   "file": "textures/arcane-sigil_star.fire.png",
+   "key": "arcane/sigil_star:fire"
+  },
+  {
+   "file": "textures/beams-core.fire.png",
+   "key": "beams/core:fire"
+  },
+  {
+   "file": "textures/beams-streaks.fire.png",
+   "key": "beams/streaks:fire"
+  },
+  {
+   "file": "textures/beams-thin.fire.png",
+   "key": "beams/thin:fire"
+  },
+  {
+   "file": "textures/earth-crack_radial.fire.png",
+   "key": "earth/crack_radial:fire"
+  },
+  {
+   "file": "textures/earth-rock_face.magma.png",
+   "key": "earth/rock_face:magma"
+  },
+  {
+   "file": "textures/explosions-ring.fire.png",
+   "key": "explosions/ring:fire"
+  },
+  {
+   "file": "textures/fire-fire_arc.fire.png",
+   "key": "fire/fire_arc:fire"
+  },
+  {
+   "file": "textures/fire-fire_whip.fire.png",
+   "key": "fire/fire_whip:fire"
+  },
+  {
+   "file": "textures/fire-flame_fork.fire.png",
+   "key": "fire/flame_fork:fire"
+  },
+  {
+   "file": "textures/fire-flame_hook.fire.png",
+   "key": "fire/flame_hook:fire"
+  },
+  {
+   "file": "textures/fire-flame_low.fire.png",
+   "key": "fire/flame_low:fire"
+  },
+  {
+   "file": "textures/fire-flame_tall.fire.png",
+   "key": "fire/flame_tall:fire"
+  },
+  {
+   "file": "textures/hits-burst_half.fire.png",
+   "key": "hits/burst_half:fire"
+  },
+  {
+   "file": "textures/hits-burst_lines.fire.png",
+   "key": "hits/burst_lines:fire"
+  },
+  {
+   "file": "textures/hits-impact_frame.fire.png",
+   "key": "hits/impact_frame:fire"
+  },
+  {
+   "file": "textures/hits-petal_hit.fire.png",
+   "key": "hits/petal_hit:fire"
+  },
+  {
+   "file": "textures/hits-star_uneven.fire.png",
+   "key": "hits/star_uneven:fire"
+  },
+  {
+   "file": "textures/holy-sun_disc.fire.png",
+   "key": "holy/sun_disc:fire"
+  },
+  {
+   "file": "textures/particles-bead.fire.png",
+   "key": "particles/bead:fire"
+  },
+  {
+   "file": "textures/particles-comet.fire.png",
+   "key": "particles/comet:fire"
+  },
+  {
+   "file": "textures/particles-needle.fire.png",
+   "key": "particles/needle:fire"
+  },
+  {
+   "file": "textures/particles-stroke.fire.png",
+   "key": "particles/stroke:fire"
+  },
+  {
+   "file": "textures/smoke-curl.ink.png",
+   "key": "smoke/curl:ink"
+  },
+  {
+   "file": "textures/smoke-steam.ink.png",
+   "key": "smoke/steam:ink"
+  }
+ ],
+ "strips_turned": false
+}

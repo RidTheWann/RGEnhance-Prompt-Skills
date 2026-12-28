@@ -1,2 +1,5 @@
 __pycache__/
+.godot/
+*.gdshader.uid
+*.gd.uid
 *.py[cod]

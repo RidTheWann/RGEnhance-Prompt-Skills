@@ -4,7 +4,7 @@
 // so an unfamiliar phrasing or language simply gets fewer labels.
 
 const SKILLS = ['prompt-enhance','prompt-eval','roblox-art-prompt','roblox-debug','roblox-execute','roblox-game-dev',
-  'roblox-plan','roblox-playtest','roblox-release','roblox-review'];
+  'roblox-plan','roblox-playtest','roblox-release','roblox-review','roblox-vfx'];
 
 const BRIEF_MAX = 40;      // code points on a single line
 const LONG = 2400;         // past this, only the opening and the end of the user's own words are read
@@ -424,7 +424,7 @@ function isShort(text) {
 }
 
 // A called skill settles the kind of work, first entry by default; null leaves it to the skill's own instructions.
-// The two skills that are not listed take any request.
+// The skills that are not listed take any request.
 const SKILL_WORK = {
   'roblox-debug':['fix','diagnose'], 'roblox-plan':['plan'], 'roblox-review':['review','fix','improve','edit'],
   'roblox-execute':[null], 'roblox-playtest':[null], 'roblox-release':[null], 'roblox-art-prompt':[null], 'prompt-eval':[null]

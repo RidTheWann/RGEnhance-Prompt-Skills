@@ -1,0 +1,232 @@
+-- Runs KitPlayer against a stand-in for the Roblox API with working vector and matrix maths.
+-- vfx.test.mjs puts PLAYER, KITS, ENUMS and PROPS in front of this file. It checks timing, geometry and clean-up, not looks.
+local now, bound, live, warned = 0, {}, {}, nil
+
+local function finite(...)
+	for _, v in { ... } do
+		assert(type(v) == "number" and v == v and math.abs(v) < 1e6, "bad number")
+	end
+end
+local V = {}
+V.__index = function(a, k)
+	if k == "Magnitude" then return math.sqrt(a.X ^ 2 + a.Y ^ 2 + a.Z ^ 2) end
+	if k == "Unit" then assert(a.Magnitude > 1e-9, "unit of a zero vector") return a / a.Magnitude end
+	return V[k]
+end
+Vector3 = { new = function(x, y, z)
+	x, y, z = x or 0, y or 0, z or 0
+	finite(x, y, z)
+	return setmetatable({ X = x, Y = y, Z = z }, V)
+end }
+V.__add = function(a, b) return Vector3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+V.__sub = function(a, b) return Vector3.new(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
+V.__unm = function(a) return Vector3.new(-a.X, -a.Y, -a.Z) end
+V.__mul = function(a, b)
+	if type(a) == "number" then a, b = b, a end
+	if type(b) == "number" then return Vector3.new(a.X * b, a.Y * b, a.Z * b) end
+	return Vector3.new(a.X * b.X, a.Y * b.Y, a.Z * b.Z)
+end
+V.__div = function(a, b) return a * (1 / b) end
+function V.Cross(a, b) return Vector3.new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
+function V.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
+function V.Lerp(a, b, t) return a + (b - a) * t end
+Vector3.zero, Vector3.xAxis, Vector3.yAxis, Vector3.zAxis = Vector3.new(), Vector3.new(1, 0, 0), Vector3.new(0, 1, 0), Vector3.new(0, 0, 1)
+Vector2 = { new = function(x, y) finite(x, y) return { X = x, Y = y } end }
+UDim2 = { fromScale = function(x, y) return { x, y } end, fromOffset = function(x, y) return { x, y } end }
+
+local C = {}
+C.__index = C
+local function frame(p, x, y, z) return setmetatable({ Position = p, XVector = x, YVector = y, ZVector = z }, C) end
+local function turn(c, v) return c.XVector * v.X + c.YVector * v.Y + c.ZVector * v.Z end
+C.__mul = function(a, b)
+	if getmetatable(b) == V then return a.Position + turn(a, b) end
+	return frame(a.Position + turn(a, b.Position), turn(a, b.XVector), turn(a, b.YVector), turn(a, b.ZVector))
+end
+CFrame = {}
+function CFrame.new(x, y, z) return frame(if type(x) == "table" then x else Vector3.new(x, y, z), Vector3.xAxis, Vector3.yAxis, Vector3.zAxis) end
+function CFrame.fromMatrix(p, x, y, z)
+	z = z or x:Cross(y)
+	for _, pair in { { x, y }, { y, z }, { x, z } } do assert(math.abs(pair[1]:Dot(pair[2])) < 1e-6, "axes are not perpendicular") end
+	assert((x:Cross(y) - z).Magnitude < 1e-6 and math.abs(x.Magnitude - 1) < 1e-6, "not a right-handed rotation")
+	return frame(p, x, y, z)
+end
+function CFrame.fromAxisAngle(axis, a)
+	local k, c, s = axis.Unit, math.cos(a), math.sin(a)
+	local function r(v) return v * c + k:Cross(v) * s + k * (k:Dot(v) * (1 - c)) end
+	return frame(Vector3.zero, r(Vector3.xAxis), r(Vector3.yAxis), r(Vector3.zAxis))
+end
+function CFrame.Angles(x, y, z) return CFrame.fromAxisAngle(Vector3.xAxis, x) * CFrame.fromAxisAngle(Vector3.yAxis, y) * CFrame.fromAxisAngle(Vector3.zAxis, z) end
+
+local K = {}
+K.__index = K
+Color3 = { new = function(r, g, b) finite(r or 0, g or 0, b or 0) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, K) end }
+function Color3.fromRGB(r, g, b) return Color3.new(r / 255, g / 255, b / 255) end
+function Color3.fromHex(h)
+	assert(#h == 6, "bad colour " .. h)
+	return Color3.fromRGB(tonumber(string.sub(h, 1, 2), 16), tonumber(string.sub(h, 3, 4), 16), tonumber(string.sub(h, 5, 6), 16))
+end
+function K.Lerp(a, b, t) return Color3.new(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t) end
+local function sequence(points)
+	assert(#points >= 2 and #points <= 20, "a sequence takes 2 to 20 keypoints")
+	assert(points[1].Time == 0 and points[#points].Time == 1, "a sequence must span 0 to 1")
+	for i = 2, #points do assert(points[i].Time >= points[i - 1].Time, "keypoints out of order") end
+	return { Keypoints = points }
+end
+NumberSequenceKeypoint = { new = function(t, v, e) finite(t, v, e or 0) assert(v >= -1e-9, "negative key") return { Time = t, Value = v, Envelope = e or 0 } end }
+ColorSequenceKeypoint = { new = function(t, v) return { Time = t, Value = v } end }
+NumberSequence = { new = sequence }
+ColorSequence = { new = function(a) return if a.R then { Keypoints = { a, a } } else sequence(a) end }
+NumberRange = { new = function(a, b) finite(a, b or a) assert((b or a) >= a, "reversed range") return { Min = a, Max = b or a } end }
+Random = { new = function(seed) local s = seed * 7919 + 1
+	local function n() s = (s * 16807) % 2147483647 return s / 2147483647 end
+	return { NextNumber = function(_, a, b) return (a or 0) + ((b or 1) - (a or 0)) * n() end, NextInteger = function(_, a, b) return a + math.floor(n() * (b - a + 1)) end }
+end }
+Enum = setmetatable({}, { __index = function(_, group)
+	assert(ENUMS[group], "unknown enum " .. group)
+	return setmetatable({}, { __index = function(_, item)
+		if group == "RenderPriority" then return { Value = 200 } end
+		assert(ENUMS[group][item], `unknown item {group}.{item}`)
+		return group .. "." .. item
+	end })
+end })
+
+local emitted, peak = 0, 0
+local function instance(class)
+	local data, methods, object = { ClassName = class, children = {} }, {}, nil
+	function methods.Destroy() data.gone = true live[object] = nil for _, c in data.children do c:Destroy() end end
+	function methods.Emit(_, n) assert(not data.gone and n >= 1, "emit") emitted += n end
+	function methods.Clear() assert(not data.gone, "clear after destroy") end
+	function methods.Clone() local c = instance(class) c.Name, c.Size = data.Name, data.Size return c end
+	function methods.FindFirstChildOfClass() return instance("PlayerGui") end
+	function methods.FindFirstChild(_, name) for _, c in data.children do if c.Name == name then return c end end return nil end
+	object = setmetatable({}, { __index = function(_, k)
+		return if methods[k] then methods[k] else data[k]
+	end, __newindex = function(_, k, v)
+		assert(not data.gone, "write after destroy: " .. k)
+		assert(PROPS[class] == nil or k == "Name" or k == "Parent" or PROPS[class][k], `unknown property {class}.{k}`)
+		if k == "Parent" and v and v.children then table.insert(v.children, object) end
+		data[k] = v
+	end })
+	live[object] = true
+	return object
+end
+Instance = { new = instance }
+workspace = { children = {}, CurrentCamera = { CFrame = CFrame.new(20, 5, 0), WorldToViewportPoint = function() return Vector3.new(640, 360, 10) end } }
+local player = instance("Player")
+local lighting = { children = {} }
+game = { GetService = function(_, name)
+	if name == "Players" then return { LocalPlayer = player } end
+	if name == "Lighting" then return lighting end
+	return { BindToRenderStep = function(_, id, _, fn) assert(not bound[id], "bound twice") bound[id] = fn end, UnbindFromRenderStep = function(_, id) assert(bound[id], "not bound") bound[id] = nil end }
+end }
+warn = function(text) warned = text end
+os = { clock = function() return now end }
+
+local function count(t) local n = 0 for _ in t do n += 1 end return n end
+local function step() local fn = nil for _, f in bound do fn = f end if fn then fn() end return fn ~= nil end
+local KitPlayer = PLAYER()
+local report = {}
+
+for _, name in { "blaze", "frost", "crimson" } do
+	local kit = KITS[name]
+	local assets, meshes = {}, instance("Folder")
+	for _, l in kit.layers do if l.tex then assets[l.tex] = "rbxassetid://1" end end
+	for mesh, box in kit.meshes do local p = instance("MeshPart") p.Name, p.Size = mesh, Vector3.new(box.size[1], box.size[2], box.size[3]) p.Parent = meshes end
+	local before = count(live)
+	local fx = KitPlayer.new(kit, { assets = assets, meshes = if count(kit.meshes) > 0 then meshes else nil })
+	local origin = CFrame.new(40, 12, -7) * CFrame.Angles(0, 0.8, 0)
+	for _, fps in { 144, 60, 30, 9 } do
+		local hits, ended, start = {}, nil, now
+		emitted = 0
+		fx:Play(origin, { onHit = function(i) table.insert(hits, { i, (now - start) * 30 }) end, onEnd = function(done) ended = done end })
+		local shown = 0
+		while step() and now - start < 12 do
+			now += 1 / fps
+			local f, on = (now - start) * 30, 0
+			for o in live do
+				if o.ClassName == "Beam" and o.Enabled then
+					on += 1
+					assert(o.CurveSize0 >= 0 and o.CurveSize1 >= 0 and o.Width0 > 0, "beam shape")
+				elseif o.ClassName == "MeshPart" and o.Transparency == 0 then
+					on += 1
+					assert(o.Size.X > 0 and o.Size.Y > 0 and o.Size.Z > 0, "solid size")
+				end
+			end
+			shown = math.max(shown, on)
+		end
+		assert(ended == true, "the kit finishes")
+		assert(#hits == #kit.beats.hits, "one call per hit")
+		for i, h in hits do
+			assert(h[1] == i, "hits in order")
+			assert(h[2] >= kit.beats.hits[i] - 1e-6 and h[2] <= kit.beats.hits[i] + 60 / fps + 1e-6, `hit {i} landed at {h[2]}`)
+		end
+		assert(count(bound) == 0 and fx.root.Parent == nil, "parked after the end")
+		for o in live do
+			assert(not ((o.ClassName == "Beam" or o.ClassName == "Trail" or o.ClassName == "SurfaceGui" or o.ClassName == "ColorCorrectionEffect") and o.Enabled), o.ClassName .. " left on")
+			assert(not (o.ClassName == "PointLight" and o.Brightness ~= 0), "light left on")
+		end
+		if fps == 60 then table.insert(report, `{kit.name}: {emitted} particles, up to {shown} beams and solids at once, {count(live) - before} instances`) end
+	end
+	assert(warned == nil, "nothing is missing: " .. tostring(warned))
+	-- A cancel from inside a hit, then a second play, then no flashes.
+	fx:Play(origin, { onHit = function() fx:Cancel() end })
+	now += 5
+	step()
+	assert(count(bound) == 0, "cancel from a callback")
+	-- A cancel half way, with lights, beams and solids on screen.
+	for _, stop in kit.beats.hits do
+		fx:Play(origin, {})
+		local begun, lit = now, false
+		while (now - begun) * 30 < stop + 2 do now += 1 / 60 step() end
+		for o in live do lit = lit or (o.ClassName == "PointLight" and o.Brightness > 0) end
+		assert(lit, "a hit lights the floor")
+		fx:Cancel()
+		for o in live do
+			assert(not (o.ClassName == "PointLight" and o.Brightness > 0), "light left on after a cancel")
+			assert(not ((o.ClassName == "Beam" or o.ClassName == "Trail" or o.ClassName == "SurfaceGui") and o.Enabled), o.ClassName .. " left on after a cancel")
+			assert(not (o.ClassName == "MeshPart" and o.Transparency == 0), "solid left visible after a cancel")
+		end
+	end
+	local camera = workspace.CurrentCamera.CFrame
+	fx:Play(origin, { flashes = false })
+	for _ = 1, 400 do
+		if not step() then break end
+		now += 1 / 60
+		assert(not (fx.gui and fx.gui.Enabled) and fx.grade.Contrast < 1, "no impact frame without flashes")
+	end
+	assert(workspace.CurrentCamera.CFrame == camera, "no shake without flashes")
+	fx:Destroy()
+	fx:Destroy()
+	assert(count(live) == before or count(live) == before + 1, "destroy removes everything")
+end
+
+-- Geometry: the curve handles must land on the control points of the spec, and crystals must stand on their spot.
+local bezier = KitPlayer.new({ name = "T", fps = 30, length = 60, seed = 3, beats = { hits = {} }, shake = {}, meshes = {}, layers = { { t = "beam", tex = "x", f = 0, life = 30, from = { 8, 1, -4 }, to = { 0, 9, -4 }, axis = { 0, 0, -4 }, c0 = { 1, 4 }, c1 = { 3, 2 }, w = { 1, 1 } } } }, { assets = { x = "id" } })
+bezier:Play(CFrame.new(0, 0, 0), {})
+now += 0.3
+step()
+local beam
+for o in live do if o.ClassName == "Beam" and o.Enabled then beam = o end end
+local p1 = beam.Attachment0.CFrame.Position + beam.Attachment0.CFrame.XVector * beam.CurveSize0
+local p2 = beam.Attachment1.CFrame.Position - beam.Attachment1.CFrame.XVector * beam.CurveSize1
+assert((p1 - Vector3.new(9, 5, -4)).Magnitude < 1e-6, "first control point")
+assert((p2 - Vector3.new(3, 11, -4)).Magnitude < 1e-6, "second control point")
+bezier:Destroy()
+local shelf = instance("Folder")
+local source = instance("MeshPart")
+source.Name, source.Parent = "crystal_0", shelf
+local stand = KitPlayer.new({ name = "S", fps = 30, length = 90, seed = 3, beats = { hits = {} }, shake = {}, meshes = { crystal_0 = { center = { 0, 0.5, 0 }, size = { 0.3, 1, 0.3 } } }, layers = { { t = "solid", tex = "x", mesh = { "crystal_0" }, items = { { f = 0, at = { 2, 0, -5 }, h = 6, w = 4, lean = 0 } } } } }, { assets = { x = "id" }, meshes = shelf })
+stand:Play(CFrame.new(0, 10, 0), {})
+now += 1
+step()
+local crystal
+for o in live do if o.ClassName == "MeshPart" and o.Transparency == 0 then crystal = o end end
+assert((crystal.CFrame.Position - Vector3.new(2, 13, -5)).Magnitude < 1e-6 and math.abs(crystal.Size.Y - 6) < 1e-6, "the crystal stands on its spot")
+stand:Destroy()
+
+-- Missing uploads warn once with names and still play.
+local bare = KitPlayer.new(KITS.crimson)
+bare:Play(CFrame.new(0, 0, 0), {})
+assert(warned and string.find(warned, "wind/slash_wide:crimson", 1, true), "missing uploads are named")
+bare:Destroy()
+print(table.concat(report, "\n"))
