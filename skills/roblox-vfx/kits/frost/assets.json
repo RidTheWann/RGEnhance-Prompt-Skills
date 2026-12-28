@@ -1,0 +1,81 @@
+{
+ "upload": [
+  {
+   "file": "textures/beams-streaks.ice.png",
+   "key": "beams/streaks:ice"
+  },
+  {
+   "file": "textures/beams-thin.ice.png",
+   "key": "beams/thin:ice"
+  },
+  {
+   "file": "textures/explosions-ring.ice.png",
+   "key": "explosions/ring:ice"
+  },
+  {
+   "file": "textures/hits-burst_half.ice.png",
+   "key": "hits/burst_half:ice"
+  },
+  {
+   "file": "textures/hits-burst_lines.ice.png",
+   "key": "hits/burst_lines:ice"
+  },
+  {
+   "file": "textures/hits-impact_frame.ice.png",
+   "key": "hits/impact_frame:ice"
+  },
+  {
+   "file": "textures/hits-star_uneven.ice.png",
+   "key": "hits/star_uneven:ice"
+  },
+  {
+   "file": "textures/holy-glint.ice.png",
+   "key": "holy/glint:ice"
+  },
+  {
+   "file": "textures/ice-crystal_face.ice.png",
+   "key": "ice/crystal_face:ice"
+  },
+  {
+   "file": "textures/ice-frost_fan.ice.png",
+   "key": "ice/frost_fan:ice"
+  },
+  {
+   "file": "textures/ice-frost_ring.ice.png",
+   "key": "ice/frost_ring:ice"
+  },
+  {
+   "file": "textures/ice-ice_crack.ice.png",
+   "key": "ice/ice_crack:ice"
+  },
+  {
+   "file": "textures/ice-ice_shard.ice.png",
+   "key": "ice/ice_shard:ice"
+  },
+  {
+   "file": "textures/ice-snowflake.ice.png",
+   "key": "ice/snowflake:ice"
+  },
+  {
+   "file": "textures/particles-glitter.ice.png",
+   "key": "particles/glitter:ice"
+  },
+  {
+   "file": "textures/particles-needle.ice.png",
+   "key": "particles/needle:ice"
+  },
+  {
+   "file": "textures/particles-stroke.ice.png",
+   "key": "particles/stroke:ice"
+  },
+  {
+   "file": "textures/smoke-curl.ice.png",
+   "key": "smoke/curl:ice"
+  },
+  {
+   "file": "textures/smoke-steam.ice.png",
+   "key": "smoke/steam:ice"
+  }
+ ],
+ "strips_turned": false
+}

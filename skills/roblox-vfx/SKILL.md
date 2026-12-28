@@ -1,0 +1,53 @@
+---
+name: roblox-vfx
+description: "Make combat VFX for Roblox that look modern and hand-painted: study a reference, plan a move in detail, build it from 113 recolourable painted textures and Blender-modelled pieces, start from the Blaze, Frost or Crimson kit, and test picture and motion against the reference. Use for skills, ultimates, slashes, auras, impacts, elemental effects and effects that look cheap or childish."
+---
+
+# Roblox combat VFX
+
+Deliver the working effect, not advice about one. Use the project's art direction, scale, controls and timing. The kits are starting points: change design, element and structure to fit the request. Answer in the user's language.
+
+## Start from what you have
+
+| You have | Start here |
+| --- | --- |
+| A reference video or game to match in feeling | [Study a reference](references/study.md), then plan the move |
+| An idea or an element, no reference | [Detail lists](references/moves.md): fill in the list, then pick the closest kit |
+| An effect that looks flat, noisy or childish | [Craft notes](references/craft.md): find the failing rule, fix it, measure again |
+| A move to put into a Roblox place | [Roblox](references/roblox.md): bake, upload, play |
+| A need for one texture or a new element | [Texture catalogue](references/textures.md) |
+
+## What is inside
+
+- **Kits** in `kits/`. Each `kit.json` is one timed spec that both the preview and the Roblox player read.
+  - `blaze`: Sunfall, a fire ultimate with a charge, a whip of fire, orbiting strips, a sigil star, impact frames, a dome of flame and a burning mound.
+  - `frost`: Frozen Crown, an ice ultimate with a funnel of light, frost that builds in waves, and modelled crystals that rise, hold and shatter.
+  - `crimson`: Crimson Hour, a katana move with a still stance, a dash through uneven cuts, a silent hold and one release on the sheathe.
+- **Textures** in `assets/textures/`: 113 greyscale masters in 14 categories. They store value only, dark edge to pale core, so any of them takes any element.
+- **Meshes** in `assets/meshes/kit_meshes.glb`: five crystals with pre-cut shatter pieces, five rocks and a katana. [build_meshes.py](scripts/build_meshes.py) models them in Blender.
+- **Runtime** in `roblox/` and a Godot preview in `preview/` that renders a kit without Studio.
+
+## Build a move
+
+1. **Study.** With a reference, run [study_reference.py](scripts/study_reference.py), look at the sheets frame by frame and pick the hits by eye. Take tone, rhythm and structure. Never copy names, characters, textures or models from someone else's work.
+2. **Plan.** Write the detail list from [moves.md](references/moves.md): beats with frame numbers, what each beat shows, its silhouette, its texture and how it leaves. Decide the one idea that makes this move different.
+3. **Assemble.** Copy the closest kit folder and edit `kit.json`. Block the beats with few layers and check the timing first. Add detail when the rhythm works.
+4. **Look.** Render the preview and view every beat, plus the frames before and after each hit. A number cannot see an ugly silhouette.
+5. **Test.** Run [check_kit.py](scripts/check_kit.py), with the limits from your study when there is one. When a test fails, fix the move. Loosen a limit only when the reference itself breaks it.
+6. **Compare.** Run [compare_reference.py](scripts/compare_reference.py) and read the curves: how fast the light arrives, how long the core stays pale, how much of the screen stays dark.
+7. **Bake and play.** Run [bake_kit.py](scripts/bake_kit.py) and follow [Roblox](references/roblox.md). Verify in Studio before calling it finished.
+
+Commands, limits and what each test can miss are in [Checks](references/checks.md).
+
+## Rules that decide the look
+
+- **Lines, not blobs.** Tapered strokes with dark space between them. Never a soft round glow as the main shape.
+- **Snap, then cool.** Full size in 2 or 3 frames, then a long decay in which the core stays pale before the hue takes over.
+- **Dark first.** At least half the screen stays dark on ordinary frames. Dim the scene before the big hit.
+- **Uneven time.** No two neighbouring gaps between hits are equal. The pose holds before the snap. Rings and crystals arrive in waves.
+- **Solid things are solid.** Ice, rock and blades are meshes with painted faces. Energy is cards and strips.
+- **One hue per move**, with a dark remnant and a pale core. Use a second hue only for a material, such as rock or steel.
+
+## Boundaries
+
+The server owns hits, damage and cooldowns; a kit is a client visual with an `onHit` callback for sounds and camera work. Offer `flashes = false` for players who are sensitive to flashing, and never run more than two impact frames in a row. State what was tested where: the preview proves timing and picture in Godot, the Luau test proves the player's logic, and only Studio proves the look in Roblox.

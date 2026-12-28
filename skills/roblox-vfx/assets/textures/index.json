@@ -1,0 +1,1019 @@
+{
+ "fire/flame_tall": {
+  "use": "upright card, main tongue of a charge or mound",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.147
+ },
+ "fire/flame_hook": {
+  "use": "upright card, a single tongue that hooks over",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.151
+ },
+ "fire/flame_fork": {
+  "use": "upright card, three licks from one root",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.154
+ },
+ "fire/flame_low": {
+  "use": "wide low card for burning ground",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.133
+ },
+ "fire/fire_whip": {
+  "use": "tiling ribbon for a whip or flame trail",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.454
+ },
+ "fire/fire_arc": {
+  "use": "tiling strip for a dome rib, flames lean one way",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.413
+ },
+ "fire/fire_ring": {
+  "use": "ground card, ring of short flames seen from above",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.144
+ },
+ "fire/fire_burst": {
+  "use": "billboard, curling strokes thrown out from a hit",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.167
+ },
+ "fire/fire_spiral": {
+  "use": "ground or facing card, flames winding inward",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.185
+ },
+ "fire/ember_trail": {
+  "use": "velocity card, a spark with a broken tail",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.053
+ },
+ "ice/crystal_face": {
+  "use": "tiling face texture for modelled crystals",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": true,
+  "coverage": 0.988
+ },
+ "ice/frost_fan": {
+  "use": "ground card, frost feathering outward on one side",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.177
+ },
+ "ice/frost_ring": {
+  "use": "ground card, frost creeping out in a ring",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.105
+ },
+ "ice/snowflake": {
+  "use": "sigil card or slow large particle",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.104
+ },
+ "ice/ice_spike": {
+  "use": "upright card, one tall crystal for distance or cheap waves",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.167
+ },
+ "ice/ice_cluster": {
+  "use": "upright card, uneven crystals from one root",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.306
+ },
+ "ice/ice_shard": {
+  "use": "velocity card, thin splinter for a shatter",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.087
+ },
+ "ice/ice_crack": {
+  "use": "ground card, fracture lines under a landing crystal",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.078
+ },
+ "ice/frost_mist": {
+  "use": "tiling strip for cold air rolling along the floor",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.247
+ },
+ "hits/star_four": {
+  "use": "billboard, the first frame of a clean hit",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.057
+ },
+ "hits/star_uneven": {
+  "use": "billboard, heavier hit with one dominant direction",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.124
+ },
+ "hits/cut_cross": {
+  "use": "billboard, two crossing cuts with split ends",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.095
+ },
+ "hits/burst_lines": {
+  "use": "billboard, thin lines with an empty middle",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.077
+ },
+ "hits/burst_half": {
+  "use": "upright card, lines thrown up from a surface",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.163
+ },
+ "hits/cone": {
+  "use": "velocity card, spray leaving a hit on one side",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.11
+ },
+ "hits/ring_broken": {
+  "use": "billboard, snap ring for a parry or landing",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.052
+ },
+ "hits/scratch": {
+  "use": "billboard, three claw marks of different length",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.105
+ },
+ "hits/petal_hit": {
+  "use": "billboard, curved petals for a softer hit",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.149
+ },
+ "hits/impact_frame": {
+  "use": "full-screen overlay, 1 or 2 frames",
+  "size": [
+   1024,
+   576
+  ],
+  "tile_x": false,
+  "coverage": 0.295
+ },
+ "beams/core": {
+  "use": "tiling beam, one loaded stroke with split edges",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.494
+ },
+ "beams/thin": {
+  "use": "tiling beam, telegraph or funnel line",
+  "size": [
+   1024,
+   128
+  ],
+  "tile_x": true,
+  "coverage": 0.269
+ },
+ "beams/braid": {
+  "use": "tiling beam, three strands crossing",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.321
+ },
+ "beams/streaks": {
+  "use": "tiling beam, broken fast lines",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.215
+ },
+ "beams/pillar": {
+  "use": "upright card, column with a pale side",
+  "size": [
+   256,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.446
+ },
+ "beams/fan": {
+  "use": "upright card, shafts opening from a point",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.199
+ },
+ "beams/muzzle": {
+  "use": "velocity card, mouth of a beam",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.15
+ },
+ "beams/end_splash": {
+  "use": "billboard, where a beam meets a surface",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.115
+ },
+ "lightning/bolt_strike": {
+  "use": "upright card, main strike with branches",
+  "size": [
+   512,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.072
+ },
+ "lightning/bolt_thin": {
+  "use": "upright card, second frame of a strike",
+  "size": [
+   512,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.025
+ },
+ "lightning/bolt_fork": {
+  "use": "billboard, short fork from a hand or weapon",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.073
+ },
+ "lightning/arc_ring": {
+  "use": "billboard, current running around a body",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.094
+ },
+ "lightning/spark_cluster": {
+  "use": "billboard, small discharge at a contact point",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.072
+ },
+ "lightning/bolt_band": {
+  "use": "tiling beam, swap between two offsets every other frame",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.209
+ },
+ "lightning/net": {
+  "use": "billboard, static crawling over a surface",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.095
+ },
+ "lightning/ground_arc": {
+  "use": "ground card, current spreading after a strike",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.07
+ },
+ "water/crest": {
+  "use": "upright card, wave lip curling over",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.133
+ },
+ "water/splash_crown": {
+  "use": "upright card, crown splash from a landing",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.238
+ },
+ "water/splash_side": {
+  "use": "velocity card, sheet of water torn by speed",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.195
+ },
+ "water/water_ribbon": {
+  "use": "tiling ribbon, stream around a body",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.5
+ },
+ "water/ripple": {
+  "use": "ground card, ripples drawn with broken arcs",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.077
+ },
+ "water/drop": {
+  "use": "particle, one drop with a tail",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.11
+ },
+ "water/whirl": {
+  "use": "ground card, whirlpool lines",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.195
+ },
+ "water/foam": {
+  "use": "tiling strip, foam along an edge",
+  "size": [
+   1024,
+   128
+  ],
+  "tile_x": true,
+  "coverage": 0.494
+ },
+ "wind/slash_wide": {
+  "use": "facing card, main cut with a dry inner edge",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.122
+ },
+ "wind/slash_thin": {
+  "use": "facing card, fast light cut",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.045
+ },
+ "wind/slash_double": {
+  "use": "facing card, two offset cuts",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.089
+ },
+ "wind/slash_straight": {
+  "use": "facing card, quick-draw line",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.119
+ },
+ "wind/gust": {
+  "use": "velocity card, speed lines around a dash",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.133
+ },
+ "wind/spiral": {
+  "use": "upright card, updraft winding around a body",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.166
+ },
+ "wind/wind_ribbon": {
+  "use": "tiling ribbon, clean sword trail",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.4
+ },
+ "wind/dust_curl": {
+  "use": "upright card, dust curling off a step",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.085
+ },
+ "earth/crack_radial": {
+  "use": "ground card, cracks under a slam",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.134
+ },
+ "earth/crack_line": {
+  "use": "ground card, a fissure running forward",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.118
+ },
+ "earth/rock_face": {
+  "use": "tiling face texture for rocks and mounds",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": true,
+  "coverage": 0.988
+ },
+ "earth/ember_cracks": {
+  "use": "tiling glow mask for burning rock",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": true,
+  "coverage": 0.066
+ },
+ "earth/rubble": {
+  "use": "upright card, chips thrown from the ground",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.118
+ },
+ "earth/dust_ring": {
+  "use": "ground card, dust pushed out by a landing",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.12
+ },
+ "earth/stone_spike": {
+  "use": "upright card, rock tooth",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.219
+ },
+ "earth/scar": {
+  "use": "ground card, gouge left by a blade",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.184
+ },
+ "dark/ink_slash": {
+  "use": "facing card, loaded ink cut with spatter",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.109
+ },
+ "dark/ink_splat": {
+  "use": "billboard, ink thrown from a cut",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.187
+ },
+ "dark/tendril": {
+  "use": "upright card, reaching shadow",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.22
+ },
+ "dark/ink_ribbon": {
+  "use": "tiling ribbon, ink trail behind a blade",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.583
+ },
+ "dark/void_ring": {
+  "use": "billboard, dark centre with a thin lit rim",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.345
+ },
+ "dark/claw": {
+  "use": "facing card, five hooked marks",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.146
+ },
+ "dark/bloom": {
+  "use": "ground card, shadow opening like a flower",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.298
+ },
+ "dark/curse_mark": {
+  "use": "ground or facing sigil with torn edges",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.114
+ },
+ "holy/halo": {
+  "use": "ground or facing card, thin ring with ticks",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.079
+ },
+ "holy/feather": {
+  "use": "slow particle, one feather",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.181
+ },
+ "holy/shaft": {
+  "use": "upright card, soft light falling",
+  "size": [
+   256,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.362
+ },
+ "holy/sun_disc": {
+  "use": "facing card, small sun with uneven rays",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.155
+ },
+ "holy/glint": {
+  "use": "billboard, one-frame shine on an edge",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.028
+ },
+ "holy/wing": {
+  "use": "facing card, one wing of light",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.164
+ },
+ "holy/cross_flare": {
+  "use": "billboard, vertical flare for judgement or revive",
+  "size": [
+   512,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.071
+ },
+ "arcane/sigil_star": {
+  "use": "ground card, hand-drawn star that snaps in first",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.156
+ },
+ "arcane/sigil_ring": {
+  "use": "ground card, outer rings that arrive after the star",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.067
+ },
+ "arcane/sigil_core": {
+  "use": "ground card, inner marks that spin the other way",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.106
+ },
+ "arcane/rune_band": {
+  "use": "tiling strip of invented glyphs",
+  "size": [
+   1024,
+   128
+  ],
+  "tile_x": true,
+  "coverage": 0.216
+ },
+ "arcane/rune": {
+  "use": "particle or card, single invented glyph",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.104
+ },
+ "arcane/orbit_strip": {
+  "use": "tiling strip, energy band circling a body",
+  "size": [
+   1024,
+   128
+  ],
+  "tile_x": true,
+  "coverage": 0.573
+ },
+ "arcane/plate": {
+  "use": "facing card, hexagonal barrier piece",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.133
+ },
+ "arcane/eye": {
+  "use": "facing card, watching glyph",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.1
+ },
+ "explosions/rays": {
+  "use": "billboard, first two frames of a blast",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.217
+ },
+ "explosions/ball": {
+  "use": "billboard, painted blast body",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.402
+ },
+ "explosions/side": {
+  "use": "velocity card, blast pushed one way",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.263
+ },
+ "explosions/ring": {
+  "use": "ground card, pressure ring",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.096
+ },
+ "explosions/ground": {
+  "use": "upright card, blast rising from the floor",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.248
+ },
+ "explosions/column": {
+  "use": "upright card, tall rising blast",
+  "size": [
+   512,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.308
+ },
+ "explosions/flash_petals": {
+  "use": "billboard, wide tapered petals",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.183
+ },
+ "smoke/puff_round": {
+  "use": "billboard, base smoke mass",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.387
+ },
+ "smoke/puff_torn": {
+  "use": "billboard, second variant with open edges",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.352
+ },
+ "smoke/curl": {
+  "use": "upright card, one drawn curl",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.103
+ },
+ "smoke/wisp": {
+  "use": "upright card, thin rising line",
+  "size": [
+   256,
+   1024
+  ],
+  "tile_x": false,
+  "coverage": 0.138
+ },
+ "smoke/trail": {
+  "use": "tiling ribbon, smoke left by a projectile",
+  "size": [
+   1024,
+   256
+  ],
+  "tile_x": true,
+  "coverage": 0.278
+ },
+ "smoke/ring": {
+  "use": "ground or facing card, rolling smoke ring",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.146
+ },
+ "smoke/steam": {
+  "use": "upright card, light steam strokes",
+  "size": [
+   512,
+   512
+  ],
+  "tile_x": false,
+  "coverage": 0.086
+ },
+ "particles/stroke": {
+  "use": "velocity particle, the default spark",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.053
+ },
+ "particles/comet": {
+  "use": "velocity particle, heavier head",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.077
+ },
+ "particles/needle": {
+  "use": "velocity particle, hairline",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.025
+ },
+ "particles/petal": {
+  "use": "slow particle, one petal",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.181
+ },
+ "particles/glitter": {
+  "use": "twinkling particle",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.079
+ },
+ "particles/ash": {
+  "use": "slow particle, torn flake",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.14
+ },
+ "particles/bead": {
+  "use": "small round particle with a hard edge",
+  "size": [
+   256,
+   256
+  ],
+  "tile_x": false,
+  "coverage": 0.307
+ }
+}

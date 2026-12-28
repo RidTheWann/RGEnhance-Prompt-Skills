@@ -1,6 +1,6 @@
 {
   "name": "enhance",
-  "version": "5.0.1",
+  "version": "5.1.0",
   "description": "Understand every request in depth and deliver the finished work, refine and test prompts, and develop Roblox games and visual assets.",
   "author": {
     "name": "RidTheWann",
@@ -21,6 +21,7 @@
     "./skills/roblox-plan",
     "./skills/roblox-playtest",
     "./skills/roblox-release",
-    "./skills/roblox-review"
+    "./skills/roblox-review",
+    "./skills/roblox-vfx"
   ]
 }

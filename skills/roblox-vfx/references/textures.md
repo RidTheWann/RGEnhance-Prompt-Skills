@@ -1,0 +1,201 @@
+# Texture catalogue
+
+113 masters in 14 categories, all from one brush engine, so they sit together in one move. They are greyscale with alpha: dark at the edge of a stroke, pale at its core. Colour comes from a ramp.
+
+## Recolour
+
+Run `recolor.py --element ice assets/textures/fire out/` for one of the built-in elements: fire, ice, crimson, lightning, water, wind, earth, dark, holy, arcane, poison and ink. Use `--ramp` with your own colours from dark edge to pale core for anything else. A name describes the shape, not a limit: `flame_hook` in ice is a frozen lash, `frost_ring` in dark is a curse.
+
+In a kit, set `el` on a layer to an element or to a ramp of the kit, and `tint` to change colour over life. `bake_kit.py` writes the tinted files.
+
+## Orientation
+
+- **Upright cards** stand on their lower edge.
+- **Velocity cards** point up in the file. Their head flies first.
+- **Tiling strips** repeat along X. Use them for beams, trails and scrolling bands, never on a card.
+- **Ground and facing cards** work at any angle. Turn every copy.
+
+To change or add a master, edit its recipe in [paint_textures.py](../scripts/paint_textures.py) and run it with `--only`. The strokes themselves live in [brush.py](../scripts/brush.py). Recipes are deterministic, so the same script paints the same file.
+
+## Fire (10)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `flame_tall` | Upright card, main tongue of a charge or mound | 512 × 512 |
+| `flame_hook` | Upright card, a single tongue that hooks over | 512 × 512 |
+| `flame_fork` | Upright card, three licks from one root | 512 × 512 |
+| `flame_low` | Wide low card for burning ground | 512 × 512 |
+| `fire_whip` | Tiling ribbon for a whip or flame trail | 1024 × 256 |
+| `fire_arc` | Tiling strip for a dome rib, flames lean one way | 1024 × 256 |
+| `fire_ring` | Ground card, ring of short flames seen from above | 512 × 512 |
+| `fire_burst` | Billboard, curling strokes thrown out from a hit | 512 × 512 |
+| `fire_spiral` | Ground or facing card, flames winding inward | 512 × 512 |
+| `ember_trail` | Velocity card, a spark with a broken tail | 512 × 512 |
+
+## Ice (9)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `crystal_face` | Tiling face texture for modelled crystals | 512 × 512 |
+| `frost_fan` | Ground card, frost feathering outward on one side | 512 × 512 |
+| `frost_ring` | Ground card, frost creeping out in a ring | 512 × 512 |
+| `snowflake` | Sigil card or slow large particle | 512 × 512 |
+| `ice_spike` | Upright card, one tall crystal for distance or cheap waves | 512 × 512 |
+| `ice_cluster` | Upright card, uneven crystals from one root | 512 × 512 |
+| `ice_shard` | Velocity card, thin splinter for a shatter | 512 × 512 |
+| `ice_crack` | Ground card, fracture lines under a landing crystal | 512 × 512 |
+| `frost_mist` | Tiling strip for cold air rolling along the floor | 1024 × 256 |
+
+## Hits (10)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `star_four` | Billboard, the first frame of a clean hit | 512 × 512 |
+| `star_uneven` | Billboard, heavier hit with one dominant direction | 512 × 512 |
+| `cut_cross` | Billboard, two crossing cuts with split ends | 512 × 512 |
+| `burst_lines` | Billboard, thin lines with an empty middle | 512 × 512 |
+| `burst_half` | Upright card, lines thrown up from a surface | 512 × 512 |
+| `cone` | Velocity card, spray leaving a hit on one side | 512 × 512 |
+| `ring_broken` | Billboard, snap ring for a parry or landing | 512 × 512 |
+| `scratch` | Billboard, three claw marks of different length | 512 × 512 |
+| `petal_hit` | Billboard, curved petals for a softer hit | 512 × 512 |
+| `impact_frame` | Full-screen overlay, 1 or 2 frames | 1024 × 576 |
+
+## Beams (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `core` | Tiling beam, one loaded stroke with split edges | 1024 × 256 |
+| `thin` | Tiling beam, telegraph or funnel line | 1024 × 128 |
+| `braid` | Tiling beam, three strands crossing | 1024 × 256 |
+| `streaks` | Tiling beam, broken fast lines | 1024 × 256 |
+| `pillar` | Upright card, column with a pale side | 256 × 1024 |
+| `fan` | Upright card, shafts opening from a point | 512 × 512 |
+| `muzzle` | Velocity card, mouth of a beam | 512 × 512 |
+| `end_splash` | Billboard, where a beam meets a surface | 512 × 512 |
+
+## Lightning (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `bolt_strike` | Upright card, main strike with branches | 512 × 1024 |
+| `bolt_thin` | Upright card, second frame of a strike | 512 × 1024 |
+| `bolt_fork` | Billboard, short fork from a hand or weapon | 512 × 512 |
+| `arc_ring` | Billboard, current running around a body | 512 × 512 |
+| `spark_cluster` | Billboard, small discharge at a contact point | 512 × 512 |
+| `bolt_band` | Tiling beam, swap between two offsets every other frame | 1024 × 256 |
+| `net` | Billboard, static crawling over a surface | 512 × 512 |
+| `ground_arc` | Ground card, current spreading after a strike | 512 × 512 |
+
+## Water (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `crest` | Upright card, wave lip curling over | 512 × 512 |
+| `splash_crown` | Upright card, crown splash from a landing | 512 × 512 |
+| `splash_side` | Velocity card, sheet of water torn by speed | 512 × 512 |
+| `water_ribbon` | Tiling ribbon, stream around a body | 1024 × 256 |
+| `ripple` | Ground card, ripples drawn with broken arcs | 512 × 512 |
+| `drop` | Particle, one drop with a tail | 512 × 512 |
+| `whirl` | Ground card, whirlpool lines | 512 × 512 |
+| `foam` | Tiling strip, foam along an edge | 1024 × 128 |
+
+## Wind (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `slash_wide` | Facing card, main cut with a dry inner edge | 512 × 512 |
+| `slash_thin` | Facing card, fast light cut | 512 × 512 |
+| `slash_double` | Facing card, two offset cuts | 512 × 512 |
+| `slash_straight` | Facing card, quick-draw line | 1024 × 256 |
+| `gust` | Velocity card, speed lines around a dash | 512 × 512 |
+| `spiral` | Upright card, updraft winding around a body | 512 × 512 |
+| `wind_ribbon` | Tiling ribbon, clean sword trail | 1024 × 256 |
+| `dust_curl` | Upright card, dust curling off a step | 512 × 512 |
+
+## Earth (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `crack_radial` | Ground card, cracks under a slam | 512 × 512 |
+| `crack_line` | Ground card, a fissure running forward | 1024 × 256 |
+| `rock_face` | Tiling face texture for rocks and mounds | 512 × 512 |
+| `ember_cracks` | Tiling glow mask for burning rock | 512 × 512 |
+| `rubble` | Upright card, chips thrown from the ground | 512 × 512 |
+| `dust_ring` | Ground card, dust pushed out by a landing | 512 × 512 |
+| `stone_spike` | Upright card, rock tooth | 512 × 512 |
+| `scar` | Ground card, gouge left by a blade | 1024 × 256 |
+
+## Dark (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `ink_slash` | Facing card, loaded ink cut with spatter | 512 × 512 |
+| `ink_splat` | Billboard, ink thrown from a cut | 512 × 512 |
+| `tendril` | Upright card, reaching shadow | 512 × 512 |
+| `ink_ribbon` | Tiling ribbon, ink trail behind a blade | 1024 × 256 |
+| `void_ring` | Billboard, dark centre with a thin lit rim | 512 × 512 |
+| `claw` | Facing card, five hooked marks | 512 × 512 |
+| `bloom` | Ground card, shadow opening like a flower | 512 × 512 |
+| `curse_mark` | Ground or facing sigil with torn edges | 512 × 512 |
+
+## Holy (7)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `halo` | Ground or facing card, thin ring with ticks | 512 × 512 |
+| `feather` | Slow particle, one feather | 512 × 512 |
+| `shaft` | Upright card, soft light falling | 256 × 1024 |
+| `sun_disc` | Facing card, small sun with uneven rays | 512 × 512 |
+| `glint` | Billboard, one-frame shine on an edge | 512 × 512 |
+| `wing` | Facing card, one wing of light | 512 × 512 |
+| `cross_flare` | Billboard, vertical flare for judgement or revive | 512 × 1024 |
+
+## Arcane (8)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `sigil_star` | Ground card, hand-drawn star that snaps in first | 512 × 512 |
+| `sigil_ring` | Ground card, outer rings that arrive after the star | 512 × 512 |
+| `sigil_core` | Ground card, inner marks that spin the other way | 512 × 512 |
+| `rune_band` | Tiling strip of invented glyphs | 1024 × 128 |
+| `rune` | Particle or card, single invented glyph | 512 × 512 |
+| `orbit_strip` | Tiling strip, energy band circling a body | 1024 × 128 |
+| `plate` | Facing card, hexagonal barrier piece | 512 × 512 |
+| `eye` | Facing card, watching glyph | 512 × 512 |
+
+## Explosions (7)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `rays` | Billboard, first two frames of a blast | 512 × 512 |
+| `ball` | Billboard, painted blast body | 512 × 512 |
+| `side` | Velocity card, blast pushed one way | 512 × 512 |
+| `ring` | Ground card, pressure ring | 512 × 512 |
+| `ground` | Upright card, blast rising from the floor | 512 × 512 |
+| `column` | Upright card, tall rising blast | 512 × 1024 |
+| `flash_petals` | Billboard, wide tapered petals | 512 × 512 |
+
+## Smoke (7)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `puff_round` | Billboard, base smoke mass | 512 × 512 |
+| `puff_torn` | Billboard, second variant with open edges | 512 × 512 |
+| `curl` | Upright card, one drawn curl | 512 × 512 |
+| `wisp` | Upright card, thin rising line | 256 × 1024 |
+| `trail` | Tiling ribbon, smoke left by a projectile | 1024 × 256 |
+| `ring` | Ground or facing card, rolling smoke ring | 512 × 512 |
+| `steam` | Upright card, light steam strokes | 512 × 512 |
+
+## Particles (7)
+
+| Texture | Use | Size |
+| --- | --- | --- |
+| `stroke` | Velocity particle, the default spark | 256 × 256 |
+| `comet` | Velocity particle, heavier head | 256 × 256 |
+| `needle` | Velocity particle, hairline | 256 × 256 |
+| `petal` | Slow particle, one petal | 256 × 256 |
+| `glitter` | Twinkling particle | 256 × 256 |
+| `ash` | Slow particle, torn flake | 256 × 256 |
+| `bead` | Small round particle with a hard edge | 256 × 256 |

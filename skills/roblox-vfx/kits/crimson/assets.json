@@ -1,0 +1,77 @@
+{
+ "upload": [
+  {
+   "file": "textures/beams-thin.crimson.png",
+   "key": "beams/thin:crimson"
+  },
+  {
+   "file": "textures/dark-ink_splat.crimson.png",
+   "key": "dark/ink_splat:crimson"
+  },
+  {
+   "file": "textures/dark-tendril.crimson.png",
+   "key": "dark/tendril:crimson"
+  },
+  {
+   "file": "textures/hits-cut_cross.crimson.png",
+   "key": "hits/cut_cross:crimson"
+  },
+  {
+   "file": "textures/hits-impact_frame.crimson.png",
+   "key": "hits/impact_frame:crimson"
+  },
+  {
+   "file": "textures/hits-ring_broken.crimson.png",
+   "key": "hits/ring_broken:crimson"
+  },
+  {
+   "file": "textures/hits-scratch.crimson.png",
+   "key": "hits/scratch:crimson"
+  },
+  {
+   "file": "textures/hits-star_four.crimson.png",
+   "key": "hits/star_four:crimson"
+  },
+  {
+   "file": "textures/holy-glint.crimson.png",
+   "key": "holy/glint:crimson"
+  },
+  {
+   "file": "textures/particles-comet.crimson.png",
+   "key": "particles/comet:crimson"
+  },
+  {
+   "file": "textures/particles-needle.crimson.png",
+   "key": "particles/needle:crimson"
+  },
+  {
+   "file": "textures/particles-petal.crimson.png",
+   "key": "particles/petal:crimson"
+  },
+  {
+   "file": "textures/particles-stroke.crimson.png",
+   "key": "particles/stroke:crimson"
+  },
+  {
+   "file": "textures/wind-gust.crimson.png",
+   "key": "wind/gust:crimson"
+  },
+  {
+   "file": "textures/wind-slash_double.crimson.png",
+   "key": "wind/slash_double:crimson"
+  },
+  {
+   "file": "textures/wind-slash_straight.crimson.png",
+   "key": "wind/slash_straight:crimson"
+  },
+  {
+   "file": "textures/wind-slash_thin.crimson.png",
+   "key": "wind/slash_thin:crimson"
+  },
+  {
+   "file": "textures/wind-slash_wide.crimson.png",
+   "key": "wind/slash_wide:crimson"
+  }
+ ],
+ "strips_turned": false
+}

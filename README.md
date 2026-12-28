@@ -1,6 +1,6 @@
 # RGEnhance Prompt Skills
 
-RGEnhance makes the active agent understand every message in depth and then do the work. You write the way you always do. The improving happens in the agent's own reasoning, and the reply is the finished result, not a better prompt for you to send again. It works across subjects and languages. The plugin also includes two prompt skills, an enhancer and an evaluator, and eight specialized skills for Roblox development.
+RGEnhance makes the active agent understand every message in depth and then do the work. You write the way you always do. The improving happens in the agent's own reasoning, and the reply is the finished result, not a better prompt for you to send again. It works across subjects and languages. The plugin also includes two prompt skills, an enhancer and an evaluator, and nine specialized skills for Roblox development.
 
 ## Automatic prompt enhancement
 
@@ -106,6 +106,7 @@ Start with the task you want to complete. You can use any skill without running 
 | [Execute or resume a plan](skills/roblox-execute/SKILL.md) and see which work can proceed now and in later batches | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Create game art](skills/roblox-art-prompt/SKILL.md) with a connected image tool or prepare prompts for one, and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
 | [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat and effects against current engine APIs | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
+| [Make combat effects](skills/roblox-vfx/SKILL.md) from a reference, 113 painted textures and three ready kits, and test picture and motion | `/enhance:roblox-vfx` | `$enhance:roblox-vfx` |
 | [Diagnose a bug](skills/roblox-debug/SKILL.md) and verify the fix | `/enhance:roblox-debug` | `$enhance:roblox-debug` |
 | [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices, including a live Studio session | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |
 | [Review a change](skills/roblox-review/SKILL.md), including AI-written code, or evaluate feedback against the brief | `/enhance:roblox-review` | `$enhance:roblox-review` |
@@ -149,8 +150,13 @@ If scripts are disabled, copy the desired folders from [skills](skills) into `.a
 | [blender_audit.py](skills/roblox-game-dev/scripts/blender_audit.py) | Inspect meshes, topology, skin weights, rigs and timing inside the 3D editor. |
 | [comp_audit.jsx](skills/roblox-game-dev/scripts/comp_audit.jsx) | Report composition timing, markers, layer properties and frame-rate mismatches. |
 | [ActionClock.luau](skills/roblox-game-dev/scripts/ActionClock.luau) | Schedule and cancel events during a gameplay action. |
+| [study_reference.py](skills/roblox-vfx/scripts/study_reference.py) | Measure tone and rhythm in a [reference video](skills/roblox-vfx/references/study.md) and write limits for the check below. |
+| [check_kit.py](skills/roblox-vfx/scripts/check_kit.py) | Run [picture and motion tests](skills/roblox-vfx/references/checks.md) on a rendered effect. |
+| [compare_reference.py](skills/roblox-vfx/scripts/compare_reference.py) | Put a reference and your effect side by side, lined up on the hit. |
+| [recolor.py](skills/roblox-vfx/scripts/recolor.py) | Tint the [painted textures](skills/roblox-vfx/references/textures.md) for any element. |
+| [bake_kit.py](skills/roblox-vfx/scripts/bake_kit.py) | Turn a kit into [textures to upload and a data module](skills/roblox-vfx/references/roblox.md). |
 | [Trace.luau](skills/roblox-debug/scripts/Trace.luau) | Keep a bounded, ordered record of one operation across stages while debugging. |
 
-The `.mjs` tools use `node` 22 or later with no additional packages. Editor scripts run inside their respective applications. Installing the plugin does not upload assets, purchase items, or publish a game.
+The `.mjs` tools use `node` 22 or later with no additional packages. The effect tools in `.py` files use Python 3 with numpy and Pillow. Editor scripts run inside their respective applications. Installing the plugin does not upload assets, purchase items, or publish a game.
 
 [Design and verification](docs/design.md) · [License](LICENSE)
