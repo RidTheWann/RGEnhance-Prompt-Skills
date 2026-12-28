@@ -31,7 +31,11 @@ function V.Cross(a, b) return Vector3.new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X
 function V.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 function V.Lerp(a, b, t) return a + (b - a) * t end
 Vector3.zero, Vector3.xAxis, Vector3.yAxis, Vector3.zAxis = Vector3.new(), Vector3.new(1, 0, 0), Vector3.new(0, 1, 0), Vector3.new(0, 0, 1)
-Vector2 = { new = function(x, y) finite(x, y) return { X = x, Y = y } end }
+local P = {}
+P.__index = P
+Vector2 = { new = function(x, y) finite(x, y) return setmetatable({ X = x, Y = y }, P) end }
+P.__add = function(a, b) return Vector2.new(a.X + b.X, a.Y + b.Y) end
+P.__mul = function(a, b) return Vector2.new(a.X * b, a.Y * b) end
 UDim2 = { fromScale = function(x, y) return { x, y } end, fromOffset = function(x, y) return { x, y } end }
 
 local C = {}
@@ -54,6 +58,11 @@ function CFrame.fromAxisAngle(axis, a)
 	local k, c, s = axis.Unit, math.cos(a), math.sin(a)
 	local function r(v) return v * c + k:Cross(v) * s + k * (k:Dot(v) * (1 - c)) end
 	return frame(Vector3.zero, r(Vector3.xAxis), r(Vector3.yAxis), r(Vector3.zAxis))
+end
+function CFrame.lookAt(from, to)
+	local z = (from - to).Unit
+	local x = Vector3.yAxis:Cross(z).Unit
+	return frame(from, x, z:Cross(x), z)
 end
 function CFrame.Angles(x, y, z) return CFrame.fromAxisAngle(Vector3.xAxis, x) * CFrame.fromAxisAngle(Vector3.yAxis, y) * CFrame.fromAxisAngle(Vector3.zAxis, z) end
 
@@ -111,7 +120,7 @@ local function instance(class)
 	return object
 end
 Instance = { new = instance }
-workspace = { children = {}, CurrentCamera = { CFrame = CFrame.new(20, 5, 0), WorldToViewportPoint = function() return Vector3.new(640, 360, 10) end } }
+workspace = { children = {}, CurrentCamera = { CFrame = CFrame.new(20, 5, 0), FieldOfView = 70, CameraType = "Custom", WorldToViewportPoint = function() return Vector3.new(640, 360, 10) end } }
 local player = instance("Player")
 local lighting = { children = {} }
 game = { GetService = function(_, name)
@@ -158,7 +167,9 @@ for _, name in { "blaze", "frost", "crimson" } do
 		assert(#hits == #kit.beats.hits, "one call per hit")
 		for i, h in hits do
 			assert(h[1] == i, "hits in order")
-			assert(h[2] >= kit.beats.hits[i] - 1e-6 and h[2] <= kit.beats.hits[i] + 60 / fps + 1e-6, `hit {i} landed at {h[2]}`)
+			local due = kit.beats.hits[i]
+			for _, s in kit.stops do if s[1] < kit.beats.hits[i] then due += s[2] end end
+			assert(h[2] >= due - 1e-6 and h[2] <= due + 60 / fps + 1e-6, `hit {i} landed at {h[2]}, due at {due}`)
 		end
 		assert(count(bound) == 0 and fx.root.Parent == nil, "parked after the end")
 		for o in live do
@@ -195,6 +206,21 @@ for _, name in { "blaze", "frost", "crimson" } do
 		assert(not (fx.gui and fx.gui.Enabled) and fx.grade.Contrast < 1, "no impact frame without flashes")
 	end
 	assert(workspace.CurrentCamera.CFrame == camera, "no shake without flashes")
+	-- The kit camera starts and ends on its keys, then the player's own camera comes back, also after a cancel.
+	local view = workspace.CurrentCamera
+	for _, early in { false, true } do
+		fx:Play(origin, { cinematic = true, flashes = false })
+		step()
+		local first = kit.camera[1]
+		assert(view.CameraType == "CameraType.Scriptable" and view.FieldOfView == first[8], "the kit camera takes over")
+		assert((view.CFrame.Position - origin * Vector3.new(first[2], first[3], first[4])).Magnitude < 1e-6, "on its first key")
+		for _ = 1, if early then 60 else 900 do
+			now += 1 / 60
+			if not step() then break end
+		end
+		if early then fx:Cancel() end
+		assert(view.CameraType == "Custom" and view.FieldOfView == 70 and view.CFrame == camera, "the camera is given back")
+	end
 	fx:Destroy()
 	fx:Destroy()
 	assert(count(live) == before or count(live) == before + 1, "destroy removes everything")
@@ -224,9 +250,45 @@ for o in live do if o.ClassName == "MeshPart" and o.Transparency == 0 then cryst
 assert((crystal.CFrame.Position - Vector3.new(2, 13, -5)).Magnitude < 1e-6 and math.abs(crystal.Size.Y - 6) < 1e-6, "the crystal stands on its spot")
 stand:Destroy()
 
+-- Hit-stop: the picture stands still, then goes on from the same frame.
+local hold = KitPlayer.new({ name = "H", fps = 30, length = 60, seed = 3, beats = { hits = {} }, stops = { { 10, 6 } }, shake = {}, meshes = {}, layers = { { t = "light", at = { 0, 0, 0 }, color = "ffffff", keys = { { 0, 0 }, { 60, 60 } } } } })
+local zero = now
+hold:Play(CFrame.new(0, 0, 0), {})
+local lamp
+for o in live do if o.ClassName == "PointLight" then lamp = o end end
+for _, pair in { { 9, 9 }, { 12, 10 }, { 15.9, 10 }, { 20, 14 } } do
+	now = zero + pair[1] / 30
+	step()
+	assert(math.abs(lamp.Brightness - pair[2] * 1.6) < 1e-6, `frame {pair[1]} shows {lamp.Brightness / 1.6}`)
+end
+hold:Destroy()
+-- Debris leaves its spot, lands after the time gravity allows, and never sinks below the floor.
+local rubble = instance("Folder")
+local rock = instance("MeshPart")
+rock.Name, rock.Parent = "rock_0", rubble
+local throw = KitPlayer.new({ name = "D", fps = 30, length = 90, seed = 3, beats = { hits = {} }, shake = {}, meshes = { rock_0 = { center = { 0, 0, 0 }, size = { 1, 1, 1 } } }, layers = { { t = "debris", tex = "x", mesh = { "rock_0" }, waves = { { 5, 5 } }, at = { 0, 0.5, -5 }, shape = { "ring", 2 }, rise = { 1, 2 }, speed = { 20, 30 }, size = { 1, 1 }, life = { 80, 80 } } } }, { assets = { x = "id" }, meshes = rubble })
+zero = now
+throw:Play(CFrame.new(0, 0, 0), {})
+local top, rest = 0, math.huge
+for f = 1, 88 do
+	now = zero + f / 30
+	step()
+	for o in live do
+		if o.ClassName == "MeshPart" and o.Transparency == 0 then
+			assert(f >= 5 and f <= 85, "a rock shows outside its life")
+			local y = o.CFrame.Position.Y
+			assert(y >= 0.1 - 1e-9, "a rock went below the floor")
+			top = math.max(top, y)
+			if f > 81 then rest = math.min(rest, y) end
+		end
+	end
+end
+assert(top > 2 and top < 9 and rest < 0.4, `rocks rise to {top} and rest at {rest}`)
+throw:Destroy()
+
 -- Missing uploads warn once with names and still play.
 local bare = KitPlayer.new(KITS.crimson)
 bare:Play(CFrame.new(0, 0, 0), {})
-assert(warned and string.find(warned, "wind/slash_wide:crimson", 1, true), "missing uploads are named")
+assert(warned and string.find(warned, "wind/slash_thin:crimson", 1, true), "missing uploads are named")
 bare:Destroy()
 print(table.concat(report, "\n"))

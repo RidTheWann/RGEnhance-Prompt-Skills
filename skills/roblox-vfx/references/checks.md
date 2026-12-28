@@ -1,16 +1,16 @@
 # Checks
 
-Three layers, from fast to slow: pictures and rhythm by number, side by side with the reference, and your own eyes in the real place. The tools need Python 3 with numpy and Pillow. Videos need ffmpeg, the preview needs Godot 4.8 or later, and rebuilding meshes needs Blender 5.
+Three layers, from fast to slow: pictures and rhythm by number, side by side with the reference, and your own eyes in the real place. The tools need Python 3 with numpy and Pillow. Videos need ffmpeg, the preview needs Godot 4.8 or later, and rebuilding meshes or volume flipbooks needs Blender 5.
 
 ## Render the preview
 
 From the skill folder, with absolute paths for the kit and the output:
 
 ```sh
-godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 181 -- kit=/abs/kits/blaze/kit.json
+godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 216 -- kit=/abs/kits/blaze/kit.json
 ```
 
-`--quit-after` is the kit length plus one, so the first file is frame 0. Without `--write-movie` the preview loops in a window, and `from=122` starts at a frame. On a machine without a display, run it under a virtual one such as Xvfb. The preview draws the same spec as the Roblox player, but light, bloom and impact frames are its own.
+`--quit-after` is the kit length plus its hit-stops plus one, so the first file is frame 0. While you work, add `pick=62,122,134,150` to write only those frames and `scale=0.5` for a faster draft. Without `--write-movie` the preview loops in a window, and `from=122` starts at a frame. On a machine without a display, run it under a virtual one such as Xvfb. The preview draws the same spec as the Roblox player, but light, bloom and impact frames are its own.
 
 ## Picture and motion
 
@@ -22,17 +22,18 @@ python3 scripts/check_kit.py kits/blaze/kit.json /abs/out --limits study/study.j
 | --- | --- | --- |
 | Dark space | enough of the picture has luminance below 0.25 on every ordinary frame | 50% |
 | No white-out | little of the picture has luminance above 0.92 | 7% |
-| Impact frames | few, short and not all white | 3 frames, 2 in a row, 30% |
-| Lines, not blobs | few lit pixels survive a 9 pixel opening at 640 × 360 | 60% |
+| Impact frames | few, short and not all white | 3 frames, no flash longer than 3 shown frames, 30% |
+| Lines, not blobs | not too many lit pixels survive a 9 pixel opening at 640 × 360 | 75% |
+| Detail | many separate lit pieces are on screen within 24 frames of a main hit | 145, after two hits |
 | Snap | the hit reaches 70% of its area quickly | 3 frames |
 | Hold | motion in the pause is small next to the snap | 35% |
 | Uneven hits | gaps vary and no two neighbours are equal | spread 0.25 |
 | Waves | a layer arrives in four or more waves, none on an even beat | |
 | Clean ending | almost nothing is lit after the clear frame | 0.4% |
 
-The defaults come from the 26 hits in [the study](study.md): the white limit is their ninetieth percentile, the blob limit is just above their median and the dark limit is just above their tenth percentile. Use limits from your own reference when you have one.
+The defaults come from the 26 hits in [the study](study.md): the white limit is their ninetieth percentile, the blob limit is their seventy-fifth percentile, the detail limit is their twenty-fifth and the dark limit is just above their tenth. A hit-stop repeats frames on purpose, so repeats are skipped before measuring. Use limits from your own reference when you have one.
 
-The tests read `beats` in the spec for hits, holds and snaps, so a wrong entry there can hide a fault. Compare it with the frames. They know nothing about beauty, taste or readability in a fight. A dull move can pass all of them.
+The tests read `beats` in the spec for hits, holds and snaps, so a wrong entry there can hide a fault. Compare it with the frames. They know nothing about beauty, taste or readability in a fight. A dull move can pass all of them, and the detail test counts pieces without asking whether they belong there.
 
 ## Side by side
 
@@ -51,4 +52,4 @@ Keep reference frames on your machine. They belong to their author, so do not co
 
 ## Files and player
 
-`bake_kit.py --check` fails when the baked files no longer match the spec. The repository's tests also run the Roblox player against a stand-in for the engine at four frame rates and check hits, curve handles, crystal footing, cancelling and clean-up.
+`bake_kit.py --check` fails when the baked files no longer match the spec. The repository's tests also run the Roblox player against a stand-in for the engine at four frame rates and check hits, hit-stops, curve handles, crystal footing, the flight of debris, the kit camera, cancelling and clean-up.

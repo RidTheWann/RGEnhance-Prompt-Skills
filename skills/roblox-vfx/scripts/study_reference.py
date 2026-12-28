@@ -56,7 +56,7 @@ def envelope(m, h):
     seen = m["lit"][win] > 0.01
     return dict(hit=h, before=round(float(lit[max(0, k - 4):k].mean() / max(lit[top], 1e-6)), 3), frames_to_full=top - k, core_frames=life(pale, core) - k,
                 colour_frames=life(lit, top) - k, dark_min=round(float(m["dark"][win].min()), 3), white_max=round(float(m["white"][win].max()), 3),
-                blob=round(float(np.median(m["blob"][win][seen])) if seen.any() else 0.0, 3))
+                blob=round(float(np.median(m["blob"][win][seen])) if seen.any() else 0.0, 3), pieces=int(m["pieces"][win].max()))
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         col = lambda k: np.array([r[k] for r in rows])
         # Limits sit inside the reference, not at its extremes. The dark share never drops below a third of the screen.
         result["limits"] = dict(dark_min=round(float(max(0.35, np.percentile(col("dark_min"), 10))), 3), white_max=round(float(max(0.02, np.percentile(col("white_max"), 90))), 3),
-                                blob_max=round(float(np.clip(np.percentile(col("blob"), 60), 0.35, 0.75)), 3), snap_frames=int(np.clip(np.percentile(col("frames_to_full"), 25), 2, 4)))
+                                blob_max=round(float(np.clip(np.percentile(col("blob"), 75), 0.35, 0.78)), 3), pieces_min=int(np.percentile(col("pieces"), 25)), snap_frames=int(np.clip(np.percentile(col("frames_to_full"), 25), 2, 4)))
         result["gaps"] = np.diff(hits).tolist()
     (a.out / "study.json").write_text(json.dumps(result, indent=1) + "\n")
     print(f"{len(files)} frames, {len(hits)} hits {'picked by eye' if picked else 'suggested: check them on the sheets, then run again with --hits'}")

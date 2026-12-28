@@ -13,16 +13,60 @@
    "key": "dark/tendril:crimson"
   },
   {
+   "file": "textures/earth-crack_radial.crimson.png",
+   "key": "earth/crack_radial:crimson"
+  },
+  {
+   "file": "textures/earth-rock_face.stone.png",
+   "key": "earth/rock_face:stone"
+  },
+  {
+   "file": "textures/flip-burst.blood.png",
+   "key": "flip/burst:blood"
+  },
+  {
+   "file": "textures/flip-burst_ground.blood.png",
+   "key": "flip/burst_ground:blood"
+  },
+  {
+   "file": "textures/flip-cone.blood.png",
+   "key": "flip/cone:blood"
+  },
+  {
+   "file": "textures/flip-dust_ring.blood.png",
+   "key": "flip/dust_ring:blood"
+  },
+  {
+   "file": "textures/flip-fire_loop.blood.png",
+   "key": "flip/fire_loop:blood"
+  },
+  {
+   "file": "textures/flip-ground_smoke.bloodmist.png",
+   "key": "flip/ground_smoke:bloodmist"
+  },
+  {
+   "file": "textures/flip-slash_tear.blood.png",
+   "key": "flip/slash_tear:blood"
+  },
+  {
+   "file": "textures/flip-splash.blood.png",
+   "key": "flip/splash:blood"
+  },
+  {
+   "file": "textures/flip-tongue_a.blood.png",
+   "key": "flip/tongue_a:blood"
+  },
+  {
+   "file": "textures/flip-tongue_b.blood.png",
+   "key": "flip/tongue_b:blood"
+  },
+  {
    "file": "textures/hits-cut_cross.crimson.png",
    "key": "hits/cut_cross:crimson"
   },
   {
    "file": "textures/hits-impact_frame.crimson.png",
    "key": "hits/impact_frame:crimson"
-  },
-  {
-   "file": "textures/hits-ring_broken.crimson.png",
-   "key": "hits/ring_broken:crimson"
   },
   {
    "file": "textures/hits-scratch.crimson.png",
@@ -37,6 +81,14 @@
    "key": "holy/glint:crimson"
   },
   {
+   "file": "textures/particles-bead.crimson.png",
+   "key": "particles/bead:crimson"
+  },
+  {
+   "file": "textures/particles-bead.moon.png",
+   "key": "particles/bead:moon"
+  },
+  {
    "file": "textures/particles-comet.crimson.png",
    "key": "particles/comet:crimson"
   },
@@ -49,28 +101,12 @@
    "key": "particles/petal:crimson"
   },
   {
-   "file": "textures/particles-stroke.crimson.png",
-   "key": "particles/stroke:crimson"
-  },
-  {
-   "file": "textures/wind-gust.crimson.png",
-   "key": "wind/gust:crimson"
-  },
-  {
-   "file": "textures/wind-slash_double.crimson.png",
-   "key": "wind/slash_double:crimson"
-  },
-  {
    "file": "textures/wind-slash_straight.crimson.png",
    "key": "wind/slash_straight:crimson"
   },
   {
    "file": "textures/wind-slash_thin.crimson.png",
    "key": "wind/slash_thin:crimson"
-  },
-  {
-   "file": "textures/wind-slash_wide.crimson.png",
-   "key": "wind/slash_wide:crimson"
   }
  ],
  "strips_turned": false

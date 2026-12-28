@@ -26,6 +26,32 @@ def frames_of(source, start=None, end=None, fps=30):
     return sorted(Path(tmp.name).iterdir()), tmp
 
 
+def pieces(lit):
+    """Number of separate lit shapes, found by joining the runs of each row with those of the row above."""
+    parent, above, last = [], [], -2
+    edge = np.diff(np.pad(lit.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    ys, xs = np.nonzero(edge == 1)
+    ends = np.nonzero(edge == -1)[1]
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    row = []
+    for y, a, b in zip(ys.tolist(), xs.tolist(), ends.tolist()):
+        if y != last:
+            above, row, last = (row if y == last + 1 else []), [], y
+        me = len(parent)
+        parent.append(me)
+        for c, d, other in above:
+            if c < b and a < d:
+                parent[root(other)] = root(me)
+        row.append((a, b, me))
+    return sum(1 for i, p in enumerate(parent) if i == p)
+
+
 def one(job):
     path, crop = job
     im = Image.open(path).convert("RGB")
@@ -38,15 +64,16 @@ def one(job):
     lit = top > 0.55
     mask = Image.fromarray((lit * 255).astype(np.uint8))
     blob = np.asarray(mask.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))) > 0
+    calm = lit[int(H * 0.14):int(H * 0.92)]      # captions and letterbox bars live outside this band
     small = np.asarray(im.resize((160, 90), Image.BILINEAR), np.float32) / 255
     return dict(dark=float((lum < 0.25).mean()), white=float((lum > 0.92).mean()), lit=float(lit.mean()), pale=float((lum > 0.75).mean()),
-                blob=float((blob & lit).sum() / max(1, lit.sum())), small=small)
+                blob=float((blob & lit).sum() / max(1, lit.sum())), reach=float((top > 0.25).mean()), pieces=pieces(calm), small=small)
 
 
 def measure(files, crop=None, jobs=4):
-    """Per-frame arrays: dark, white, lit, pale, blob and motion (mean change since the previous frame)."""
+    """Per-frame arrays: dark, white, lit, pale, blob, reach, pieces and motion (mean change since the previous frame)."""
     with ProcessPoolExecutor(jobs) as pool:
         rows = list(pool.map(one, [(str(f), crop) for f in files], chunksize=8))
-    out = {k: np.array([r[k] for r in rows]) for k in ("dark", "white", "lit", "pale", "blob")}
+    out = {k: np.array([r[k] for r in rows]) for k in ("dark", "white", "lit", "pale", "blob", "reach", "pieces")}
     out["motion"] = np.array([0.0] + [float(np.abs(b["small"] - a["small"]).mean()) for a, b in zip(rows, rows[1:])])
     return out

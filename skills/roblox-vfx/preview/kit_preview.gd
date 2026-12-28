@@ -4,7 +4,9 @@ extends Node3D
 ##   godot --path preview -- kit=/abs/kits/blaze/kit.json
 ##   godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 171 -- kit=/abs/kits/blaze/kit.json
 ##
-## Everything is a pure function of the frame number, so any frame can be reached directly with from=N.
+##   godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 4 -- kit=/abs/kits/blaze/kit.json pick=62,122,134,150
+##
+## Everything is a pure function of the frame number, so from=N starts anywhere and pick=... writes only those frames.
 
 const LN2 := 0.69314718
 const RAMPS := {
@@ -18,6 +20,8 @@ const RAMPS := {
 var kit: Dictionary
 var root_dir: String
 var clock := 0.0
+var picks: PackedStringArray = []
+var tick := 0
 var rng := RandomNumberGenerator.new()
 var layers: Array[Dictionary] = []
 var textures := {}
@@ -27,6 +31,10 @@ var floor_mat: ShaderMaterial
 var post: ShaderMaterial
 var actors := {}
 var poses: Dictionary
+var flips: Dictionary
+var lamps: Array[Dictionary] = []
+var env: Environment
+var moon: DirectionalLight3D
 
 
 func _ready() -> void:
@@ -38,10 +46,13 @@ func _ready() -> void:
 	kit = JSON.parse_string(FileAccess.get_file_as_string(path))
 	root_dir = path.get_base_dir().path_join("../..").simplify_path()
 	clock = float(args.get("from", "0"))
+	get_viewport().scaling_3d_scale = float(args.get("scale", "1"))    # scale=0.5 renders drafts about three times faster
+	if args.has("pick"):
+		picks = args.pick.split(",")
+		clock = float(picks[0])
 	rng.seed = int(kit.get("seed", 7))
 	poses = JSON.parse_string(FileAccess.get_file_as_string("res://poses.json"))
-	RenderingServer.global_shader_parameter_add("fx_light", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
-	RenderingServer.global_shader_parameter_add("fx_color", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
+	flips = JSON.parse_string(FileAccess.get_file_as_string(root_dir.path_join("assets/flipbooks/index.json")))
 	_load_meshes()
 	_stage()
 	for name in kit.get("actors", {}): _actor(name, kit.actors[name])
@@ -50,12 +61,23 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if picks.size() > 0:
+		_apply(float(picks[mini(tick, picks.size() - 1)]))
+		tick += 1
+		return
 	_apply(clock)
 	clock += 1.0 if Engine.get_write_movie_path() != "" else _delta * float(kit.fps)
-	if clock >= float(kit.length) + 24.0: clock = 0.0
+	if clock >= float(kit.length) + held(1e9) + 24.0: clock = 0.0
 
 
 # ---- helpers
+
+func held(f: float) -> float:
+	## Frames spent in hit-stops before playback frame f.
+	var total := 0.0
+	for s in kit.get("stops", []):
+		if f >= s[0] + total: total += clampf(f - s[0] - total, 0.0, s[1])
+	return total
 
 func seq(points: Variant, x: float) -> float:
 	if points is float or points is int: return float(points)
@@ -91,7 +113,8 @@ func ramp_of(el: String) -> PackedVector3Array:
 
 func texture(name: String) -> ImageTexture:
 	if not textures.has(name):
-		var im := Image.load_from_file(root_dir.path_join("assets/textures/%s.png" % name))
+		var folder := "assets/flipbooks/%s.png" % name.trim_prefix("flip/") if name.begins_with("flip/") else "assets/textures/%s.png" % name
+		var im := Image.load_from_file(root_dir.path_join(folder))
 		im.generate_mipmaps()
 		textures[name] = ImageTexture.create_from_image(im)
 	return textures[name]
@@ -103,6 +126,7 @@ func material(l: Dictionary, order: int) -> ShaderMaterial:
 	m.set_shader_parameter("ramp", ramp_of(l.el))
 	m.set_shader_parameter("light", float(l.get("light", 0.6)))
 	m.set_shader_parameter("glow", float(l.get("glow", 1.0)))
+	m.set_shader_parameter("grid", float(flips[l.tex.trim_prefix("flip/")].grid) if l.tex.begins_with("flip/") else 1.0)
 	m.render_priority = clampi(order - 60 + int(l.get("z", 0)) * 8, -128, 127)
 	return m
 
@@ -129,26 +153,43 @@ func _load_meshes() -> void:
 		meshes[String(n.name)] = {mesh = n.mesh, at = n.position}
 
 func _stage() -> void:
-	var env := Environment.new()
+	## A neutral night courtyard. Stone relief and broken pillars show what the light of a move does to a place.
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color(0.020, 0.022, 0.045)
-	sky.sky_horizon_color = Color(0.062, 0.074, 0.130)
-	sky.ground_horizon_color = Color(0.062, 0.074, 0.130)
-	sky.ground_bottom_color = Color(0.02, 0.022, 0.045)
-	sky.sky_curve = 0.10
+	sky.sky_top_color = Color(0.030, 0.036, 0.075)
+	sky.sky_horizon_color = Color(0.105, 0.150, 0.290)
+	sky.ground_horizon_color = Color(0.105, 0.150, 0.290)
+	sky.ground_bottom_color = Color(0.02, 0.024, 0.05)
+	sky.sky_curve = 0.16
 	sky.sun_angle_max = 0.0
 	env.sky = Sky.new()
 	env.sky.sky_material = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.36, 0.44, 0.78)
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.070, 0.105, 0.215)
+	env.fog_density = 0.0085
+	env.fog_sky_affect = 0.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.32
-	env.glow_strength = 0.9
-	env.glow_hdr_threshold = 0.92
+	env.glow_normalized = false
+	for i in 7: env.set_glow_level(i, [0.0, 0.5, 0.9, 0.8, 0.5, 0.25, 0.08][i])
+	env.glow_intensity = 0.30
+	env.glow_strength = 0.95
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.0
+	env.glow_hdr_scale = 1.6
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	moon = DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-34, -142, 0)
+	moon.light_color = Color(0.56, 0.68, 1.0)
+	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 70.0
+	add_child(moon)
 	var fl := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(400, 400)
@@ -157,6 +198,7 @@ func _stage() -> void:
 	floor_mat.shader = load("res://floor.gdshader")
 	fl.material_override = floor_mat
 	add_child(fl)
+	_ruins()
 	cam = Camera3D.new()
 	cam.near = 0.2
 	add_child(cam)
@@ -169,6 +211,37 @@ func _stage() -> void:
 	rect.material = post
 	layer.add_child(rect)
 	add_child(layer)
+
+func _ruins() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.30, 0.32, 0.40)
+	stone.roughness = 0.9
+	for i in 15:
+		var a := TAU * (i + r.randf_range(-0.2, 0.2)) / 15.0
+		var at := Vector3(cos(a), 0, sin(a)) * r.randf_range(30.0, 40.0) + Vector3(0, 0, -10)
+		if at.x > 14.0: continue        # the camera side stays open
+		var h := r.randf_range(4.0, 17.0)
+		var y := 0.0
+		while y < h:
+			var b := BoxMesh.new()
+			b.size = Vector3(3.0, 1.9, 3.0) * r.randf_range(0.92, 1.04)
+			var o := MeshInstance3D.new()
+			o.mesh = b
+			o.material_override = stone
+			o.position = at + Vector3(r.randf_range(-0.12, 0.12), y + 0.95, r.randf_range(-0.12, 0.12))
+			o.rotation.y = r.randf_range(-0.12, 0.12) + a
+			add_child(o)
+			y += 1.95
+		for j in 3:
+			var c := MeshInstance3D.new()
+			c.mesh = meshes["rock_%d" % r.randi_range(0, 4)].mesh
+			c.material_override = stone
+			c.position = at + Vector3(r.randf_range(-4, 4), 0.3, r.randf_range(-4, 4))
+			c.scale = Vector3.ONE * r.randf_range(1.0, 3.2)
+			c.rotation.y = r.randf() * TAU
+			add_child(c)
 
 func _box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
 	var b := BoxMesh.new()
@@ -279,6 +352,8 @@ func _add(l: Dictionary) -> void:
 		"beam": _add_beams(e)
 		"ribbon": _add_ribbon(e)
 		"solid": _add_solid(e)
+		"debris": _add_debris(e)
+		"light": _add_lamp(e)
 	layers.append(e)
 
 func _waves(l: Dictionary) -> Array:
@@ -298,6 +373,9 @@ func _shape(l: Dictionary, i: int, n: int) -> Array:
 		"sphere":
 			var d := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
 			return [d * s[1], d]
+		"line":
+			var k := clampf((i + 0.5 + rng.randf_range(-0.35, 0.35)) / n, 0.0, 1.0)
+			return [v3(s[1]).lerp(v3(s[2]), k), Vector3.UP]
 		"box":
 			return [Vector3(rng.randf_range(-1, 1) * s[1], rng.randf_range(-1, 1) * s[2], rng.randf_range(-1, 1) * s[3]), Vector3.UP]
 	var d := Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
@@ -322,11 +400,12 @@ func _add_cards(e: Dictionary) -> void:
 			else: dir = v3(d).normalized()
 			if l.has("rise"): dir = (dir + Vector3.UP * pick(l.rise)).normalized()
 			if float(l.get("spread", 0.0)) > 0.0: dir = _cone(dir, l.spread)
-			list.append({f = float(w[0]) + (float(rng.randi_range(0, int(l.loose))) if l.has("loose") else 0.0), at = v3(l.get("at", [0, 0, 0])) + s[0], dir = dir, speed = pick(l.get("speed", 0.0)),
-				life = pick(l.life), size = pick(l.get("vary", 1.0)), rot = deg_to_rad(pick(l.get("rot", 0.0))), spin = deg_to_rad(pick(l.get("spin", 0.0)))})
+			list.append({f = float(w[0]) + (float(rng.randi_range(0, int(l.loose))) if l.has("loose") else 0.0) + i * float(l.get("march", 0.0)), at = v3(l.get("at", [0, 0, 0])) + s[0], dir = dir, speed = pick(l.get("speed", 0.0)),
+				life = pick(l.life), size = pick(l.get("vary", 1.0)), rot = deg_to_rad(pick(l.get("rot", 0.0))), spin = deg_to_rad(pick(l.get("spin", 0.0))), start = rng.randf()})
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	mm.use_custom_data = true
 	mm.mesh = QuadMesh.new()
 	mm.instance_count = list.size()
 	var o := MultiMeshInstance3D.new()
@@ -383,6 +462,10 @@ func _draw_cards(e: Dictionary, f: float) -> void:
 		var c := tint(l.get("tint"), x)
 		c.a = seq(l.get("fade", [[0, 1], [0.6, 1], [1, 0]]), x)
 		mm.set_instance_color(i, c)
+		if l.tex.begins_with("flip/"):
+			var info: Dictionary = flips[l.tex.trim_prefix("flip/")]
+			var at: float = fposmod(p.start * info.frames + age, info.frames) if info.loop else minf(x, 0.9999) * info.frames
+			mm.set_instance_custom_data(i, Color(floorf(at), fposmod(at, 1.0) if info.grid > 4 or p.life > info.frames * 1.3 else 0.0, 0, 0))
 	e.node.visible = any
 
 func _polar(p: Variant, i: int, n: int, jitter: Array) -> Vector3:
@@ -551,6 +634,7 @@ func _add_solid(e: Dictionary) -> void:
 	var mat := solid(l.tex, l.el, 0.5, true, float(l.get("ambient", 0.6)))
 	mat.set_shader_parameter("line_value", float(l.get("line", 0.94)))
 	mat.set_shader_parameter("depth", float(l.get("depth", 1.0)))
+	mat.set_shader_parameter("lit", float(l.get("lit", 1.0)))
 	mat.set_shader_parameter("crack", float(l.get("crack", 0.0)))
 	var items := []
 	for it in l.items:
@@ -564,7 +648,7 @@ func _add_solid(e: Dictionary) -> void:
 		var pieces := []
 		if l.has("shatter"):
 			var k := 0
-			while meshes.has("%s_p%d" % [name, k]):
+			while meshes.has("%s_p%d" % [name, k]) and k < int(l.get("pieces", 99)):
 				var m: Dictionary = meshes["%s_p%d" % [name, k]]
 				var home: Vector3 = b * (m.at * size)
 				var dir := (Vector3(home.x, 0, home.z) * 0.9 + axis.cross(Vector3.UP) * 0.0 + Vector3(rng.randfn(), rng.randfn() * 0.7 + 0.7, rng.randfn())).normalized()
@@ -611,9 +695,66 @@ func _draw_solid(e: Dictionary, f: float) -> void:
 				p.node.set_instance_shader_parameter("heat", exp(-t * 14.0))
 
 
+func _add_lamp(e: Dictionary) -> void:
+	var l: Dictionary = e.spec
+	var o := OmniLight3D.new()
+	o.position = v3(l.at)
+	o.light_color = Color(l.color)
+	o.omni_range = float(l.get("range", 44.0))
+	o.omni_attenuation = 1.15
+	o.light_specular = 1.0
+	o.shadow_enabled = lamps.size() < 2
+	add_child(o)
+	e.node = o
+	lamps.append(e)
+
+func _add_debris(e: Dictionary) -> void:
+	## Rocks with real flight: closed-form ballistics, one bounce, then they lie still, cool and shrink away.
+	var l: Dictionary = e.spec
+	var mat := solid(l.tex, l.el, 0.5, true, float(l.get("ambient", 0.5)))
+	mat.set_shader_parameter("line_value", float(l.get("line", 0.34)))
+	mat.set_shader_parameter("crack", float(l.get("crack", 0.0)))
+	var list := []
+	for w in _waves(l):
+		for i in int(w[1]):
+			var s := _shape(l, i, int(w[1]))
+			var dir: Vector3 = (s[1] + Vector3.UP * pick(l.get("rise", 1.0))).normalized()
+			list.append({f = float(w[0]) + rng.randf_range(0.0, float(l.get("loose", 0))), at = v3(l.at) + s[0], v = dir * pick(l.speed), size = pick(l.size), life = pick(l.life), axis = Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized(),
+				spin = rng.randf_range(-12, 12), node = _solid_node(meshes[l.mesh[rng.randi() % l.mesh.size()]].mesh, mat), squash = Vector3(1, rng.randf_range(0.6, 1.0), rng.randf_range(0.7, 1.2))})
+	e.list = list
+
+func _draw_debris(e: Dictionary, f: float) -> void:
+	var g: float = e.spec.get("gravity", 62.0)
+	for p in e.list:
+		var age: float = f - p.f
+		p.node.visible = age >= 0.0 and age < p.life
+		if not p.node.visible: continue
+		var t: float = age / float(kit.fps)
+		var y0: float = p.at.y
+		var land: float = 1e9 if g <= 0.0 else (p.v.y + sqrt(maxf(p.v.y * p.v.y + 2.0 * g * maxf(y0 - 0.1, 0.0), 0.0))) / g
+		var pos: Vector3
+		var turn: float
+		if t < land:
+			pos = p.at + p.v * t - Vector3.UP * 0.5 * g * t * t
+			turn = p.spin * t
+		else:
+			var u := t - land
+			var hop: float = (g * land - p.v.y) * 0.32
+			var air := 2.0 * hop / g
+			var slide: Vector3 = Vector3(p.v.x, 0, p.v.z) * (minf(u, air) * 0.55 + 0.10 * (1.0 - exp(-maxf(u - air, 0.0) * 9.0)))
+			pos = p.at + Vector3(p.v.x, 0, p.v.z) * land + slide
+			pos.y = 0.1 + maxf(0.0, hop * u - 0.5 * g * u * u) if u < air else 0.1
+			turn = p.spin * land + p.spin * 0.4 * minf(u, air)
+		pos.y = maxf(pos.y, 0.1)
+		var k: float = age / p.life
+		p.node.transform = Transform3D(Basis(p.axis, turn) * Basis.from_scale(p.squash * p.size * (1.0 - smoothstep(0.78, 1.0, k))), pos + Vector3.UP * p.size * 0.12)
+		p.node.set_instance_shader_parameter("heat", float(e.spec.get("flash", 0.0)) * exp(-age / 4.0))
+
+
 # ---- frame
 
-func _apply(f: float) -> void:
+func _apply(shown: float) -> void:
+	var f := shown - held(shown)
 	var c: Array = kit.camera.keys
 	var get_key := func(i: int) -> float:
 		var k: Array = []
@@ -625,7 +766,7 @@ func _apply(f: float) -> void:
 		return k[-1][1]
 	var shake := Vector3.ZERO
 	var r := RandomNumberGenerator.new()
-	r.seed = int(f) * 7919 + 13
+	r.seed = int(shown) * 7919 + 13
 	for s in kit.camera.get("shake", []):
 		if f >= s[0]: shake += Vector3(r.randf_range(-1, 1), r.randf_range(-1, 1), r.randf_range(-1, 1)) * s[1] * exp(-(f - s[0]) / 3.0)
 	cam.position = Vector3(get_key.call(1), get_key.call(2), get_key.call(3)) + shake * 0.5
@@ -633,8 +774,6 @@ func _apply(f: float) -> void:
 	cam.fov = get_key.call(7)
 	cam.force_update_transform()
 	for a in actors.values(): _move_actor(a, f)
-	var light := Vector4.ZERO
-	var color := Color.BLACK
 	var dim := 0.0
 	var style := 0
 	var impact: Dictionary = {}
@@ -645,20 +784,18 @@ func _apply(f: float) -> void:
 			"beam": _draw_beams(e, f)
 			"ribbon": _draw_ribbon(e, f)
 			"solid": _draw_solid(e, f)
-			"light":
-				var b := seq(l.keys, f)
-				if b > light.w:
-					light = Vector4(l.at[0], l.at[1], l.at[2], b)
-					color = Color(l.color).srgb_to_linear()
+			"debris": _draw_debris(e, f)
+			"light": e.node.light_energy = seq(l.keys, f) * 4.0 * (r.randf_range(0.88, 1.0) if l.get("flicker", true) else 1.0)
 			"dim": dim = maxf(dim, seq(l.keys, f))
 			"impact":
 				for i in l.f.size():
 					if int(f) == int(l.f[i]):
 						style = int(l.style[i])
 						impact = l
-	RenderingServer.global_shader_parameter_set("fx_light", light)
-	RenderingServer.global_shader_parameter_set("fx_color", Vector4(color.r, color.g, color.b, 1))
-	floor_mat.set_shader_parameter("dim", dim)
+	env.ambient_light_energy = lerpf(0.55, 0.10, dim)
+	env.background_energy_multiplier = lerpf(1.0, 0.32, dim)
+	env.fog_light_energy = lerpf(1.0, 0.30, dim)
+	moon.light_energy = lerpf(0.55, 0.10, dim)
 	post.set_shader_parameter("style", style)
 	if style > 0:
 		var q := ramp_of(impact.el)

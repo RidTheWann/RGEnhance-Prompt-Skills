@@ -17,8 +17,16 @@
    "key": "arcane/sigil_star:fire"
   },
   {
+   "file": "textures/beams-braid.fire.png",
+   "key": "beams/braid:fire"
+  },
+  {
    "file": "textures/beams-core.fire.png",
    "key": "beams/core:fire"
+  },
+  {
+   "file": "textures/beams-pillar.fire.png",
+   "key": "beams/pillar:fire"
   },
   {
    "file": "textures/beams-streaks.fire.png",
@@ -37,32 +45,48 @@
    "key": "earth/rock_face:magma"
   },
   {
-   "file": "textures/explosions-ring.fire.png",
-   "key": "explosions/ring:fire"
-  },
-  {
-   "file": "textures/fire-fire_arc.fire.png",
-   "key": "fire/fire_arc:fire"
+   "file": "textures/earth-rock_face.stone.png",
+   "key": "earth/rock_face:stone"
   },
   {
    "file": "textures/fire-fire_whip.fire.png",
    "key": "fire/fire_whip:fire"
   },
   {
-   "file": "textures/fire-flame_fork.fire.png",
-   "key": "fire/flame_fork:fire"
+   "file": "textures/flip-burst.ember.png",
+   "key": "flip/burst:ember"
   },
   {
-   "file": "textures/fire-flame_hook.fire.png",
-   "key": "fire/flame_hook:fire"
+   "file": "textures/flip-burst_ground.ember.png",
+   "key": "flip/burst_ground:ember"
   },
   {
-   "file": "textures/fire-flame_low.fire.png",
-   "key": "fire/flame_low:fire"
+   "file": "textures/flip-cone.ember.png",
+   "key": "flip/cone:ember"
   },
   {
-   "file": "textures/fire-flame_tall.fire.png",
-   "key": "fire/flame_tall:fire"
+   "file": "textures/flip-dust_ring.ember.png",
+   "key": "flip/dust_ring:ember"
+  },
+  {
+   "file": "textures/flip-fire_loop.ember.png",
+   "key": "flip/fire_loop:ember"
+  },
+  {
+   "file": "textures/flip-fireball.burn.png",
+   "key": "flip/fireball:burn"
+  },
+  {
+   "file": "textures/flip-ground_smoke.smoke.png",
+   "key": "flip/ground_smoke:smoke"
+  },
+  {
+   "file": "textures/flip-tongue_a.ember.png",
+   "key": "flip/tongue_a:ember"
+  },
+  {
+   "file": "textures/flip-tongue_b.ember.png",
+   "key": "flip/tongue_b:ember"
   },
   {
    "file": "textures/hits-burst_half.fire.png",
@@ -103,14 +127,6 @@
   {
    "file": "textures/particles-stroke.fire.png",
    "key": "particles/stroke:fire"
-  },
-  {
-   "file": "textures/smoke-curl.ink.png",
-   "key": "smoke/curl:ink"
-  },
-  {
-   "file": "textures/smoke-steam.ink.png",
-   "key": "smoke/steam:ink"
   }
  ],
  "strips_turned": false

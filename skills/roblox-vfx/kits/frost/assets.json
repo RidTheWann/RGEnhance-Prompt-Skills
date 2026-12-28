@@ -9,8 +9,40 @@
    "key": "beams/thin:ice"
   },
   {
-   "file": "textures/explosions-ring.ice.png",
-   "key": "explosions/ring:ice"
+   "file": "textures/earth-rock_face.stone.png",
+   "key": "earth/rock_face:stone"
+  },
+  {
+   "file": "textures/flip-burst.abyss.png",
+   "key": "flip/burst:abyss"
+  },
+  {
+   "file": "textures/flip-burst_ground.abyss.png",
+   "key": "flip/burst_ground:abyss"
+  },
+  {
+   "file": "textures/flip-cone.abyss.png",
+   "key": "flip/cone:abyss"
+  },
+  {
+   "file": "textures/flip-dust_ring.abyss.png",
+   "key": "flip/dust_ring:abyss"
+  },
+  {
+   "file": "textures/flip-ground_smoke.coldmist.png",
+   "key": "flip/ground_smoke:coldmist"
+  },
+  {
+   "file": "textures/flip-splash.abyss.png",
+   "key": "flip/splash:abyss"
+  },
+  {
+   "file": "textures/flip-tongue_a.abyss.png",
+   "key": "flip/tongue_a:abyss"
+  },
+  {
+   "file": "textures/flip-tongue_b.abyss.png",
+   "key": "flip/tongue_b:abyss"
   },
   {
    "file": "textures/hits-burst_half.ice.png",
@@ -41,6 +73,10 @@
    "key": "ice/frost_fan:ice"
   },
   {
+   "file": "textures/ice-frost_mist.ice.png",
+   "key": "ice/frost_mist:ice"
+  },
+  {
    "file": "textures/ice-frost_ring.ice.png",
    "key": "ice/frost_ring:ice"
   },
@@ -57,6 +93,10 @@
    "key": "ice/snowflake:ice"
   },
   {
+   "file": "textures/particles-comet.ice.png",
+   "key": "particles/comet:ice"
+  },
+  {
    "file": "textures/particles-glitter.ice.png",
    "key": "particles/glitter:ice"
   },
@@ -67,14 +107,6 @@
   {
    "file": "textures/particles-stroke.ice.png",
    "key": "particles/stroke:ice"
-  },
-  {
-   "file": "textures/smoke-curl.ice.png",
-   "key": "smoke/curl:ice"
-  },
-  {
-   "file": "textures/smoke-steam.ice.png",
-   "key": "smoke/steam:ice"
   }
  ],
  "strips_turned": false

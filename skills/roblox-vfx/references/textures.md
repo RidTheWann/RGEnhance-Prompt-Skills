@@ -8,6 +8,26 @@ Run `recolor.py --element ice assets/textures/fire out/` for one of the built-in
 
 In a kit, set `el` on a layer to an element or to a ramp of the kit, and `tint` to change colour over life. `bake_kit.py` writes the tinted files.
 
+## Flipbooks
+
+Twelve animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Sheets with 16 frames last about half a second, those with 64 about two.
+
+| Flipbook | Use | Frames |
+| --- | --- | --- |
+| `burst` | Billboard, torn jets thrown in every direction | 16 |
+| `burst_ground` | Upright card, blast that climbs from the floor | 16 |
+| `cone` | Velocity card, blast or gust pushed one way | 16 |
+| `tongue_a`, `tongue_b` | Upright cards, tall flares for walls, columns and auras. Mix both | 16 |
+| `splash` | Upright card, liquid or frost thrown up with droplets | 16 |
+| `slash_tear` | Facing card, crescent cut whose outer edge tears into the air | 16 |
+| `dust_ring` | Ground card, pressure wave that rolls outward | 16 |
+| `arcs` | Billboard, electricity that jumps to a new path every second frame | 16 |
+| `fire_loop` | Upright card, burning ground or body, loops without a seam | 64 |
+| `fireball` | Billboard, fire that rolls up into lit smoke and dissolves | 64 |
+| `ground_smoke` | Billboard, dust and smoke pushed out along the floor | 64 |
+
+`fireball` and `ground_smoke` keep smoke in the lower half of the ramp and flame in the upper half. Give them a ramp whose lower half is dark, such as `burn` in the Blaze kit. The first ten come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), the last two from [bake_volumes.py](../scripts/bake_volumes.py) in Blender, packed with `sim_flipbooks.py --volume`.
+
 ## Orientation
 
 - **Upright cards** stand on their lower edge.
