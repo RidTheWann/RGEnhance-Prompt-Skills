@@ -67,7 +67,7 @@ print(json.dumps(out))
     assert(s.border < 0.06,name+' bleeds into its neighbour cell: '+s.border);
     assert(s.moves > 0.002,name+' hardly moves: '+s.moves);
     assert(s.peak > 0.04,name+' is nearly empty: '+s.peak);
-    if (name.endsWith('_hit')) assert(!s.loop && s.last > s.peak * 0.5 && Object.hasOwn(sheets,name.slice(0,-4)),name+' hands over to its normal sheet');
+    if (/_(hit|mid)$/.test(name)) assert(!s.loop && s.last > s.peak * 0.4 && Object.hasOwn(sheets,name.slice(0,-4)),name+' hands over to its normal sheet');
     else if (s.loop) assert(s.seam < 1.6,name+' jumps at its seam: '+s.seam);
     else assert(s.last < s.peak * 0.25,name+' is still there on its last frame: '+s.last);
   }

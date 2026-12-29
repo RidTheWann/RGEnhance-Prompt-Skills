@@ -41,12 +41,20 @@
    "key": "flip/glory_hit:holy"
   },
   {
+   "file": "textures/flip-glory_mid.holy.png",
+   "key": "flip/glory_mid:holy"
+  },
+  {
    "file": "textures/flip-wings.holy.png",
    "key": "flip/wings:holy"
   },
   {
    "file": "textures/flip-wings_hit.holy.png",
    "key": "flip/wings_hit:holy"
+  },
+  {
+   "file": "textures/flip-wings_mid.holy.png",
+   "key": "flip/wings_mid:holy"
   },
   {
    "file": "textures/hits-impact_frame.holy.png",

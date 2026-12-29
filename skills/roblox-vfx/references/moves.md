@@ -31,8 +31,8 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | 107 to 117 | Hold. The stage goes dark and only the sun turns | dim |
 | 119 to 122 | Throw: a stroke of light in three frames | `streaks`, `core` |
 | 122, 123, 134 | Impact frames: lines on black, flat values, then ink lines on deep red | `impact_frame` |
-| 122 to 150 | Ribs of flame in a dome. Four rings of floor slabs tilt away from it, ribs cross in four waves, rocks fly in front | `burst`, `fire_whip`, `burst_ground`, `fireball`, slabs, rocks |
-| 134 to 156 | Second beat: the ribs burst and a cloud of fire rolls over itself on a neck of flame, a pillar inside it. Flares run outward in three rings | `fire_bloom`, `column`, `tongue_a`, `tongue_b` |
+| 122 to 150 | The sun breaks on the floor and runs away from the caster, each row of flames taller than the last. Slabs tilt, rocks fly in front | `burst`, `tongue_a`, `tongue_b`, `cone`, `fireball`, slabs, rocks |
+| 134 to 156 | Second beat: a cloud of fire rolls over itself on a neck of flame. Flares run outward in three rings | `fire_bloom`, `tongue_a`, `tongue_b` |
 | 124 to 208 | Burning mound: ten modelled rocks stack up, burn under lit smoke, cool and sink with the slabs | `rock_face`, `fire_loop`, `ground_smoke` |
 
 ## Frost: Frozen Crown
@@ -46,9 +46,10 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | 41 to 64 | Twenty-six small crystals follow the frost outward | modelled crystals |
 | 90 to 107 | The crown: large crystals with smaller ones at their feet, in four groups, the tallest last. The floor breaks around them and spikes stab out between them | modelled crystals, slabs, `ice_bloom`, `splash` |
 | 118 to 134 | Hold. The scene goes dark, four glints cross the points one after another | `glint`, `glitter` |
-| 136, 137, 158 | Impact frames as the crown and later the ring break | `impact_frame`, `star_uneven` |
-| 136 to 170 | Spikes twice as tall as a house fill the picture, hold for a breath and break from their tips. Pre-cut pieces fly past the camera, brake, fall and shrink | `ice_bloom`, `frost_ring`, shatter pieces, `ice_shard` |
-| 148 to 176 | Second beat: a wider ring of sixteen crystals erupts and breaks at 158 | modelled crystals, `splash`, `tongue_a` |
+| 136, 137, 158 | Impact frames as the crown breaks and the first lance lands | `impact_frame`, `star_uneven` |
+| 136 to 170 | Spikes twice as tall as a house fill the picture, some of them modelled so that they come toward the camera. They hold for a breath and break from their tips. Pre-cut pieces fly past the camera, brake, fall and shrink | `ice_bloom`, `frost_ring`, shatter pieces, `ice_shard` |
+| 148 to 158 | A low ring of sixteen crystals comes up around the wreck and breaks | modelled crystals, `splash` |
+| 158 to 205 | Second beat: five lances of ice fall from the sky, point first, at uneven moments. They stand for a breath at 169, then go to pieces | modelled crystals with `drop`, `ice_crack`, `ice_shard` |
 | 140 to 208 | Snow and cold mist settle over the broken floor | `glitter`, `ground_smoke` |
 
 ## Crimson: Crimson Hour
@@ -58,7 +59,7 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | Frames | What happens | Built from |
 | --- | --- | --- |
 | 2 to 25 | Draw stance. The camera cuts close at 13, a red shell burns and is gone by 20, a glint on the guard at 22 | `aura`, `fire_loop`, `glint` |
-| 26 to 57 | Dash and six cuts with gaps of 4, 9, 2, 4 and 11 frames. Long straight cuts in dry ink, two crescents and one that goes all the way around, each on its own plane | `ink_cut`, `slash_tear`, `spin_slash`, `cone` |
+| 26 to 57 | Dash and six cuts with gaps of 4, 9, 2, 4 and 11 frames. Long straight cuts in dry ink with two short crescents between them, each at its own angle | `ink_cut`, `slash_tear`, `cone` |
 | 60 to 85 | Silence under a red moon. Six thin lines hang in the air where the cuts were, petals fall, the blade slides home | `bead`, `thin`, `petal` |
 | 86, 88 | Click. Seen past the shoulder of the swordsman: five long cuts open one after another across the whole picture | `ink_cut`, `cut_cross`, `scratch`, `petal` |
 | 98 to 118 | Second beat: one upright cut from floor to sky. The ground opens along the path of the blade and flares run after it | `ink_cut`, slabs in two rows, `tongue_a` |
@@ -73,10 +74,10 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | 4 to 66 | Arcs jump around the caster, stones lift. A cloud in three layers starts to turn overhead | `arcs`, `whirl`, `ground_smoke` |
 | 34, 47, 55 | Three warning strikes around the target, each answered from the ground | bolts, `discharge`, `scar` |
 | 67 to 77 | A faint leader creeps down, streamers rise from the ground, then one dark breath | bolt leader, `thin` |
-| 78 to 97 | The strike, seen from close and low. The same channel lights four times, and a tree of lightning stands up out of the floor | bolt, `discharge`, `net`, `ground_arc` |
+| 78 to 97 | The strike, seen from close and low. The same channel lights four times, and bolts jump sideways to the pillars, one after another | bolts, `discharge`, `net`, `ground_arc` |
 | 100 to 117 | A ring of six strikes closes in, unevenly | bolts, `discharge` |
 | 119 to 133 | The camera looks up from below while bolts from every side feed the eye of the cloud | bolts, `arcs`, `cross_flare` |
-| 134 to 168 | The spear: three channels in one place, and the ground answers three times | bolts, `discharge`, `net` |
+| 134 to 168 | The spear: three channels in one place, and a tree of lightning stands up out of the floor | bolts, `discharge`, `net` |
 | 142 to 196 | Arcs crawl over broken floor, sparks drift | `ground_arc`, `bead` |
 
 ## Tide: Drowned Moon
@@ -142,4 +143,4 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | 62 to 91 | A shadow shrinks on the floor, the camera looks up, sparks fall ahead of something large | `bead`, `needle` |
 | 92 to 110 | A colossal sword lands. Four rings of floor tilt away, a cone of clods goes up and comes down | modelled sword, `ejecta`, slabs |
 | 100 to 129 | It heats from inside | `fire_loop`, `stroke` |
-| 130 to 200 | It breaks, and what it held down comes up in arcs of molten stone | shatter pieces, `burst_ground`, `comet`, `fireball` |
+| 130 to 200 | It breaks, and a ridge of leaning stone tears across the arena, with molten rock in arcs between its teeth | modelled stone, shatter pieces, `comet`, `fire_loop` |

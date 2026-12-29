@@ -25,6 +25,10 @@
    "key": "flip/ice_bloom_hit:glacier"
   },
   {
+   "file": "textures/flip-ice_bloom_mid.glacier.png",
+   "key": "flip/ice_bloom_mid:glacier"
+  },
+  {
    "file": "textures/flip-splash.abyss.png",
    "key": "flip/splash:abyss"
   },

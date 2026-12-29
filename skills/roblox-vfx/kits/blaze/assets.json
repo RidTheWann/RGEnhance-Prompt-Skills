@@ -61,20 +61,8 @@
    "key": "flip/burst:ember~0.25"
   },
   {
-   "file": "textures/flip-burst_ground.ember.cool0.25.png",
-   "key": "flip/burst_ground:ember~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.ember.png",
-   "key": "flip/burst_ground_hit:ember"
-  },
-  {
    "file": "textures/flip-burst_hit.ember.png",
    "key": "flip/burst_hit:ember"
-  },
-  {
-   "file": "textures/flip-column.ember.png",
-   "key": "flip/column:ember"
   },
   {
    "file": "textures/flip-cone.ember.dart.png",
@@ -97,6 +85,10 @@
    "key": "flip/fire_bloom_hit:ember"
   },
   {
+   "file": "textures/flip-fire_bloom_mid.ember.png",
+   "key": "flip/fire_bloom_mid:ember"
+  },
+  {
    "file": "textures/flip-fire_loop.ember.png",
    "key": "flip/fire_loop:ember"
   },
@@ -117,8 +109,24 @@
    "key": "flip/tongue_a:ember"
   },
   {
+   "file": "textures/flip-tongue_a.ember.cool0.25.png",
+   "key": "flip/tongue_a:ember~0.25"
+  },
+  {
+   "file": "textures/flip-tongue_a_hit.ember.png",
+   "key": "flip/tongue_a_hit:ember"
+  },
+  {
    "file": "textures/flip-tongue_b.ember.png",
    "key": "flip/tongue_b:ember"
+  },
+  {
+   "file": "textures/flip-tongue_b.ember.cool0.25.png",
+   "key": "flip/tongue_b:ember~0.25"
+  },
+  {
+   "file": "textures/flip-tongue_b_hit.ember.png",
+   "key": "flip/tongue_b_hit:ember"
   },
   {
    "file": "textures/hits-burst_half.fire.png",

@@ -6,7 +6,8 @@
 A simulation is good at gas and bad at design. Shapes that live from their outline are drawn here frame by frame with the
 same brush as the still textures: lightning, cracks, rays, wings, crystals and cuts. Every element gets a body with its own
 outline, so two moves can be told apart in black and white. Each sheet is one function of a canvas and a frame from 0 to
-19: the first four frames go into NAME_hit at 512 px, the rest into NAME at 256 px.
+19. Three sheets hold it: NAME_hit has the first four frames and NAME_mid the four beats after them, both at 512 px, because
+that is when the shape is large and everyone looks. NAME has the end at 256 px, when it is already falling apart.
 """
 import argparse
 import json
@@ -17,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from brush import Canvas, arc, curl, jag, noise1, smooth
-from sim_flipbooks import HERO, pack
+from sim_flipbooks import END, HIT, MID, pack
 
 TAU, LAST = math.tau, 19
 SHEETS = {}
@@ -62,7 +63,7 @@ def facets(c, root, a, length, half, tones, seed, edge=0.012, foot=0.30, belly=0
 
 @sheet("discharge", "upright card, lightning that leaps out of the ground in a jagged fan and jumps to new paths")
 def _(c, f):
-    k, r = f / LAST, np.random.default_rng(700 + (f if f < 2 else 2 + (f - 2) // 2))
+    k, r = f / LAST, np.random.default_rng(700 + int(f if f < 2 else 2 + (f - 2) // 2))
     root, live = np.array([0.0, -0.93]), (1 - k) ** 0.7
     n = max(2, round(13 * live))
     fan = np.linspace(-1.36, 1.36, n) + r.uniform(-0.08, 0.08, n) if n > 2 else r.uniform(-1.0, 1.0, n)
@@ -71,8 +72,8 @@ def _(c, f):
         reach = out(f, 0.78) * (1.86 - 0.66 * abs(a) ** 1.2) * r.uniform(0.66, 1.0)
         tip = root + reach * np.array([math.sin(a), math.cos(a)])
         tip = np.clip(tip, -0.95, 0.95)
-        p = jag(r, root + [r.uniform(-0.05, 0.05), 0], tip, 0.27, 4)
-        paths.append((p, 0.058 * (0.55 + 0.45 * live) * r.uniform(0.7, 1.15), 0))
+        p = jag(r, root + [r.uniform(-0.05, 0.05), 0], tip, 0.31, 4)
+        paths.append((p, 0.066 * (0.55 + 0.45 * live) * r.uniform(0.7, 1.15), 0))
         for _ in range(3):
             q = p[int(len(p) * r.uniform(0.25, 0.85))]
             b = a + r.choice([-1, 1]) * r.uniform(0.45, 1.1)
@@ -112,7 +113,7 @@ def panes():
 
 @sheet("fracture", "billboard, air that breaks like glass: cracks race out, panes come loose, fall and leave a hole")
 def _(c, f):
-    front = [0.42, 0.72, 0.96, 1.2][min(f, 3)]
+    front = [0.42, 0.72, 0.96, 1.2][min(int(f), 3)]
     for p, ring, tone, turn, pace in panes():
         mid = p.mean(0)
         if np.hypot(*mid) > front:
@@ -132,7 +133,7 @@ def _(c, f):
         g = q.mean(0)
         c.poly((q - g) * 0.62 + g + np.array([-0.02, 0.025]) * size, min(1, t * 1.7 + 0.04), alpha=0.75, hatch=0.10)
         for i in range(len(q)):
-            c.stroke(np.linspace(q[i], q[(i + 1) % len(q)], 8), 0.016 * (1.0 - 0.45 * s) * (1.5 if ring < 2 else 1.0), (0.72, 1.0), (0.10, 0.2), dry=0.0, edge=0.3, seed=int(tone * 1e6) + i)
+            c.stroke(np.linspace(q[i], q[(i + 1) % len(q)], 8), 0.0115 * (1.0 - 0.45 * s) * (1.5 if ring < 2 else 1.0), (0.72, 1.0), (0.10, 0.2), dry=0.0, edge=0.3, seed=int(tone * 1e6) + i)
     if f < 9:
         r = np.random.default_rng(77)
         for a in r.uniform(0, TAU, 9):
@@ -145,10 +146,10 @@ def _(c, f):
 def _(c, f):
     k, o, thin = f / LAST, out(f), 1 - 0.80 * past(f, 5, 19)
     hollow = 0.62 * past(f, 6, 19)
-    for n, turn, r1, w, tone in ((16, 0.5, 0.60, 0.030, (0.15, 0.62)), (8, 0.5, 0.78, 0.055, (0.22, 0.85)), (8, 0.0, 0.97, 0.085, (0.40, 1.0))):
+    for n, turn, r1, w, tone in ((16, 0.5, 0.60, 0.030, (0.15, 0.62)), (8, 0.5, 0.78, 0.055, (0.22, 0.85)), (8, 0.0, 0.97, 0.085, (0.32, 0.86))):
         for i in range(n):
             a = (i + turn) / n * TAU + math.pi / 2
-            a_, b_ = max(0.10, hollow * r1 / 0.97) * o, r1 * o * (0.94 + 0.06 * (f % 2))
+            a_, b_ = max(0.10, hollow * r1 / 0.97) * o, r1 * o * (0.94 + 0.06 * (int(f) % 2))
             if b_ - a_ > 0.05:
                 c.stroke(np.linspace(a_ * way(a), b_ * way(a), 60), w * thin, tone, (0.18, 0.95), (0.8, 1.2), dry=0.04 + 0.35 * k, core=0.0, seed=n * 7 + int(turn * 2))
     for r0, w, parts, spin in ((0.24, 0.020, 1, 0), (0.46, 0.026, 16, 0.05), (0.70, 0.014, 1, 0), (0.75, 0.030, 24, -0.04)):
@@ -159,16 +160,16 @@ def _(c, f):
             a = (i + 0.5) / m * TAU + spin * f
             h = TAU / m / 2 * (1 - gap)
             if h > 0.01:
-                c.stroke(arc(0, 0, r_, a - h, a + h, n=40), w * (1 - 0.55 * k), (0.70, 1.0), (0.08, 0.08), dry=0.0, edge=0.2, seed=5)
+                c.stroke(arc(0, 0, r_, a - h, a + h, n=40), w * (1 - 0.55 * k), (0.56, 0.80), (0.08, 0.08), dry=0.0, edge=0.2, seed=5)
     for i in range(8):            # diamonds where the long rays meet the outer ring
         a = i / 8 * TAU + math.pi / 2
         m, s = 0.72 * (0.72 + 0.28 * o + 0.16 * k) * way(a), 0.048 * thin
-        c.poly([m + s * 1.7 * way(a), m + s * way(a + math.pi / 2), m - s * 1.7 * way(a), m - s * way(a + math.pi / 2)], 0.95, hatch=0.03)
+        c.poly([m + s * 1.7 * way(a), m + s * way(a + math.pi / 2), m - s * 1.7 * way(a), m - s * way(a + math.pi / 2)], 0.80, hatch=0.03)
 
 
 @sheet("wings", "upright or facing card, pair of wings that opens in four frames, sways and loses its feathers from the tips")
 def _(c, f):
-    o = [0.18, 0.58, 0.86, 1.02, 1.0, 0.96][min(f, 5)] + 0.025 * math.sin(f * 0.7)
+    o = [0.18, 0.58, 0.86, 1.02, 1.0, 0.96][min(int(f), 5)] + 0.025 * math.sin(f * 0.7)
     mix = lambda a, b: math.radians(a + (b - a) * o)
     gone = lambda q: past(f, 7 + 7 * q, 13 + 7 * q)         # q is 0 at the tip and 1 at the body
     for side in (-1, 1):
@@ -200,7 +201,7 @@ def _(c, f):
 
 # ---------------------------------------------------------------- ice
 
-@sheet("ice_bloom", "upright card, crystals that stab out of one point in three waves, hold, then break from the tips")
+@sheet("ice_bloom", "upright card, crystals that stab out of one point in three waves and lean to the right, hold, then break from the tips")
 def _(c, f):
     r = np.random.default_rng(57)
     root, spikes = np.array([0.0, -0.94]), []
@@ -208,13 +209,14 @@ def _(c, f):
         for i in range(n):
             a = -1.42 + 2.84 * (i + 0.5 * (wave == 1) + r.uniform(0.15, 0.55)) / n
             a = float(np.clip(a, -1.46, 1.46))
-            size = (lo + (hi - lo) * math.cos(a) ** 1.2) * r.uniform(0.72, 1.0)
-            spikes.append((wave, a, min(size, 0.93 / max(abs(math.sin(a)), 0.5)), half * r.uniform(0.7, 1.2), shade, r.uniform(0, 1), r.integers(1e6)))
+            away = max(0.0, math.cos(0.8 * (a - 0.42)))       # it leans to the right, away from the caster: an even fan reads as a splash
+            size = (lo * (0.72 + 0.34 * math.sin(a)) + (hi - lo) * away ** 1.6) * r.uniform(0.72, 1.0)
+            spikes.append((wave, a, min(size, 0.93 / max(abs(math.sin(a)), 0.5), 1.84 / max(math.cos(a), 0.5)), half * r.uniform(0.7, 1.2), shade, r.uniform(0, 1), r.integers(1e6)))
     for wave, a, length, half, shade, luck, seed in spikes:
         age = f - [0, 0, 2][wave] - (1 if luck > 0.7 else 0)
         if age < 0:
             continue
-        g = [0.66, 1.07, 1.02, 1.0][min(age, 3)]
+        g = [0.66, 1.07, 1.02, 1.0][min(int(age), 3)]
         tones = [min(1, t * shade) for t in (0.13 + 0.10 * luck, 0.42 + 0.16 * luck, 0.80)]
         if f < 2:
             tones = [min(1, t + 0.30) for t in tones]
@@ -245,22 +247,22 @@ def _(c, f):
 @sheet("wind_cut", "facing card, gust that cuts across from left to right: long bent lines that roll up at their ends")
 def _(c, f):
     r = np.random.default_rng(63)
-    for i in range(9):
-        y0, lag = (-0.10, 0.34, -0.42, 0.10, 0.58, -0.64, -0.26, 0.24, -0.02)[i], (0, 0.5, 0.3, 0.9, 1.1, 1.3, 0.7, 1.6, 0.2)[i]
-        head, tail = past(f + 1.8 - lag, 0, 3.0) ** 0.7, past(f, 3.5 + lag, 15 + lag * 1.6)
+    for i in range(6):
+        y0, lag = (-0.06, 0.46, -0.50, 0.22, 0.74, -0.80)[i], (0, 0.5, 0.3, 0.9, 1.1, 1.3)[i]
+        head, tail = past(f + 1.8 - lag, 0, 3.0) ** 0.7, past(f, 6 + lag * 0.8, 18.5 + lag)
         end, amp, up = r.uniform(0.30, 0.74), r.uniform(0.05, 0.14), 1 if y0 > -0.05 else -1
         x = np.linspace(-0.94 + 0.25 * r.random(), end, 200)
         y = y0 * (0.45 + 0.55 * np.linspace(0, 1, 200) ** 1.3) + amp * np.sin(x * 3.4 + i)
         d = math.atan2(y[-1] - y[-2], x[-1] - x[-2])
-        coil, t = r.uniform(0.70, 1.05), np.linspace(0, 1, 160)
-        turn = d + up * 6.4 * t ** 0.85         # the end winds into a spiral, tighter and tighter
+        coil, t = (0.95, 0.30, 0.34, 0.62, 0.26, 0.24)[i], np.linspace(0, 1, 160)
+        turn = d + up * (6.4 if i in (0, 3) else 1.1) * t ** 0.85         # two of them wind into a spiral, the others only bend away
         step = coil / 160 * (1 - 0.72 * t)
         roll = np.stack([x[-1] + np.cumsum(np.cos(turn) * step), y[-1] + np.cumsum(np.sin(turn) * step)], 1)
         p = np.concatenate([np.stack([x, y], 1), roll])
         a, b = int(len(p) * tail), int(len(p) * head)
         if b - a < 12:
             continue
-        thin, big = 1 - 0.6 * past(f, 5, 18), (1.0, 0.75, 0.6, 0.4, 0.55, 0.45, 0.35, 0.3, 0.45)[i]
+        thin, big = 1 - 0.6 * past(f, 5, 18), (1.25, 0.70, 0.60, 0.45, 0.40, 0.35)[i]
         q = p[a:b]
         d = np.gradient(q, axis=0)
         side = np.stack([-d[:, 1], d[:, 0]], 1) / (np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-9)
@@ -310,7 +312,7 @@ def _(c, f):
 @sheet("ink_cut", "facing card, one straight cut in dry ink that opens into a black gap, left to right")
 def _(c, f):
     r = np.random.default_rng(113)
-    head, k, left = (0.72, 1.0, 1.0)[min(f, 2)], f / LAST, 1 - 0.94 * past(f, 11, 19)
+    head, k, left = (0.72, 1.0, 1.0)[min(int(f), 2)], f / LAST, 1 - 0.94 * past(f, 11, 19)
     x = np.linspace(-0.97, -0.97 + 1.94 * head, 300)
     bow = lambda q: 0.09 * np.cos(q * 1.45)
     gap = 0.060 * past(f, 3, 9) * (1 - past(f, 13, 19)) ** 0.8
@@ -338,8 +340,8 @@ def _(c, f):
 # ---------------------------------------------------------------- pack
 
 def one(job):
-    name, f, hit = job
-    c = Canvas(512 if hit else 256, 512 if hit else 256, seed=f, ss=2)
+    name, f, size = job
+    c = Canvas(size, size, seed=int(f * 10), ss=2)
     SHEETS[name][0](c, f)
     return c.v[::-1], np.clip(c.a[::-1], 0, 1)
 
@@ -357,8 +359,8 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(a.jobs) as pool:
         for n in names:
-            pack(list(pool.map(one, [(n, f, True) for f in range(HERO)])), 2).save(a.out / f"{n}_hit.png", optimize=True)
-            pack(list(pool.map(one, [(n, f, False) for f in range(HERO, HERO + 16)])), 4).save(a.out / f"{n}.png", optimize=True)
+            for part, times, grid in (("_hit", HIT, 2), ("_mid", MID, 2), ("", END, 4)):
+                pack(list(pool.map(one, [(n, f, 1024 // grid) for f in times])), grid, 0.4 if part else 0.75).save(a.out / f"{n}{part}.png", optimize=True)
             print("drew", n, flush=True)
 
 

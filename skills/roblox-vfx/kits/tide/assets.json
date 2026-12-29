@@ -17,8 +17,8 @@
    "key": "flip/crest_hit:water"
   },
   {
-   "file": "textures/flip-crown.water.png",
-   "key": "flip/crown:water"
+   "file": "textures/flip-crown.water.cool0.1.png",
+   "key": "flip/crown:water~0.1"
   },
   {
    "file": "textures/flip-crown.water.cool0.12.png",
@@ -67,10 +67,6 @@
   {
    "file": "textures/water-drop.water.dart.png",
    "key": "water/drop:water@dart"
-  },
-  {
-   "file": "textures/water-foam.water.png",
-   "key": "water/foam:water"
   },
   {
    "file": "textures/water-ripple.water.png",

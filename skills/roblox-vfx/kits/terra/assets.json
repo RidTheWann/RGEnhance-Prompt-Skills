@@ -29,24 +29,20 @@
    "key": "earth/rock_face:basalt^0.56"
   },
   {
+   "file": "textures/earth-rock_face.magma.line0.3.vein.png",
+   "key": "earth/rock_face:magma^0.3!"
+  },
+  {
    "file": "textures/earth-rock_face.magma.line0.36.vein.png",
    "key": "earth/rock_face:magma^0.36!"
   },
   {
+   "file": "textures/earth-rock_face.magma.line0.74.vein.png",
+   "key": "earth/rock_face:magma^0.74!"
+  },
+  {
    "file": "textures/earth-rock_face.magma.line0.84.vein.png",
    "key": "earth/rock_face:magma^0.84!"
-  },
-  {
-   "file": "textures/flip-burst_ground.ember.png",
-   "key": "flip/burst_ground:ember"
-  },
-  {
-   "file": "textures/flip-burst_ground.ember.cool0.25.png",
-   "key": "flip/burst_ground:ember~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.ember.png",
-   "key": "flip/burst_ground_hit:ember"
   },
   {
    "file": "textures/flip-dust_ring.dust.cool0.25.png",
@@ -57,16 +53,16 @@
    "key": "flip/dust_ring_hit:dust"
   },
   {
-   "file": "textures/flip-ejecta.dust.png",
-   "key": "flip/ejecta:dust"
-  },
-  {
    "file": "textures/flip-ejecta.dust.cool0.1.png",
    "key": "flip/ejecta:dust~0.1"
   },
   {
    "file": "textures/flip-ejecta_hit.dust.png",
    "key": "flip/ejecta_hit:dust"
+  },
+  {
+   "file": "textures/flip-ejecta_mid.dust.png",
+   "key": "flip/ejecta_mid:dust"
   },
   {
    "file": "textures/flip-fire_loop.ember.png",
@@ -87,10 +83,6 @@
   {
    "file": "textures/hits-impact_frame.dust.png",
    "key": "hits/impact_frame:dust"
-  },
-  {
-   "file": "textures/hits-star_uneven.magma2.png",
-   "key": "hits/star_uneven:magma2"
   },
   {
    "file": "textures/particles-bead.magma2.png",

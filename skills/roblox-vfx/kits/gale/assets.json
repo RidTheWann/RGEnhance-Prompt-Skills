@@ -33,12 +33,12 @@
    "key": "flip/gust_bloom_hit:wind"
   },
   {
-   "file": "textures/flip-vortex.wind.png",
-   "key": "flip/vortex:wind"
+   "file": "textures/flip-gust_bloom_mid.wind.png",
+   "key": "flip/gust_bloom_mid:wind"
   },
   {
-   "file": "textures/flip-wind_cut.wind.png",
-   "key": "flip/wind_cut:wind"
+   "file": "textures/flip-vortex.wind.png",
+   "key": "flip/vortex:wind"
   },
   {
    "file": "textures/flip-wind_cut.wind.cool0.25.png",
@@ -49,8 +49,12 @@
    "key": "flip/wind_cut_hit:wind"
   },
   {
-   "file": "textures/flip-wind_orbit.wind.png",
-   "key": "flip/wind_orbit:wind"
+   "file": "textures/flip-wind_cut_mid.wind.png",
+   "key": "flip/wind_cut_mid:wind"
+  },
+  {
+   "file": "textures/flip-wind_orbit.wind.cool0.1.png",
+   "key": "flip/wind_orbit:wind~0.1"
   },
   {
    "file": "textures/flip-wind_orbit.wind.cool0.25.png",
@@ -59,6 +63,10 @@
   {
    "file": "textures/flip-wind_orbit_hit.wind.png",
    "key": "flip/wind_orbit_hit:wind"
+  },
+  {
+   "file": "textures/flip-wind_orbit_mid.wind.png",
+   "key": "flip/wind_orbit_mid:wind"
   },
   {
    "file": "textures/hits-impact_frame.wind.png",

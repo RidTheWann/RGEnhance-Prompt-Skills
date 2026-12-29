@@ -10,7 +10,7 @@ In a kit, set `el` on a layer to an element or to a ramp of the kit, and `tint` 
 
 ## Flipbooks
 
-Thirty-five animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Loops hold 16 frames. A one-shot also has a `_hit` sheet, such as `burst_hit`, with its first four frames at twice the size. Play that first, then the normal sheet from the same place.
+Thirty-five animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Loops hold 16 frames. A one-shot also has a `_hit` sheet, such as `burst_hit`, with its first four frames at twice the size. Play that first, then the normal sheet from the same place. The twelve bodies made for main hits come in three parts: `_hit` for four frames, `_mid` for the next seven, then the normal sheet, which starts when the shape falls apart. That keeps a card sharp at 40 studs and more.
 
 | Flipbook | Use | Kind |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Thirty-five animated masters in `assets/flipbooks/`, each a sheet of 1024 × 102
 | `fire_bloom` | Upright card, fireball that rolls over itself on a neck of flame | one-shot |
 | `ink_cut` | Facing card, one straight cut in dry ink that opens into a black gap | one-shot |
 | `dome` | Upright card, half sphere that bursts out and tears. No kit uses it, because it fits everything and says nothing | one-shot |
-| `spin_slash` | Upright card, cut that races around a body | one-shot |
+| `spin_slash` | Upright card, cut that races around a body. No kit uses it any more: a ring looks the same in every element | one-shot |
 | `slash_tear` | Facing card, crescent cut whose outer edge tears into the air | one-shot |
 | `cone` | Velocity card, blast or gust pushed one way | one-shot |
 | `crest` | Upright card, wave that rises, curls and breaks toward the right | one-shot |
@@ -49,7 +49,7 @@ Thirty-five animated masters in `assets/flipbooks/`, each a sheet of 1024 × 102
 | `accretion` | Billboard, black sphere with a bent disc of light | loop |
 | `gate` | Facing card, open ring with rays inside | loop |
 
-Large sheets, by name: `burst_hit`, `burst_ground_hit`, `dome_hit`, `spin_slash_hit`, `slash_tear_hit`, `cone_hit`, `crest_hit`, `rift_hit`, `implode_hit`, `tongue_a_hit`, `tongue_b_hit`, `splash_hit`, `dust_ring_hit`, `discharge_hit`, `crown_hit`, `wind_cut_hit`, `wind_orbit_hit`, `gust_bloom_hit`, `fracture_hit`, `glory_hit`, `wings_hit`, `ejecta_hit`, `ice_bloom_hit`, `fire_bloom_hit` and `ink_cut_hit`.
+Large sheets, by name: `burst_hit`, `burst_ground_hit`, `dome_hit`, `spin_slash_hit`, `slash_tear_hit`, `cone_hit`, `crest_hit`, `rift_hit`, `implode_hit`, `tongue_a_hit`, `tongue_b_hit`, `splash_hit`, `dust_ring_hit`, `discharge_hit`, `crown_hit`, `wind_cut_hit`, `wind_orbit_hit`, `gust_bloom_hit`, `fracture_hit`, `glory_hit`, `wings_hit`, `ejecta_hit`, `ice_bloom_hit`, `fire_bloom_hit` and `ink_cut_hit`. With a middle part: `discharge_mid`, `crown_mid`, `wind_cut_mid`, `wind_orbit_mid`, `gust_bloom_mid`, `fracture_mid`, `glory_mid`, `wings_mid`, `ejecta_mid`, `ice_bloom_mid`, `fire_bloom_mid` and `ink_cut_mid`.
 
 Shapes that live from their outline, such as lightning, glass, rays, wings, crystals and ink, are drawn frame by frame by [draw_flipbooks.py](../scripts/draw_flipbooks.py). Most other bodies are baked from Blender materials by [bake_materials.py](../scripts/bake_materials.py), as described in [From Unreal to Roblox](port.md). `splash`, `dust_ring` and `arcs` come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), `fireball` and `ground_smoke` from [bake_volumes.py](../scripts/bake_volumes.py). The last two keep smoke in the lower half of the ramp and flame in the upper half, so give them a ramp whose lower half is dark, such as `burn` in the Blaze kit.
 

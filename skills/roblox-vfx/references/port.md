@@ -24,7 +24,7 @@ python3 scripts/sim_flipbooks.py assets/flipbooks --volume /abs/bakes/vortex.npy
 
 - **Loops without a seam:** the noise lives on a torus in four dimensions. It repeats around the mesh, along it and in time, so a loop needs no cross-fade. Every speed is a whole number of turns per loop.
 - **Draw what a simulation cannot.** Lightning, glass, rays, wings and crystals live from their outline. [draw_flipbooks.py](../scripts/draw_flipbooks.py) paints them frame by frame with the same brush as the still textures.
-- **Two sheets per hit:** four frames at 512 pixels for the moment everyone looks at, then sixteen at 256. A hit-stop shows exactly those first frames. In a kit they are two cards with the same place, size and turn, four frames apart.
+- **Two sheets per hit:** four frames at 512 pixels for the moment everyone looks at, then sixteen at 256. A hit-stop shows exactly those first frames. In a kit they are two cards with the same place, size and turn, four frames apart. A card larger than about 30 studs needs a third sheet between them, or its lines show steps.
 - **Values:** the baker spreads them so that a few are nearly black, most sit in the middle and few reach the top. A bake that is mostly pale has no detail left after tinting.
 - **Clear borders:** leave about 6% of a cell empty on each side, or frames bleed into each other in small mips.
 - **Hidden pixels:** `bake_kit.py` gives them the colour of the nearest visible pixel. Black or average fill draws a grey rim around every stroke.
