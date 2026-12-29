@@ -20,6 +20,8 @@ import numpy as np
 TAU = math.tau
 GRID, CELL, OVER, FRAMES = 4, 256, 2, 16
 HERO = 4      # a one-shot also gets NAME_hit: its first frames at 512 px, for the moment everyone looks at
+LONG = ("crown", "ejecta", "fire_bloom")      # these also get NAME_mid, see sim_flipbooks.py
+MID, END = (4, 5.5, 7, 8.5), tuple(9 + i * 0.66 for i in range(16))
 SHEETS = {}
 
 
@@ -445,9 +447,9 @@ def _():
         g = Graph(f"m{i}")
         body, fine, wide = strands(g, g.u * 1.0 + 0.13 * i, g.v * 0.30 - g.t * 0.35, i + 141.0, 6.0, 0.34, 2.2)
         lip = g.step(g.v, 0.70, 1.0)
-        cut = g.key((0.0, 0.36), (0.30, 0.42), (0.60, 0.50), (1.0, 0.80)) + g.step(g.v, 0.05, 0.60, g.key((0.0, -0.05), (0.5, 0.02), (1.0, 0.14)), 0.0) + g.step(g.v, 0.0, 0.16, 0.26, 0.0)
+        cut = g.key((0.0, 0.36), (0.30, 0.42), (0.60, 0.50), (1.0, 0.80)) + g.step(g.v, 0.05, 0.60, g.key((0.0, -0.05), (0.5, 0.02), (1.0, 0.14)), 0.0) + g.step(g.v, 0.0, 0.10, 0.20, 0.0) + g.step(g.v, 0.70, 1.0, 0.0, g.key((0.0, 0.06), (0.25, 0.13), (1.0, 0.20)))
         tone = g.step(fine * 0.6 + wide * 0.5, 0.40, 0.66, 0.0, 0.66) + lip * 0.55 + g.rim ** 2.0 * 0.25
-        g.finish(body + lip * 0.05, cut, tone, gain=gain, hot=g.step(g.v, 0.06, 0.24, 0.0, 0.45), inside=0.45)
+        g.finish(body, cut, tone, gain=gain, hot=g.step(g.v, 0.06, 0.24, 0.0, 0.45), inside=0.45)
         ob = grid_mesh(f"s{i}", g, lambda u, v: (u, v, 0), 228, 26)
         MOVES[ob.name] = lambda k, a=(r0, high, flare): wall(k, *a)
 
@@ -618,8 +620,9 @@ def pose(k):
             ob.data.update()
 
 
-def bake(name, out, threads, hit=False):
+def bake(name, out, threads, part=""):
     """A one-shot runs for HERO + FRAMES frames. The hit sheet holds the first four, the normal sheet the rest."""
+    hit = part != ""
     fn, (tilt, height, width), loop = SHEETS[name]
     GRID, CELL, OVER, FRAMES = (2, 512, 1, HERO) if hit else (4, 256, 2, 16)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -649,7 +652,8 @@ def bake(name, out, threads, hit=False):
     tmp = os.path.join(tempfile.gettempdir(), f"vfx_{name}_{os.getpid()}.exr")
     t0 = time.time()
     for f in range(FRAMES):
-        k = f / 16 if loop else (f if hit else f + HERO) / (HERO + 15)
+        at = MID[f] if part == "_mid" else f if hit else END[f] if name in LONG else f + HERO
+        k = f / 16 if loop else at / (HERO + 15)
         for clock in clocks:
             clock.default_value = k
         pose(k)
@@ -669,9 +673,9 @@ def bake(name, out, threads, hit=False):
     lit = (al > 0.3) & (v > 0.004)
     marks = np.percentile(v[lit], [0, 6, 25, 55, 82, 96, 100])
     v[:] = np.where(v > 0.004, np.interp(v, np.maximum.accumulate(marks + np.arange(7) * 1e-5), [0.02, 0.05, 0.16, 0.36, 0.63, 0.91, 1.0]), 0)
-    np.save(os.path.join(out, name + ("_hit" if hit else "") + ".npy"), sheet_)
+    np.save(os.path.join(out, name + part + ".npy"), sheet_)
     a = sheet_[..., 1].reshape(GRID, CELL, GRID, CELL).mean((1, 3)).ravel()
-    print(f"BAKED {name}{'_hit' if hit else ''} {time.time() - t0:.1f}s cover {a[::3].round(2).tolist()} value {np.percentile(sheet_[..., 0][sheet_[..., 1] > 0.3], [5, 50, 95]).round(2).tolist()}", flush=True)
+    print(f"BAKED {name}{part} {time.time() - t0:.1f}s cover {a[::3].round(2).tolist()} value {np.percentile(sheet_[..., 0][sheet_[..., 1] > 0.3], [5, 50, 95]).round(2).tolist()}", flush=True)
 
 
 if __name__ == "__main__":
@@ -682,5 +686,5 @@ if __name__ == "__main__":
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
     args.out = os.path.abspath(args.out)
     for n in list(SHEETS) if args.names == "all" else args.names.split(","):
-        for hit in (False,) if SHEETS[n][2] else (True, False):
-            bake(n, args.out, args.threads, hit)
+        for part in ("",) if SHEETS[n][2] else ("_hit", "_mid", "") if n in LONG else ("_hit", ""):
+            bake(n, args.out, args.threads, part)

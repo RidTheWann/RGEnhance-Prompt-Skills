@@ -24,6 +24,8 @@ SHEETS = {}
 R = 512         # simulation canvas; cells are averaged down from it
 HERO = 4        # a one-shot also gets NAME_hit: its first frames at 512 px, for the moment everyone looks at
 SPAN = (0, 16)  # frames of the film that this sheet holds
+# The bodies of main hits come in three parts, so that a large card stays sharp until it falls apart. Times on the film:
+HIT, MID, END = (0, 1, 2, 3), (4, 5.5, 7, 8.5), tuple(9 + i * 0.66 for i in range(16))
 
 
 def sheet(name, use, grid=4, loop=False):
@@ -135,13 +137,21 @@ class Fibres:
         return np.clip(val, 0, 1), a
 
 
-def pack(frames, grid):
-    """Average down in premultiplied space, clear a border so cells never bleed, lay frames left to right, top first."""
+def pack(frames, grid, soft=0.0):
+    """Average down in premultiplied space, clear a border so cells never bleed, lay frames left to right, top first.
+    `soft` widens edges by that many pixels: a straight line with a hard edge shows stairs once the card is enlarged."""
     cell = 1024 // grid
     out = np.zeros((grid * cell, grid * cell, 2))
     ramp = np.clip(np.minimum(np.arange(cell), np.arange(cell)[::-1]) / (cell / 24) - 0.15, 0, 1)
     edge = np.minimum.outer(ramp, ramp)
-    size = lambda f: np.asarray(Image.fromarray(f[::-1].astype(np.float32)).resize((cell, cell), Image.BOX), float)
+    side = 0.5 * math.exp(-0.5 / soft ** 2) if soft else 0.0      # weight of each neighbour in a three-pixel blur
+
+    def size(f):
+        f = np.asarray(Image.fromarray(f[::-1].astype(np.float32)).resize((cell, cell), Image.BOX), float)
+        for axis in (0, 1):
+            f = (f + side * (np.roll(f, 1, axis) + np.roll(f, -1, axis))) / (1 + 2 * side)
+        return f
+
     for i, (v, a) in enumerate(frames):
         al, pre = np.clip(size(a), 0, 1), np.clip(size(v * a), 0, 1)
         y, x = divmod(i, grid)
@@ -290,13 +300,16 @@ def main():
         index[name] = {"use": use, "grid": grid, "frames": grid * grid, "loop": loop}
         if not loop and grid == 4 and name not in SINGLE:
             index[name + "_hit"] = {"use": use + " (first four frames, large)", "grid": 2, "frames": 4, "loop": False}
+            if name in LONG:
+                index[name + "_mid"] = {"use": use + " (the beats after the first four frames, large)", "grid": 2, "frames": 4, "loop": False}
+    from draw_flipbooks import SHEETS as DRAWN      # it imports this file, so not at the top
+    LONG = {*DRAWN, "crown", "ejecta", "fire_bloom"}
     for n, q in SHEETS.items():
         entry(n, q[1], q[2], q[3])
     for n, use in VOLUMES.items():
         entry(n, use, 8, False)
     for n, (use, loop) in MATERIALS.items():
         entry(n, use, 4, loop)
-    from draw_flipbooks import SHEETS as DRAWN      # it imports this file, so not at the top
     for n, (_, use) in DRAWN.items():
         entry(n, use, 4, False)
     (a.out / "index.json").write_text(json.dumps(index, indent=1) + "\n")

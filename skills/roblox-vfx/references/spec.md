@@ -69,6 +69,6 @@ Units: frames at 30 fps, studs, degrees. The caster stands at `[0, 0, 0]` and lo
 ## A new move in four passes
 
 1. Copy a kit, rename it, clear `layers`, set `beats`, `stops` and `camera`. Add one `card` per hit and one `light`. Watch the rhythm.
-2. Add the main bodies: a `_hit` sheet, then its normal sheet four frames later with the same `at`, `size` and `rot`.
+2. Add the main bodies: a `_hit` sheet for four frames, its `_mid` sheet for seven if it has one, then the normal sheet, all with the same `at`, `size` and `rot`.
 3. Add contact: `solid` slabs, `debris`, a `flat` card at the true radius, smoke behind.
 4. Add sparks marked `free`, the second beat, and what remains. Then run the [checks](checks.md).

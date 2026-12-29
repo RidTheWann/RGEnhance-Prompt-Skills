@@ -45,16 +45,12 @@
    "key": "flip/ink_cut_hit:blood"
   },
   {
+   "file": "textures/flip-ink_cut_mid.blood.png",
+   "key": "flip/ink_cut_mid:blood"
+  },
+  {
    "file": "textures/flip-slash_tear.blood.png",
    "key": "flip/slash_tear:blood"
-  },
-  {
-   "file": "textures/flip-spin_slash.blood.cool0.25.png",
-   "key": "flip/spin_slash:blood~0.25"
-  },
-  {
-   "file": "textures/flip-spin_slash_hit.blood.png",
-   "key": "flip/spin_slash_hit:blood"
   },
   {
    "file": "textures/flip-tongue_a.blood.png",

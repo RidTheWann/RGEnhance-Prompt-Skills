@@ -53,6 +53,10 @@
    "key": "flip/fracture_hit:void"
   },
   {
+   "file": "textures/flip-fracture_mid.void.png",
+   "key": "flip/fracture_mid:void"
+  },
+  {
    "file": "textures/flip-ground_smoke.murk.png",
    "key": "flip/ground_smoke:murk"
   },
@@ -91,10 +95,6 @@
   {
    "file": "textures/holy-glint.void.png",
    "key": "holy/glint:void"
-  },
-  {
-   "file": "textures/ice-crystal_face.glass.line0.86.png",
-   "key": "ice/crystal_face:glass^0.86"
   },
   {
    "file": "textures/ice-ice_crack.void.png",

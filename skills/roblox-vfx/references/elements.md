@@ -7,7 +7,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** a faint, branched leader creeps down. Then the whole channel is there at once, brightest on its first frame. After a pause the same channel lights again, without branches, weaker each time.
 - **Beats:** cloud turns, warning strikes at uneven gaps, leader for about ten frames, one dark breath, the strike, two or three restrikes, arcs that crawl over the floor.
 - **Shape:** jagged, branched, rooted in the ground. Nothing round.
-- **Build:** the `bolt` layer keeps one path per strike. `leader` is its warning, `strikes` its restrikes with their strength. `discharge` answers from the floor, `net` and `ground_arc` lie on it, zigzag chips fly instead of embers.
+- **Build:** the `bolt` layer keeps one path per strike. `leader` is its warning, `strikes` its restrikes with their strength. Let bolts jump sideways to walls and pillars first. `discharge` answers from the floor, `net` and `ground_arc` lie on it.
 - **Cheap:** a bolt that grows into the picture, smooth motion, a new random path for every flicker, or a whole screen that strobes.
 
 ## Water (`tide`)
@@ -39,7 +39,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** light from above falls in parallel shafts that are only visible in dust. Order is part of the look: rings, symmetry, marks that draw themselves.
 - **Beats:** something opens above, a mark below, lances that fence the target in, a hairline of light, a bulge that races down it, the pillar, thinning in steps, motes that rise.
 - **Shape:** straight, symmetrical, drawn with a ruler. The floor stays whole.
-- **Build:** `gate` seen from below, a sheaf of `shaft` and `core` beams for the pillar, `glory` behind it and flat on the floor as a seal, `wings` for the last hit, feathers and crosses of light. Film it from the front.
+- **Build:** `gate` seen from below, a sheaf of `shaft` and `core` beams for the pillar, `glory` whole in the air behind it and flat on the floor as a seal, `wings` for the last hit, feathers and crosses of light. Film it from the front.
 - **Cheap:** a yellow beam that fades in and out.
 
 ## Earth (`terra`)
@@ -47,7 +47,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** nothing appears without a cause. The floor cracks and grit hops before stone comes. A heavy impact throws a thin open cone at about sixty degrees, not a round puff, and its foot runs outward and brakes hard.
 - **Beats:** a stamp, a fissure with stone at its heels, a cage, a growing shadow, the weight, dust that rolls, heat from inside.
 - **Shape:** low, wide and lumpy, with chunks that fall back.
-- **Build:** modelled stone that overshoots and settles, `drop` for the falling piece, `ejecta`, slabs in four rings, `ground_smoke`. Molten stone flies in arcs under strong gravity.
+- **Build:** modelled stone that overshoots and settles, `drop` for the falling piece, `ejecta`, slabs in four rings, `ground_smoke`. For the last hit, let the ground itself be the shape: a ridge of leaning spikes that tears across the arena. Molten stone flies in arcs under strong gravity.
 - **Cheap:** brown particles. Mass needs meshes, a shadow and time to settle.
 
 ## Fire (`blaze`)
@@ -55,7 +55,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** separate tongues that narrow, sway and break off at the tip. The palest part sits low, the tip is dark red.
 - **Beats:** pulses while charging, a body with ribs, a second eruption, burning ground under dark smoke.
 - **Shape:** tongues that lick upward and a cloud that rolls over itself.
-- **Build:** `aura`, `tongue_a`, `tongue_b` and `fire_loop` for bodies, `burst` for a hit, `fire_bloom` for the last one, `fireball` for smoke with light in it. Embers belong here.
+- **Build:** `aura`, `tongue_a`, `tongue_b` and `fire_loop` for bodies, a row of tongues that runs away from the caster for a hit, `fire_bloom` for the last one, `fireball` for smoke with light in it. Embers belong here.
 - **Cheap:** orange fog, feet in a straight line.
 
 ## Ice (`frost`)
@@ -63,7 +63,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** ice grows in jumps and stops dead. It breaks into pieces with flat faces.
 - **Beats:** cold gathers, frost spreads in waves, crystals in groups with the tallest last, a hold, the shatter.
 - **Shape:** spikes with flat planes and pale edges.
-- **Build:** modelled crystals with pre-cut pieces, `ice_bloom` for what stabs out around them, `splash` in a deep blue ramp, `frost_ring` and `ice_crack` on the floor, shards and glitter in the air.
+- **Build:** modelled crystals with pre-cut pieces, `ice_bloom` for what stabs out around them, `splash` in a deep blue ramp, `frost_ring` and `ice_crack` on the floor, shards and glitter in the air. A second beat needs another direction: two crystals back to back make a lance that falls from the sky with `drop`.
 - **Cheap:** transparent blue plastic, crystals that slide up at one speed.
 
 ## Blade (`crimson`)
@@ -71,7 +71,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** most of the arc is there on the first frame, and the tail tears before the head. The bright rim is thinner than you think.
 - **Beats:** stillness, uneven cuts on different planes, silence, one release.
 - **Shape:** straight, long and thin, in dry ink. One curve among them at most.
-- **Build:** `ink_cut` for a cut that opens into a gap, `slash_tear` for a crescent seen from the front, `spin_slash` for one that goes round the body. Give neighbours another angle, another length and another kind. Petals and ink flecks fly, the floor splits along the blade.
+- **Build:** `ink_cut` for a cut that opens into a gap, `slash_tear` for a short crescent between them. Give neighbours another angle, another length and another kind. Petals and ink flecks fly, the floor splits along the blade.
 - **Cheap:** the same crescent at the same angle for every cut.
 
 ## One element, many moves

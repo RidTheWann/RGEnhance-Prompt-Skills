@@ -30,7 +30,7 @@ BOX = 96
 def bodies(kit, loops):
     out = set()
     for l in kit["layers"]:
-        name = str(l.get("tex", ""))[5:].replace("_hit", "")
+        name = str(l.get("tex", ""))[5:].replace("_hit", "").replace("_mid", "")
         if l["t"] in ("card", "burst") and str(l.get("tex", "")).startswith("flip/") and name not in SURROUNDINGS and max(v for _, v in l["size"]) >= LARGE:
             out.add((name, loops[name]))
     return out

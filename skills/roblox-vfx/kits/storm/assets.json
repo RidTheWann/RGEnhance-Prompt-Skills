@@ -41,6 +41,10 @@
    "key": "flip/discharge_hit:storm"
   },
   {
+   "file": "textures/flip-discharge_mid.storm.png",
+   "key": "flip/discharge_mid:storm"
+  },
+  {
    "file": "textures/flip-ground_smoke.cloud.png",
    "key": "flip/ground_smoke:cloud"
   },
@@ -53,16 +57,16 @@
    "key": "hits/impact_frame:storm"
   },
   {
+   "file": "textures/hits-star_four.storm.png",
+   "key": "hits/star_four:storm"
+  },
+  {
    "file": "textures/hits-star_uneven.storm.png",
    "key": "hits/star_uneven:storm"
   },
   {
    "file": "textures/holy-cross_flare.storm.png",
    "key": "holy/cross_flare:storm"
-  },
-  {
-   "file": "textures/lightning-bolt_fork.storm.png",
-   "key": "lightning/bolt_fork:storm"
   },
   {
    "file": "textures/lightning-ground_arc.storm.png",

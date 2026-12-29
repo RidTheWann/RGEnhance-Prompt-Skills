@@ -2,7 +2,7 @@
 
 ## Prepare
 
-1. **Bake.** Run `bake_kit.py kits/blaze/kit.json`, or `bake_kit.py all`, before the first use and after every change to a spec. It writes `Kit.luau`, `assets.json` and `textures/`. The textures are not stored in the repository, because nine kits come to about 100 MB.
+1. **Bake.** Run `bake_kit.py kits/blaze/kit.json`, or `bake_kit.py all`, before the first use and after every change to a spec. It writes `Kit.luau`, `assets.json` and `textures/`. The textures are not stored in the repository, because nine kits come to about 56 MB.
 2. **Upload** the files in `kits/<kit>/textures/` and paste the ids into `Assets.luau`. Uploading publishes files under an account, so ask before doing it for someone.
 3. **Meshes.** Import `kit_meshes.glb` with the 3D importer as separate parts and put the MeshParts in a Folder, for example `ReplicatedStorage.KitMeshes`. Names must stay as they are: `crystal_0`, `crystal_0_p0`, `rock_0`. The player sets size and position itself, so the import scale does not matter. Every kit uses them, if only for its broken floor.
 4. **Place** `KitPlayer`, `Assets` and the kit modules where clients can require them.
@@ -52,15 +52,15 @@ Counted with the player in a stand-in, at full quality and over the whole move:
 
 | Kit | Emitters | Particles | Beams and solid parts at once | Instances |
 | --- | --- | --- | --- | --- |
-| Blaze | 52 | 1893 | 168 | 581 |
-| Frost | 48 | 1154 | 314 | 791 |
-| Crimson | 77 | 1241 | 72 | 385 |
-| Storm | 72 | 1395 | 287 | 1965 |
-| Tide | 42 | 1154 | 71 | 269 |
-| Gale | 61 | 1124 | 79 | 359 |
-| Void | 62 | 1431 | 103 | 510 |
-| Radiant | 67 | 1662 | 75 | 495 |
-| Terra | 51 | 936 | 286 | 647 |
+| Blaze | 57 | 1902 | 118 | 421 |
+| Frost | 50 | 1091 | 328 | 900 |
+| Crimson | 77 | 942 | 77 | 315 |
+| Storm | 66 | 548 | 390 | 3208 |
+| Tide | 41 | 940 | 36 | 226 |
+| Gale | 50 | 817 | 66 | 330 |
+| Void | 37 | 648 | 81 | 419 |
+| Radiant | 43 | 655 | 52 | 436 |
+| Terra | 33 | 767 | 285 | 611 |
 
 These are ultimates, built to fill the screen for one caster. Emitters, beams and parts are created once per player and reused, so create the player while loading, not on the cast.
 
