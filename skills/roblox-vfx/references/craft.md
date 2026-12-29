@@ -9,6 +9,7 @@ What separates a modern move from a kid's game. Each rule has a sign that it is 
 - **Big, medium, small.** *Sign:* all particles have one size. *Fix:* one dominant shape, a few medium ones, many hairlines. Use `vary` with a range of at least two to one.
 - **One body per element.** *Sign:* put the main hits of a pack side by side in grey and they are the same picture. *Fix:* give every element a body that no other one uses. A large one-shot may appear in two moves, never in more.
 - **Rings and domes are defaults.** *Sign:* a round slash, a half sphere, a radial burst from one point on the floor. *Fix:* give the hit a direction, a slope or a hole. Fire runs away from the caster, stone tears a ridge across the arena, cuts cross at uneven angles, a halo hangs whole in the air.
+- **Big things need their own mesh.** *Sign:* a small rock scaled up twenty times: smeared paint, cracks as wide as a door. *Fix:* model it at its size, one mesh with many small faces, as `crag_0` and `colossus` do.
 - **Silhouette first.** Shrink the hit frame to a thumbnail in two values. If you cannot name the element or the action, change the shape before adding layers.
 
 ## Detail and depth

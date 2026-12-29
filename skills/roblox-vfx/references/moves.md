@@ -143,4 +143,4 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | 62 to 91 | A shadow shrinks on the floor, the camera looks up, sparks fall ahead of something large | `bead`, `needle` |
 | 92 to 110 | A colossal sword lands. Four rings of floor tilt away, a cone of clods goes up and comes down | modelled sword, `ejecta`, slabs |
 | 100 to 129 | It heats from inside | `fire_loop`, `stroke` |
-| 130 to 200 | It breaks, and a ridge of leaning stone tears across the arena, with molten rock in arcs between its teeth | modelled stone, shatter pieces, `comet`, `fire_loop` |
+| 130 to 200 | It breaks, and a bank of bedrock tears across the arena, away from the caster, with lava in its seams and molten rock in arcs above it | modelled bedrock, shatter pieces, `comet`, `fire_loop` |

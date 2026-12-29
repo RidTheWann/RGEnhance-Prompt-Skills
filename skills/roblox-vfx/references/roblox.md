@@ -60,7 +60,7 @@ Counted with the player in a stand-in, at full quality and over the whole move:
 | Gale | 50 | 817 | 66 | 330 |
 | Void | 37 | 648 | 81 | 419 |
 | Radiant | 43 | 655 | 52 | 436 |
-| Terra | 33 | 767 | 285 | 611 |
+| Terra | 33 | 767 | 285 | 603 |
 
 These are ultimates, built to fill the screen for one caster. Emitters, beams and parts are created once per player and reused, so create the player while loading, not on the cast.
 
