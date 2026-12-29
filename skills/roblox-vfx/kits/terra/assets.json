@@ -37,88 +37,36 @@
    "key": "earth/rock_face:magma^0.84!"
   },
   {
-   "file": "textures/flip-burst.dust.cool0.25.png",
-   "key": "flip/burst:dust~0.25"
-  },
-  {
-   "file": "textures/flip-burst.ember.cool0.25.png",
-   "key": "flip/burst:ember~0.25"
-  },
-  {
-   "file": "textures/flip-burst.plate.png",
-   "key": "flip/burst:plate"
-  },
-  {
-   "file": "textures/flip-burst_ground.dust.png",
-   "key": "flip/burst_ground:dust"
-  },
-  {
-   "file": "textures/flip-burst_ground.dust.cool0.25.png",
-   "key": "flip/burst_ground:dust~0.25"
+   "file": "textures/flip-burst_ground.ember.png",
+   "key": "flip/burst_ground:ember"
   },
   {
    "file": "textures/flip-burst_ground.ember.cool0.25.png",
    "key": "flip/burst_ground:ember~0.25"
   },
   {
-   "file": "textures/flip-burst_ground.plate.png",
-   "key": "flip/burst_ground:plate"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.dust.png",
-   "key": "flip/burst_ground_hit:dust"
-  },
-  {
    "file": "textures/flip-burst_ground_hit.ember.png",
    "key": "flip/burst_ground_hit:ember"
-  },
-  {
-   "file": "textures/flip-burst_hit.dust.png",
-   "key": "flip/burst_hit:dust"
-  },
-  {
-   "file": "textures/flip-burst_hit.ember.png",
-   "key": "flip/burst_hit:ember"
-  },
-  {
-   "file": "textures/flip-column.ember.png",
-   "key": "flip/column:ember"
-  },
-  {
-   "file": "textures/flip-dome.dust.cool0.25.png",
-   "key": "flip/dome:dust~0.25"
-  },
-  {
-   "file": "textures/flip-dome.ember.cool0.25.png",
-   "key": "flip/dome:ember~0.25"
-  },
-  {
-   "file": "textures/flip-dome.plate.png",
-   "key": "flip/dome:plate"
-  },
-  {
-   "file": "textures/flip-dome_hit.dust.png",
-   "key": "flip/dome_hit:dust"
-  },
-  {
-   "file": "textures/flip-dome_hit.ember.png",
-   "key": "flip/dome_hit:ember"
   },
   {
    "file": "textures/flip-dust_ring.dust.cool0.25.png",
    "key": "flip/dust_ring:dust~0.25"
   },
   {
-   "file": "textures/flip-dust_ring.ember.cool0.25.png",
-   "key": "flip/dust_ring:ember~0.25"
-  },
-  {
    "file": "textures/flip-dust_ring_hit.dust.png",
    "key": "flip/dust_ring_hit:dust"
   },
   {
-   "file": "textures/flip-dust_ring_hit.ember.png",
-   "key": "flip/dust_ring_hit:ember"
+   "file": "textures/flip-ejecta.dust.png",
+   "key": "flip/ejecta:dust"
+  },
+  {
+   "file": "textures/flip-ejecta.dust.cool0.1.png",
+   "key": "flip/ejecta:dust~0.1"
+  },
+  {
+   "file": "textures/flip-ejecta_hit.dust.png",
+   "key": "flip/ejecta_hit:dust"
   },
   {
    "file": "textures/flip-fire_loop.ember.png",
@@ -137,18 +85,6 @@
    "key": "flip/ground_smoke:soot"
   },
   {
-   "file": "textures/flip-implode.ember.png",
-   "key": "flip/implode:ember"
-  },
-  {
-   "file": "textures/flip-tongue_a.ember.png",
-   "key": "flip/tongue_a:ember"
-  },
-  {
-   "file": "textures/flip-tongue_b.ember.png",
-   "key": "flip/tongue_b:ember"
-  },
-  {
    "file": "textures/hits-impact_frame.dust.png",
    "key": "hits/impact_frame:dust"
   },
@@ -165,16 +101,8 @@
    "key": "particles/bead:shade"
   },
   {
-   "file": "textures/particles-comet.dust.dart.png",
-   "key": "particles/comet:dust@dart"
-  },
-  {
    "file": "textures/particles-comet.magma2.dart.png",
    "key": "particles/comet:magma2@dart"
-  },
-  {
-   "file": "textures/particles-needle.dust.dart.png",
-   "key": "particles/needle:dust@dart"
   },
   {
    "file": "textures/particles-needle.magma2.dart.png",

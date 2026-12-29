@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
-import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {availableParallelism, tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -98,7 +98,8 @@ test('every kit names real textures and meshes and keeps human timing', () => {
     assert(!impact.some(f => impact.includes(f+1) && impact.includes(f+2)),name+' runs three impact frames in a row');
     for (const [f] of kit.stops) assert(hits.includes(f),name+' stops the clock only on a hit');
     const kinds = new Set(kit.layers.map(l=>l.t));
-    for (const kind of ['debris','solid','light','burst','card']) assert(kinds.has(kind),name+' has '+kind);
+    for (const kind of ['light','burst','card']) assert(kinds.has(kind),name+' has '+kind);
+    assert(kinds.has('solid') || kinds.has('debris'),name+' has something solid in it');
     assert(kit.layers.filter(l=>l.tex?.startsWith('flip/')).length >= 8,name+' has bodies that churn');
   }
 });
@@ -111,6 +112,26 @@ test('the guide to the kit file names every layer type and field the kits use', 
     for (const key of Object.keys(kit)) assert(key === 'layers' || known.has(key),name+': '+key+' is not explained');
     for (const layer of kit.layers) for (const word of [layer.t,...Object.keys(layer)]) assert(known.has(word),layer.t+'.'+word+' is not explained');
   }
+});
+
+test('no large body turns the kits into one move in nine colours', {skip: !python}, () => {
+  const tool = join(skill,'scripts/compare_kits.py');
+  const run = files => spawnSync(python,[tool,'--specs',...files],{encoding:'utf8'});
+  const files = kits.map(k => join(skill,'kits',k,'kit.json'));
+  const result = run(files);
+  assert.equal(result.status,0,result.stdout+result.stderr);
+  // The same body in a third kit is caught.
+  const dir = mkdtempSync(join(tmpdir(),'vfx same '));
+  try {
+    const copies = ['a','b','c'].map(k => {
+      mkdirSync(join(dir,k));
+      writeFileSync(join(dir,k,'kit.json'),JSON.stringify({layers:[{t:'card',tex:'flip/dome_hit',size:[[0,20],[1,30]]}]}));
+      return join(dir,k,'kit.json');
+    });
+    assert.equal(run(copies.slice(0,2)).status,0);
+    const caught = run(copies);
+    assert(caught.status === 1 && caught.stdout.includes('dome'),caught.stdout+caught.stderr);
+  } finally { rmSync(dir,{recursive:true, force:true}); }
 });
 
 test('baked Roblox files match their specs', {skip: !python}, () => {

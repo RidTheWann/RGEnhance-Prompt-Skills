@@ -369,6 +369,148 @@ def _():
         ob["grow"] = [(0.0, 0.80), (0.10, 0.94), (0.30, 1.0), (1.0, 1.05)]
 
 
+def scatter(name, count, seed, launch, size, value, gravity, stretch=0.0, smooth=False):
+    """Loose pieces on ballistic paths in one mesh: drops when smooth, lumps of stone otherwise. launch(rng) gives a start, a
+    velocity and a delay."""
+    rng = np.random.default_rng(seed)
+    shape = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
+    tris = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+    points, new = [tuple(p) for p in shape], []
+
+    def middle(a, b):
+        m = np.array(points[a]) + np.array(points[b])
+        points.append(tuple(m / np.linalg.norm(m)))
+        return len(points) - 1
+    for a, b, c in tris:            # each side split once more and pushed out
+        ab, bc, ca = middle(a, b), middle(b, c), middle(c, a)
+        new += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
+    shape, tris = np.array(points), new
+    m = len(shape)
+    runs = [launch(rng) for _ in range(count)]
+    home, speed, wait = (np.array([q[i] for q in runs], float) for i in range(3))
+    big, form = rng.uniform(*size, count) * (rng.random(count) ** 1.5 * 1.2 + 0.4), shape[None] * (np.ones((count, m, 1)) if smooth else rng.uniform(0.62, 1.12, (count, m, 1)) * rng.uniform(0.6, 1.25, (count, 1, 3)))
+    spin, first = rng.uniform(-9, 9, count), rng.uniform(0, TAU, count)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.zeros((count * m, 3)).tolist(), [], [tuple(m * i + j for j in t) for i in range(count) for t in tris])
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    for j, v in enumerate(value):
+        g = Graph(f"{name}{j}")
+        g.surface(v, 1.0)
+        me.materials.append(g.mat)
+    sides = len(tris)
+    up = np.tile([shape[list(t)].mean(0) @ (0.35, -0.45, 0.82) for t in tris], count)      # lit from above, dark below
+    pick = np.where(up > 0.30, 0, np.maximum(np.repeat(rng.integers(0, len(value), count), sides), 1))
+    if not smooth:
+        pick = np.where(up > 0.42, 0, np.where(up > -0.15, 1, 2))
+    me.polygons.foreach_set("material_index", pick)
+
+    def at(k):
+        t = np.maximum(k - wait, 0)[:, None]
+        pos = home + speed * t + np.array([0, 0, -gravity]) * t * t / 2
+        now = speed + np.array([0, 0, -gravity]) * t
+        keep = (t[:, 0] > 0) * (pos[:, 2] > 0.0) * np.clip((1.02 - k) * 4, 0, 1)
+        a = first + spin * k
+        c, s_ = np.cos(a), np.sin(a)
+        q = form * (big * keep)[:, None, None]
+        q = np.stack([q[..., 0] * c[:, None] - q[..., 2] * s_[:, None], q[..., 1], q[..., 0] * s_[:, None] + q[..., 2] * c[:, None]], -1)
+        if stretch:
+            d = now / (np.linalg.norm(now, axis=1)[:, None] + 1e-6)
+            q = q + d[:, None] * (q @ d[:, :, None]) * stretch
+        return q + pos[:, None]
+    MOVES[name] = at
+
+
+@sheet("crown", (16, 0.52, 1.74))
+def _():
+    """What water does when something falls into it: a wall that flares, grows fingers and lets go of drops."""
+    rng = np.random.default_rng(5)
+    n = 19
+    tall = rng.uniform(0.62, 1.12, n)
+
+    def wall(k, r0, high, flare):
+        rise = 1 - (1 - min(1, 0.34 + k * 3.4)) ** 2
+        fall = max(0.0, (k - 0.42) / 0.58) ** 1.6
+        nu, nv = 228, 26
+        u, v = np.meshgrid(np.arange(nu + 1) / nu, np.arange(nv + 1) / nv)
+        x = (u * n + 0.30 * np.sin(TAU * u * 3 + r0 * 9)) % n
+        near = np.abs(x - np.round(x)) * 2
+        lobe = 0.5 + 0.5 * np.cos(math.pi * near)
+        finger = 0.58 + 0.55 * tall[np.round(x).astype(int) % n] * lobe ** (1.3 + 1.6 * min(1, k * 2.5)) * min(1, 0.4 + 2.2 * k)
+        h = high * rise * (1 - 0.80 * fall) * finger * v
+        bead = 0.03 * lobe ** 3 * np.exp(-((v - 0.95) / 0.07) ** 2)
+        rad = r0 * (0.62 + 0.38 * rise + 0.55 * k) + bead + flare * v ** 2.2 * (0.45 + 0.55 * rise + 0.5 * k) * (0.8 + 0.4 * finger)
+        return np.stack([rad * np.cos(TAU * u), rad * np.sin(TAU * u), h], -1)
+    for i, (r0, high, flare, gain) in enumerate(((0.235, 0.60, 0.20, 0.85), (0.130, 0.72, 0.10, 1.10))):
+        g = Graph(f"m{i}")
+        body, fine, wide = strands(g, g.u * 1.0 + 0.13 * i, g.v * 0.30 - g.t * 0.35, i + 141.0, 6.0, 0.34, 2.2)
+        lip = g.step(g.v, 0.70, 1.0)
+        cut = g.key((0.0, 0.36), (0.30, 0.42), (0.60, 0.50), (1.0, 0.80)) + g.step(g.v, 0.05, 0.60, g.key((0.0, -0.05), (0.5, 0.02), (1.0, 0.14)), 0.0) + g.step(g.v, 0.0, 0.16, 0.26, 0.0)
+        tone = g.step(fine * 0.6 + wide * 0.5, 0.40, 0.66, 0.0, 0.66) + lip * 0.55 + g.rim ** 2.0 * 0.25
+        g.finish(body + lip * 0.05, cut, tone, gain=gain, hot=g.step(g.v, 0.06, 0.24, 0.0, 0.45), inside=0.45)
+        ob = grid_mesh(f"s{i}", g, lambda u, v: (u, v, 0), 228, 26)
+        MOVES[ob.name] = lambda k, a=(r0, high, flare): wall(k, *a)
+
+    def drop(r):
+        a, up = r.uniform(0, TAU), r.uniform(1.0, 2.5)
+        o = r.uniform(0.35, 1.1)
+        return (0.28 * math.cos(a), 0.28 * math.sin(a), 0.22), (o * math.cos(a) * 0.5, o * math.sin(a) * 0.5, up), r.uniform(0, 0.22)
+    scatter("drops", 170, 9, drop, (0.006, 0.021), (1.0, 0.62, 0.30), 4.8, 1.1, True)
+
+
+@sheet("ejecta", (6, 0.42, 1.16))
+def _():
+    """Ground thrown up by weight: a low, wide cone of clods with sheets of dirt hanging behind them."""
+    for i, (low, high, wide_, gain) in enumerate(((0.30, 0.52, 1.0, 0.70), (0.24, 0.66, 0.80, 0.85), (0.16, 0.78, 0.56, 1.0), (0.05, 0.88, 0.30, 1.15))):
+        g = Graph(f"m{i}")
+        bend = g.noise(g.u, g.v * 0.4, 1.4, 0.3, 3.0, 0.6, i + 151.0) - 0.5
+        clod = g.noise(g.u + bend * 0.05, g.v * 0.34 - g.t * 0.16, 6.0, 0.9, 6.0, 0.72, i + 153.0)
+        sheets = g.noise(g.u + bend * 0.03, g.v * 0.10 - g.t * 0.05, 8.5, 0.12, 2.0, 0.5, i + 155.0)
+        reach = uneven(g, g.u, i + 157.0, 0.45) * g.key((0.0, 0.62), (0.10, 0.88), (0.25, 1.0), (1.0, 1.06))
+        foot = g.key((0.0, -0.5), (0.45, -0.3), (0.80, 0.25), (1.0, 0.95))
+        cut = 0.455 + g.step(g.v, reach - 0.42, reach, 0.0, 0.30) + g.step(g.v, foot, foot + 0.35, 0.30, 0.0) + g.step(g.v, 0.0, 0.05, 0.12, 0.0)
+        tone = g.step(clod, 0.42, 0.62, 0.0, 0.62) + g.step(g.v, 0.0, reach, 0.42, 0.0)
+        g.finish(clod * 0.55 + sheets * 0.48, cut, tone, soft=0.02, gain=gain, hot=0.16, inside=0.55)
+        ob = grid_mesh(f"s{i}", g, lathe(lambda v, l=low, h=high, w=wide_: (w * (0.10 + 0.40 * v ** 0.85), h * v ** (0.9 + l))), 200, 40)
+        ob["grow"] = [(0.0, 0.74), (0.08, 0.90), (0.25, 1.0), (1.0, 1.10)]
+
+    def stone(r):
+        a, lift, v = r.uniform(0, TAU), r.uniform(0.62, 1.30), r.uniform(1.1, 2.5)
+        return (0.10 * math.cos(a), 0.10 * math.sin(a), 0.03), (v * math.cos(a) * math.cos(lift) * 0.85, v * math.sin(a) * math.cos(lift) * 0.85, v * math.sin(lift) * 1.15), r.uniform(-0.10, 0.03)
+    scatter("stones", 300, 13, stone, (0.006, 0.034), (0.50, 0.22, 0.07), 3.6)
+
+
+@sheet("fire_bloom", (6, 0.50, 1.14))
+def _():
+    """A fireball the way it is drawn: a cap that rolls over itself on a neck of flame."""
+    def ring(k, big, small, up, squash, i):
+        rise = 1 - (1 - min(1, 0.30 + k * 1.9)) ** 2
+        nu, nv = 200, 48
+        u, v = np.meshgrid(np.arange(nu + 1) / nu, np.arange(nv + 1) / nv)
+        q = np.random.default_rng(40 + i)
+        lump = 1 + sum(amp * np.sin(TAU * (u * a + v * b + q.random()) + k * 4 * q.uniform(-1, 1)) for a, b, amp in ((3, 1, 0.12), (5, -1, 0.10), (8, 2, 0.08), (13, -2, 0.05), (21, 3, 0.03)))
+        R, a = big * (0.50 + 0.50 * rise + 0.22 * k), small * (0.55 + 0.45 * rise + 0.35 * k) * lump
+        z = 0.12 + up * rise + 0.10 * k
+        return np.stack([(R + a * np.cos(TAU * v)) * np.cos(TAU * u), (R + a * np.cos(TAU * v)) * np.sin(TAU * u), z + a * squash * np.sin(TAU * v)], -1)
+    for i, (big, small, up, squash, gain) in enumerate(((0.215, 0.215, 0.44, 0.95, 0.80), (0.225, 0.180, 0.44, 0.92, 0.95), (0.110, 0.165, 0.58, 1.05, 1.05))):
+        g = Graph(f"m{i}")
+        body, fine, wide = strands(g, g.u + 0.2 * i + g.op("SINE", g.v * TAU) * 0.04, g.v - g.t * 0.85, i + 161.0, 5.6, 0.46, 2.4)
+        belly = g.step(g.op("COSINE", (g.v - 0.70) * TAU), -0.6, 1.0, -0.05, 0.62)
+        cut = g.key((0.0, 0.40), (0.25, 0.45), (0.55, 0.51), (1.0, 0.82)) + (0.075 if i == 0 else 0.0)
+        tone = g.step(fine * 0.6 + wide * 0.5, 0.40, 0.64, 0.0, 0.62) + belly * g.key((0.0, 1.1), (0.4, 0.8), (1.0, 0.2))
+        g.finish(body + g.rim * 0.05, cut + 0.02 * i, tone, gain=gain, hot=0.40, inside=0.60)
+        ob = grid_mesh(f"s{i}", g, lambda u, v: (u, v, 0), 200, 48)
+        MOVES[ob.name] = lambda k, a=(big, small, up, squash, i): ring(k, *a)
+    for i, (w, gain) in enumerate(((1.0, 0.85), (0.55, 1.15))):
+        g = Graph(f"n{i}")
+        body, fine, wide = strands(g, g.u + g.v * 0.12, g.v * 0.40 - g.t * 0.70, i + 171.0, 4.2, 0.38, 2.4)
+        gone = g.key((0.0, -0.5), (0.35, -0.3), (0.75, 0.40), (1.0, 1.0))
+        tone = g.step(g.v, 0.0, 1.0, 0.95, 0.15) * 0.6 + g.step(fine * 0.6 + wide * 0.5, 0.40, 0.64, -0.05, 0.55)
+        g.finish(body, g.key((0.0, 0.36), (0.3, 0.44), (1.0, 0.70)) + g.step(g.v, gone, gone + 0.35, 0.36, 0.0) + g.step(g.v, 0.85, 1.0, 0.0, 0.2) + g.step(g.v, 0.0, 0.16, 0.30, 0.0), tone, gain=gain, hot=g.step(g.v, 0.06, 0.24, 0.0, 0.35), inside=0.55)
+        ob = grid_mesh(f"k{i}", g, lathe(lambda v, w=w: (w * (0.30 * (1 - v) ** 2.4 + 0.085 + 0.10 * v ** 3), 0.62 * v)), 128, 32)
+        ob["grow"] = [(0.0, 0.55), (0.10, 0.82), (0.30, 0.98), (1.0, 1.10)]
+
+
 @sheet("cone", (0, 0.47, 1.06))
 def _():
     for i, (wide_, gain) in enumerate(((1.0, 0.75), (0.62, 0.95), (0.28, 1.2))):

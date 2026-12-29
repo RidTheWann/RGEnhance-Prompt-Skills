@@ -269,6 +269,9 @@ MATERIALS = {
     "crest": ("upright card, wave that rises, curls and breaks toward the right, which is where the target stands", False),
     "rift": ("upright card, tear in the air that opens and shuts", False),
     "implode": ("billboard, strokes pulled into one point", False),
+    "crown": ("upright card, wall of water that flares, grows fingers and lets go of drops", False),
+    "ejecta": ("upright card, low wide cone of clods and dirt thrown up by weight", False),
+    "fire_bloom": ("upright card, fireball that rolls over itself on a neck of flame", False),
 }
 SINGLE = ("arcs",)      # one-shots without a hit sheet
 
@@ -293,6 +296,9 @@ def main():
         entry(n, use, 8, False)
     for n, (use, loop) in MATERIALS.items():
         entry(n, use, 4, loop)
+    from draw_flipbooks import SHEETS as DRAWN      # it imports this file, so not at the top
+    for n, (_, use) in DRAWN.items():
+        entry(n, use, 4, False)
     (a.out / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     if a.volume:
         name = a.volume.stem

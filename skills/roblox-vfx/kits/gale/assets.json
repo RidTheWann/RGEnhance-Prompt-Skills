@@ -13,112 +13,60 @@
    "key": "earth/rock_face:stone^0.42"
   },
   {
-   "file": "textures/flip-aura.wind.png",
-   "key": "flip/aura:wind"
-  },
-  {
-   "file": "textures/flip-burst.wind.cool0.25.png",
-   "key": "flip/burst:wind~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground.plate.png",
-   "key": "flip/burst_ground:plate"
-  },
-  {
-   "file": "textures/flip-burst_ground.wind.png",
-   "key": "flip/burst_ground:wind"
-  },
-  {
-   "file": "textures/flip-burst_ground.wind.cool0.25.png",
-   "key": "flip/burst_ground:wind~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.wind.png",
-   "key": "flip/burst_ground_hit:wind"
-  },
-  {
-   "file": "textures/flip-burst_hit.wind.png",
-   "key": "flip/burst_hit:wind"
-  },
-  {
-   "file": "textures/flip-dome.plate.png",
-   "key": "flip/dome:plate"
-  },
-  {
-   "file": "textures/flip-dome.wind.cool0.25.png",
-   "key": "flip/dome:wind~0.25"
-  },
-  {
-   "file": "textures/flip-dome_hit.wind.png",
-   "key": "flip/dome_hit:wind"
-  },
-  {
-   "file": "textures/flip-dust_ring.dustw.cool0.25.png",
-   "key": "flip/dust_ring:dustw~0.25"
-  },
-  {
-   "file": "textures/flip-dust_ring_hit.dustw.png",
-   "key": "flip/dust_ring_hit:dustw"
-  },
-  {
    "file": "textures/flip-ground_smoke.dustw.png",
    "key": "flip/ground_smoke:dustw"
   },
   {
-   "file": "textures/flip-slash_tear.wind.cool0.25.png",
-   "key": "flip/slash_tear:wind~0.25"
+   "file": "textures/flip-gust_bloom.dustw.png",
+   "key": "flip/gust_bloom:dustw"
   },
   {
-   "file": "textures/flip-slash_tear_hit.wind.png",
-   "key": "flip/slash_tear_hit:wind"
+   "file": "textures/flip-gust_bloom.wind.png",
+   "key": "flip/gust_bloom:wind"
   },
   {
-   "file": "textures/flip-spin_slash.plate.png",
-   "key": "flip/spin_slash:plate"
+   "file": "textures/flip-gust_bloom.wind.cool0.25.png",
+   "key": "flip/gust_bloom:wind~0.25"
   },
   {
-   "file": "textures/flip-spin_slash.wind.cool0.25.png",
-   "key": "flip/spin_slash:wind~0.25"
-  },
-  {
-   "file": "textures/flip-spin_slash_hit.wind.png",
-   "key": "flip/spin_slash_hit:wind"
-  },
-  {
-   "file": "textures/flip-tongue_a.wind.png",
-   "key": "flip/tongue_a:wind"
-  },
-  {
-   "file": "textures/flip-tongue_b.wind.png",
-   "key": "flip/tongue_b:wind"
+   "file": "textures/flip-gust_bloom_hit.wind.png",
+   "key": "flip/gust_bloom_hit:wind"
   },
   {
    "file": "textures/flip-vortex.wind.png",
    "key": "flip/vortex:wind"
   },
   {
-   "file": "textures/flip-whirl.dustw.png",
-   "key": "flip/whirl:dustw"
+   "file": "textures/flip-wind_cut.wind.png",
+   "key": "flip/wind_cut:wind"
   },
   {
-   "file": "textures/flip-whirl.wind.png",
-   "key": "flip/whirl:wind"
+   "file": "textures/flip-wind_cut.wind.cool0.25.png",
+   "key": "flip/wind_cut:wind~0.25"
+  },
+  {
+   "file": "textures/flip-wind_cut_hit.wind.png",
+   "key": "flip/wind_cut_hit:wind"
+  },
+  {
+   "file": "textures/flip-wind_orbit.wind.png",
+   "key": "flip/wind_orbit:wind"
+  },
+  {
+   "file": "textures/flip-wind_orbit.wind.cool0.25.png",
+   "key": "flip/wind_orbit:wind~0.25"
+  },
+  {
+   "file": "textures/flip-wind_orbit_hit.wind.png",
+   "key": "flip/wind_orbit_hit:wind"
   },
   {
    "file": "textures/hits-impact_frame.wind.png",
    "key": "hits/impact_frame:wind"
   },
   {
-   "file": "textures/hits-star_four.wind.png",
-   "key": "hits/star_four:wind"
-  },
-  {
    "file": "textures/particles-bead.wind.png",
    "key": "particles/bead:wind"
-  },
-  {
-   "file": "textures/particles-comet.wind.dart.png",
-   "key": "particles/comet:wind@dart"
   },
   {
    "file": "textures/particles-needle.wind.dart.png",

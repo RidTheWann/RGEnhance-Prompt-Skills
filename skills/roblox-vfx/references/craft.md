@@ -7,6 +7,7 @@ What separates a modern move from a kid's game. Each rule has a sign that it is 
 - **Lines, not blobs.** *Sign:* the hit frame is a round glow with fuzzy edges. *Fix:* replace it with 8 to 20 tapered strokes of three clearly different lengths. Leave the centre small and the space between strokes dark.
 - **No stamps.** *Sign:* a perfect circle, a mirrored star or the same card twice side by side. *Fix:* build rings from three to seven arcs with gaps, turn and scale every copy, mirror every second card, and mix two textures in one role.
 - **Big, medium, small.** *Sign:* all particles have one size. *Fix:* one dominant shape, a few medium ones, many hairlines. Use `vary` with a range of at least two to one.
+- **One body per element.** *Sign:* put the main hits of a pack side by side in grey and they are the same picture. *Fix:* give every element a body that no other one uses. A large one-shot may appear in two moves, never in more.
 - **Silhouette first.** Shrink the hit frame to a thumbnail in two values. If you cannot name the element or the action, change the shape before adding layers.
 
 ## Detail and depth
