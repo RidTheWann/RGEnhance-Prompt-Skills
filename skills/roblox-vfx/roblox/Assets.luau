@@ -255,7 +255,7 @@ return {
 		["earth/rock_face:basalt^0.56"] = "", -- earth-rock_face.basalt.line0.56.png
 		["earth/rock_face:magma^0.3!"] = "", -- earth-rock_face.magma.line0.3.vein.png
 		["earth/rock_face:magma^0.36!"] = "", -- earth-rock_face.magma.line0.36.vein.png
-		["earth/rock_face:magma^0.74!"] = "", -- earth-rock_face.magma.line0.74.vein.png
+		["earth/rock_face:magma^0.52!"] = "", -- earth-rock_face.magma.line0.52.vein.png
 		["earth/rock_face:magma^0.84!"] = "", -- earth-rock_face.magma.line0.84.vein.png
 		["flip/dust_ring:dust~0.25"] = "", -- flip-dust_ring.dust.cool0.25.png
 		["flip/dust_ring_hit:dust"] = "", -- flip-dust_ring_hit.dust.png

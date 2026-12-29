@@ -47,7 +47,7 @@ How each element behaves, what makes it believable and what makes it cheap. Fram
 - **Cue:** nothing appears without a cause. The floor cracks and grit hops before stone comes. A heavy impact throws a thin open cone at about sixty degrees, not a round puff, and its foot runs outward and brakes hard.
 - **Beats:** a stamp, a fissure with stone at its heels, a cage, a growing shadow, the weight, dust that rolls, heat from inside.
 - **Shape:** low, wide and lumpy, with chunks that fall back.
-- **Build:** modelled stone that overshoots and settles, `drop` for the falling piece, `ejecta`, slabs in four rings, `ground_smoke`. For the last hit, let the ground itself be the shape: a ridge of leaning spikes that tears across the arena. Molten stone flies in arcs under strong gravity.
+- **Build:** modelled stone that overshoots and settles, `drop` for the falling piece, `ejecta`, slabs in four rings, `ground_smoke`. For the last hit, let the ground itself be the shape: a bank of blunt, heavy blocks that tears across the arena. Thin pointed slabs read as ice. Molten stone flies in arcs under strong gravity.
 - **Cheap:** brown particles. Mass needs meshes, a shadow and time to settle.
 
 ## Fire (`blaze`)

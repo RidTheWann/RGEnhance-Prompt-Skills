@@ -32,7 +32,7 @@ Deliver the working effect, not advice about one. Use the project's art directio
   - `terra`: Grave of Giants, a fissure with stone at its heels, a basalt cage, a shadow, a colossal sword and the fire it wakes.
 - **Textures** in `assets/textures/`: 113 greyscale masters in 14 categories. They store value only, dark edge to pale core, so any of them takes any element.
 - **Flipbooks** in `assets/flipbooks/`: 35 animated masters, with large sheets for the first frames of a hit and a body of its own for every element. [draw_flipbooks.py](scripts/draw_flipbooks.py) draws lightning, glass, wings, crystals and cuts frame by frame. [bake_materials.py](scripts/bake_materials.py) rebuilds engine materials in Blender, [bake_volumes.py](scripts/bake_volumes.py) bakes gas with volume, [sim_flipbooks.py](scripts/sim_flipbooks.py) draws spray and packs everything.
-- **Meshes** in `assets/meshes/kit_meshes.glb`: five crystals with pre-cut shatter pieces, five rocks, six broken floor slabs, a colossal stone sword and a katana. [build_meshes.py](scripts/build_meshes.py) models them in Blender.
+- **Meshes** in `assets/meshes/kit_meshes.glb`: five crystals with pre-cut shatter pieces, five rocks, six broken floor slabs, two banks of bedrock, a colossal stone sword and a katana. [build_meshes.py](scripts/build_meshes.py) models them in Blender.
 - **Runtime** in `roblox/` and a Godot preview in `preview/` that renders a kit without Studio.
 
 ## Build a move

@@ -1,4 +1,4 @@
-"""Model the solid parts in Blender: crystals with pre-cut shatter pieces, rocks and a katana.
+"""Model the solid parts in Blender: crystals with pre-cut shatter pieces, rocks, bedrock, a stone sword and a katana.
 
     blender -b --factory-startup --python-exit-code 1 --python build_meshes.py -- OUT.glb
 
@@ -226,6 +226,52 @@ def colossus(rng, name):
     return len(cells) + len(parts) - 1
 
 
+def crag(rng, name, blocks=11):
+    """A bank of broken bedrock, height 1: blunt blocks tipped the same way along +Y, the tallest near the front, seams that glow.
+    One mesh made for this size. A rock scaled up twenty times would show smeared paint."""
+    whole = bmesh.new()
+    seams = []
+    for i in range(blocks):
+        u = i / (blocks - 1)
+        tall = (0.42 + 0.58 * math.exp(-((u - 0.30) / 0.30) ** 2)) * rng.uniform(0.78, 1.0) * (1 if i % 2 == 0 else 0.62)
+        wide, deep = rng.uniform(0.15, 0.23) * (0.6 + 0.5 * tall), rng.uniform(0.11, 0.16) * (0.6 + 0.5 * tall)
+        foot = Vector((rng.uniform(-0.10, 0.10) + (0.17 if i % 4 == 1 else -0.17 if i % 4 == 3 else 0), -0.62 + 1.30 * u, 0))
+        tip, roll, yaw = rng.uniform(0.30, 0.52), rng.uniform(-0.16, 0.16), rng.uniform(-0.35, 0.35)
+        n = int(rng.integers(6, 9))
+        ang = [TAU * (j + rng.uniform(-0.18, 0.18)) / n + yaw for j in range(n)]
+        base = [Vector((math.copysign(abs(math.cos(a)) ** 0.62, math.cos(a)) * wide, math.copysign(abs(math.sin(a)) ** 0.62, math.sin(a)) * deep, 0)) for a in ang]
+        slope = Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.7, 0.1), 0))
+        rows, levels = [], [-0.22, 0.10, 0.34, 0.58, 0.80, 1.0]
+        for r, z in enumerate(levels):
+            shift = Vector((rng.uniform(-0.016, 0.016), rng.uniform(-0.016, 0.016), 0))
+            k = (1.10, 1.06, 1.0, 0.98, 0.93, 0.74)[r]
+            row = []
+            for q in base:
+                p = q * k * rng.uniform(0.90, 1.07) + shift
+                h = z * tall + (p.dot(slope) * 0.55 if r >= 4 else 0) + (rng.uniform(-0.012, 0.012) if 0 < r < 4 else 0)
+                x, y = p.x + math.sin(roll) * h, p.y + math.sin(tip) * h
+                row.append(whole.verts.new(foot + Vector((x, y, h * math.cos(tip) - p.y * math.sin(tip) * 0.8))))
+            rows.append(row)
+        for r, (lo, up) in enumerate(zip(rows, rows[1:])):
+            for j in range(n):
+                whole.faces.new((lo[j], lo[(j + 1) % n], up[(j + 1) % n], up[j]))
+        whole.faces.new(rows[-1])
+        whole.faces.new(rows[0][::-1])
+        level, start = int(rng.integers(1, 4)), int(rng.integers(0, n))
+        for j in range(start, start + n // 2 + 1):      # a crack that runs part of the way round, then climbs a corner
+            seams.append((rows[level][j % n], rows[level][(j + 1) % n]))
+        seams.append((rows[level][start % n], rows[level + 1][start % n]))
+    glow = {frozenset(tuple(round(c, 5) for c in v.co) for v in pair) for pair in seams}
+    bmesh.ops.connect_verts_nonplanar(whole, faces=whole.faces, angle_limit=0.02)
+    bmesh.ops.recalc_face_normals(whole, faces=whole.faces)
+    top = max(v.co.z for v in whole.verts)
+    vein = lambda e: frozenset(tuple(round(c, 5) for c in v.co) for v in e.verts) in glow
+    paint_uv(whole, scale=2.6, rng=rng, edge=0.0065, patch=True, hard=24.0, vein=vein)
+    for v in whole.verts:
+        v.co /= top
+    publish(name, whole)
+
+
 def sweep(name, length, sections, bend, uv_u, z0=0.0, seg=26):
     """Loft a cross-section along +Z with a gentle bend toward -Y. sections(v) returns (x, y) points."""
     bm = bmesh.new()
@@ -259,6 +305,8 @@ for i in range(5):
 for i in range(6):
     slab(rng, f"slab_{i}")
 pieces["colossus"] = colossus(np.random.default_rng(77), "colossus")
+for i, seed in enumerate((5, 31)):
+    crag(np.random.default_rng(seed), f"crag_{i}")
 # Katana: edge toward +Y, spine toward -Y, origin at the guard, blade up +Z
 taper = lambda v: 1 - 0.18 * v - 0.80 * max(0, (v - 0.93) / 0.07) ** 1.6
 sweep("katana_blade", 3.5, lambda v: [(0.0, 0.085 * taper(v)), (0.026 * taper(v), -0.02), (0.018, -0.075 * taper(v)), (-0.018, -0.075 * taper(v)), (-0.026 * taper(v), -0.02)], -0.32, (0.97, 0.55, 0.25, 0.25, 0.55))
