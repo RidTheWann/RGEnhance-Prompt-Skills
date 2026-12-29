@@ -10,7 +10,7 @@ From the skill folder, with absolute paths for the kit and the output:
 godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 216 -- kit=/abs/kits/blaze/kit.json
 ```
 
-`--quit-after` is the kit length plus its hit-stops plus one, so the first file is frame 0. While you work, add `pick=62,122,134,150` to write only those frames and `scale=0.5` for a faster draft. Without `--write-movie` the preview loops in a window, and `from=122` starts at a frame. On a machine without a display, run it under a virtual one such as Xvfb. The preview draws the same spec as the Roblox player, but light, bloom and impact frames are its own.
+`--quit-after` is the number of frames to write, the first one is frame 0. A kit needs its length plus the time its hit-stops add; `check_kit.py` says how many frames it expects. While you work, add `pick=62,122,134,150` to write only those frames and `scale=0.5` for a faster draft. `stage=day view=play` shows the move at noon from the camera behind the player, which is where most effects fall apart. Without `--write-movie` the preview loops in a window, and `from=122` starts at a frame. On a machine without a display, run it under a virtual one such as Xvfb. The preview draws the same spec as the Roblox player, but light, bloom and impact frames are its own.
 
 ## Picture and motion
 
@@ -22,7 +22,8 @@ python3 scripts/check_kit.py kits/blaze/kit.json /abs/out --limits study/study.j
 | --- | --- | --- |
 | Dark space | enough of the picture has luminance below 0.25 on every ordinary frame | 50% |
 | No white-out | little of the picture has luminance above 0.92 | 7% |
-| Impact frames | few, short and not all white | 3 frames, no flash longer than 3 shown frames, 30% |
+| Impact frames | few, short and not all white | 3 frames, 2 in a row, 30% |
+| Flashing | few light changes over a fifth of the picture within any second | 3 flashes |
 | Lines, not blobs | not too many lit pixels survive a 9 pixel opening at 640 × 360 | 75% |
 | Detail | many separate lit pieces are on screen within 24 frames of a main hit | 145, after two hits |
 | Snap | the hit reaches 70% of its area quickly | 3 frames |
@@ -33,7 +34,7 @@ python3 scripts/check_kit.py kits/blaze/kit.json /abs/out --limits study/study.j
 
 The defaults come from the 26 hits in [the study](study.md): the white limit is their ninetieth percentile, the blob limit is their seventy-fifth percentile, the detail limit is their twenty-fifth and the dark limit is just above their tenth. A hit-stop repeats frames on purpose, so repeats are skipped before measuring. Use limits from your own reference when you have one.
 
-The tests read `beats` in the spec for hits, holds and snaps, so a wrong entry there can hide a fault. Compare it with the frames. They know nothing about beauty, taste or readability in a fight. A dull move can pass all of them, and the detail test counts pieces without asking whether they belong there.
+The tests read `beats` in the spec for hits, holds and snaps, so a wrong entry there can hide a fault. Compare it with the frames. After a camera cut on a hit, a snap is measured from the first frame of the new shot. The flash test counts a rise and a fall as one flash. It follows the common console guideline and is not a medical clearance. They know nothing about beauty, taste or readability in a fight. A dull move can pass all of them, and the detail test counts pieces without asking whether they belong there.
 
 ## Side by side
 
@@ -52,4 +53,4 @@ Keep reference frames on your machine. They belong to their author, so do not co
 
 ## Files and player
 
-`bake_kit.py --check` fails when the baked files no longer match the spec. The repository's tests also run the Roblox player against a stand-in for the engine at four frame rates and check hits, hit-stops, curve handles, crystal footing, the flight of debris, the kit camera, cancelling and clean-up.
+`bake_kit.py --check` fails when the baked files no longer match the spec. The repository's tests also run the Roblox player against a stand-in for the engine at four frame rates and check hits, hit-stops, slow motion, curve handles, crystal footing, the flight of debris, lightning, silhouettes, the kit camera, cancelling and clean-up. They also hold every kit to 80 emitters.

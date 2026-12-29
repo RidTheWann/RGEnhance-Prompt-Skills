@@ -8,11 +8,13 @@
 			onHit = function(index) ... end,   -- once per entry of beats.hits, in order
 			flashes = not reducedMotion,       -- false removes impact frames and camera shake
 			cinematic = isCaster,              -- true films the move with the kit's own camera path
+			bodies = { character, target },    -- turned into flat silhouettes on impact frames
+			onStop = function(seconds) ... end, -- a hit-stop begins: hold the animations for this long
 		})
 		sunfall:Cancel()
 		sunfall:Destroy()
 
-	The caster stands at the origin and faces -Z. The target of all three kits stands 13 to 17 studs ahead.
+	The caster stands at the origin and faces -Z. The target of every kit stands 13 to 17 studs ahead.
 	One player reuses its instances. Create a second one when two casts must overlap.
 ]]
 
@@ -21,14 +23,13 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local FALLBACK = "rbxasset://textures/particles/sparkles_main.dds"
-local MAX_ARMS = 8 -- emitters per burst; each one owns a direction, which keeps rings uneven and aimed
-local MAX_LINE = 16 -- a marching line needs one emitter per step
+local MAX_LINE = 16 -- a marching line needs one emitter per step, every other burst is one emitter
 
 type Curve = { { any } }
 type Layer = { [string]: any }
 export type Kit = { name: string, fps: number, length: number, seed: number, beats: { [string]: any }, stops: { { number } }?, camera: { { number } }?, shake: { { number } }, meshes: { [string]: any }, layers: { Layer } }
-export type Setup = { assets: { [string]: string }?, meshes: Instance?, parent: Instance?, quality: number? }
-export type PlayOptions = { onHit: ((index: number) -> ())?, onEnd: ((finished: boolean) -> ())?, flashes: boolean?, cinematic: boolean?, speed: number? }
+export type Setup = { assets: { [string]: string }?, meshes: Instance?, parent: Instance?, quality: number?, boost: number? }
+export type PlayOptions = { onHit: ((index: number) -> ())?, onEnd: ((finished: boolean) -> ())?, flashes: boolean?, cinematic: boolean?, bodies: { Instance }?, blackout: boolean?, onStop: ((seconds: number) -> ())?, speed: number? }
 
 local KitPlayer = {}
 KitPlayer.__index = KitPlayer
@@ -51,15 +52,22 @@ local function at(points: any, x: number): number
 	return points[#points][2]
 end
 
--- Kit frame shown at playback frame f. The clock stands still during a hit-stop.
-local function stopped(stops: { { number } }?, f: number): number
-	local held = 0
+-- Kit frame shown at playback frame `shown`, and how fast time runs there.
+-- A stop is { frame, frames held, frames of slow motion, its rate }.
+local function warp(stops: { { number } }?, shown: number): (number, number)
+	local late = 0
 	for _, s in stops or {} do
-		if f >= s[1] + held then
-			held += math.clamp(f - s[1] - held, 0, s[2])
+		local past, slow, rate = shown - s[1] - late, s[3] or 0, s[4] or 1
+		if past < 0 then
+			break
+		elseif past < s[2] then
+			return s[1], 0
+		elseif past < s[2] + slow then
+			return s[1] + (past - s[2]) * rate, rate
 		end
+		late += s[2] + slow * (1 - rate)
 	end
-	return f - held
+	return shown - late, 1
 end
 
 local function vec(v: { number }): Vector3
@@ -158,7 +166,8 @@ function KitPlayer.new(kit: Kit, setup: Setup?)
 	local self: any = setmetatable({}, KitPlayer)
 	self.kit = kit
 	self.random = Random.new(kit.seed)
-	self.quality = math.clamp(s.quality or 1, 0.2, 1)
+	self.quality = math.clamp(s.quality or 1, 0.1, 1)
+	self.boost = s.boost or 1 -- above 1 for places in full daylight, below 1 for dark caves
 	self.assets = s.assets or {}
 	self.meshes = s.meshes
 	self.missing = {} :: { [string]: boolean }
@@ -168,6 +177,9 @@ function KitPlayer.new(kit: Kit, setup: Setup?)
 	self.cues = {} :: { { any } }
 	self.live = {} :: { (number) -> () }
 	self.resets = {} :: { () -> () }
+	self.places = {} :: { { any } } -- parts that sit still in the space of the origin
+	self.masks, self.sheets, self.style = {} :: { Highlight }, {} :: { Part }, 0
+	self.held = {} :: { ParticleEmitter } -- emitters that obey a hit-stop
 	for _, layer in kit.layers do
 		local build = (KitPlayer :: any)["_" .. layer.t]
 		if build then
@@ -199,7 +211,7 @@ function KitPlayer._texture(self: any, key: string): string
 	return FALLBACK
 end
 
--- Particles: one attachment per arm. Every arm has its own place, direction and share of the count.
+-- Particles. One emitter per layer, because every emitter is a draw call. The part it sits on gives the shape.
 function KitPlayer._burst(self: any, l: Layer)
 	if l.face == "flat" then
 		return self:_flat(l)
@@ -211,87 +223,98 @@ function KitPlayer._burst(self: any, l: Layer)
 		most = math.max(most, w[2])
 	end
 	local shape = l.shape or { "point" }
-	local line = shape[1] == "line"
-	local arms = if shape[1] == "point" and type(l.dir) ~= "string" then 1 else math.min(if line then MAX_LINE else MAX_ARMS, most)
 	local lowV, highV = span(l.vary or 1)
 	local lowS, highS = span(l.speed)
 	local lowL, highL = span(l.life)
 	local lowR, highR = span(l.rot)
 	local lowW, highW = span(l.spin)
-	local lowRise, highRise = span(l.rise)
 	local face = l.face or "cam"
 	local final = l.size[#l.size][2] * (lowV + highV) / 2
+	local center = vec(l.at or { 0, 0, 0 })
+	if face == "up" and l.foot then
+		center += Vector3.yAxis * final * 0.5 -- upright cards grow from the floor, emitters place their centre
+	end
+	local radial = type(l.dir) == "string"
+	local up = if radial or not l.dir then Vector3.yAxis else vec(l.dir).Unit
+	local props: { [string]: any } = {
+		Enabled = false,
+		Texture = self:_texture(l.tex),
+		LightInfluence = 0,
+		LightEmission = l.light or 0.6,
+		Brightness = (l.glow or 1) * self.boost,
+		EmissionDirection = Enum.NormalId.Top,
+		SpreadAngle = Vector2.new(l.spread or 0, l.spread or 0),
+		Speed = NumberRange.new(math.max(lowS, 0.01), math.max(highS, 0.01)),
+		Drag = l.drag or 0,
+		Acceleration = if l.acc then vec(l.acc) else Vector3.zero,
+		Lifetime = NumberRange.new(lowL / fps, highL / fps),
+		Rotation = NumberRange.new(lowR, highR),
+		RotSpeed = NumberRange.new(lowW, highW),
+		Size = numbers(l.size, function(v)
+			return v * (lowV + highV) / 2, v * (highV - lowV) / 2
+		end),
+		Transparency = numbers(l.fade or FADE, clear),
+		Color = colors(l.tint),
+		ZOffset = (l.z or 0) * 2,
+		Orientation = if face == "vel"
+			then Enum.ParticleOrientation.VelocityParallel
+			elseif face == "up" then Enum.ParticleOrientation.FacingCameraWorldUp
+			else Enum.ParticleOrientation.FacingCamera,
+	}
+	local flip = l.flip
+	if flip then
+		props.FlipbookLayout = if flip.grid == 8 then Enum.ParticleFlipbookLayout.Grid8x8 elseif flip.grid == 2 then Enum.ParticleFlipbookLayout.Grid2x2 else Enum.ParticleFlipbookLayout.Grid4x4
+		-- One-shot sheets stretch over the life of the particle, so the framerate only matters for loops.
+		props.FlipbookMode = if flip.loop then Enum.ParticleFlipbookMode.Loop else Enum.ParticleFlipbookMode.OneShot
+		props.FlipbookFramerate = NumberRange.new(fps)
+		props.FlipbookStartRandom = flip.loop
+		if l.blend ~= nil then
+			props.FlipbookBlendFrames = l.blend
+		else
+			props.FlipbookBlendFrames = flip.grid == 8 or lowL > flip.frames * 1.3
+		end
+	end
 	local list: { ParticleEmitter } = {}
-	for i = 1, arms do
-		local angle = (i + random:NextNumber(-0.35, 0.35)) / arms * math.pi * 2
-		local around = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		local offset, out = Vector3.zero, around
-		if shape[1] == "ring" then
-			offset = around * shape[2] + Vector3.yAxis * random:NextNumber() * (shape[3] or 0)
-		elseif shape[1] == "disc" then
-			offset = around * shape[2] * math.sqrt(random:NextNumber())
-		elseif line then
-			offset = vec(shape[2]):Lerp(vec(shape[3]), math.clamp((i - 0.5 + random:NextNumber(-0.35, 0.35)) / arms, 0, 1))
-		elseif shape[1] == "box" then
-			offset = Vector3.new(random:NextNumber(-1, 1) * shape[2], random:NextNumber(-1, 1) * shape[3], random:NextNumber(-1, 1) * shape[4])
+	local kind = shape[1]
+	if kind == "line" then
+		for i = 1, math.min(MAX_LINE, most) do
+			local k = math.clamp((i - 0.5 + random:NextNumber(-0.35, 0.35)) / math.min(MAX_LINE, most), 0, 1)
+			local holder = make("Attachment", self.anchor, { Name = "Step", CFrame = aim(center + vec(shape[2]):Lerp(vec(shape[3]), k), up) })
+			table.insert(list, make("ParticleEmitter", holder, props))
+		end
+	elseif kind == "point" and not radial then
+		table.insert(list, make("ParticleEmitter", make("Attachment", self.anchor, { Name = "Point", CFrame = aim(center, up) }), props))
+	else
+		local width = math.max((shape[2] or 0.25) * 2, 0.1)
+		local size = Vector3.new(width, width, width)
+		if radial then
+			-- `rise` lifts the spray: only the upper cap of the ball throws.
+			local low, high = span(l.rise)
+			props.Shape, props.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeStyle.Surface
+			props.ShapeInOut = if l.dir == "in" then Enum.ParticleEmitterShapeInOut.Inward else Enum.ParticleEmitterShapeInOut.Outward
+			props.ShapePartial = if l.rise then math.clamp(1 - (low + high) * 0.3, 0.3, 1) else 1
+		elseif kind == "box" then
+			props.Shape, props.ShapeStyle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume
+			size = Vector3.new(shape[2] * 2, shape[3] * 2, shape[4] * 2)
+		elseif kind == "sphere" then
+			props.Shape, props.ShapeStyle = Enum.ParticleEmitterShape.Sphere, Enum.ParticleEmitterShapeStyle.Volume
 		else
-			local y = random:NextNumber(-0.7, 1)
-			out = (around * math.sqrt(1 - math.min(y * y, 1)) + Vector3.yAxis * y).Unit
-			offset = out * (shape[2] or 0)
+			props.Shape, props.ShapeStyle = Enum.ParticleEmitterShape.Disc, Enum.ParticleEmitterShapeStyle.Volume
+			props.ShapePartial = if kind == "ring" then 0.92 else 0
+			size = Vector3.new(width, math.max(shape[3] or 0, 0.1), width)
 		end
-		local dir: Vector3
-		if l.dir == "out" then
-			dir = out
-		elseif l.dir == "in" then
-			dir = -out
-		elseif l.dir then
-			dir = vec(l.dir).Unit
-		else
-			dir = Vector3.yAxis
+		local holder = part(self.root, "Emitter")
+		holder.Size = size
+		table.insert(self.places, { holder, if kind == "box" then CFrame.new(center) else aim(center, up) })
+		if kind == "box" and up.Y < 0 then
+			props.EmissionDirection = Enum.NormalId.Bottom
 		end
-		if l.rise then
-			dir = (dir + Vector3.yAxis * random:NextNumber(lowRise, highRise)).Unit
+		table.insert(list, make("ParticleEmitter", holder, props))
+	end
+	if not l.free then
+		for _, e in list do
+			table.insert(self.held, e)
 		end
-		if face == "up" and l.foot then
-			offset += Vector3.yAxis * final * 0.5 -- upright cards grow from the floor, emitters place their centre
-		end
-		local holder = make("Attachment", self.anchor, { Name = "Arm", CFrame = aim(vec(l.at or { 0, 0, 0 }) + offset, dir) })
-		local fan = math.max(l.spread or 0, if arms > 1 and not line then 180 / arms * 0.8 else 0)
-		local e: ParticleEmitter = make("ParticleEmitter", holder, {
-			Enabled = false,
-			Texture = self:_texture(l.tex),
-			LightInfluence = 0,
-			LightEmission = l.light or 0.6,
-			Brightness = l.glow or 1,
-			EmissionDirection = Enum.NormalId.Top,
-			SpreadAngle = Vector2.new(fan, fan),
-			Speed = NumberRange.new(math.max(lowS, 0.01), math.max(highS, 0.01)),
-			Drag = l.drag or 0,
-			Acceleration = if l.acc then vec(l.acc) else Vector3.zero,
-			Lifetime = NumberRange.new(lowL / fps, highL / fps),
-			Rotation = NumberRange.new(lowR, highR),
-			RotSpeed = NumberRange.new(lowW, highW),
-			Size = numbers(l.size, function(v)
-				return v * (lowV + highV) / 2, v * (highV - lowV) / 2
-			end),
-			Transparency = numbers(l.fade or FADE, clear),
-			Color = colors(l.tint),
-			ZOffset = (l.z or 0) * 2,
-			Orientation = if face == "vel"
-				then Enum.ParticleOrientation.VelocityParallel
-				elseif face == "up" then Enum.ParticleOrientation.FacingCameraWorldUp
-				else Enum.ParticleOrientation.FacingCamera,
-		})
-		local flip = l.flip
-		if flip then
-			e.FlipbookLayout = if flip.grid == 8 then Enum.ParticleFlipbookLayout.Grid8x8 else Enum.ParticleFlipbookLayout.Grid4x4
-			-- One-shot sheets stretch over the life of the particle, so the framerate only matters for loops.
-			e.FlipbookMode = if flip.loop then Enum.ParticleFlipbookMode.Loop else Enum.ParticleFlipbookMode.OneShot
-			e.FlipbookFramerate = NumberRange.new(fps)
-			e.FlipbookStartRandom = flip.loop
-			e.FlipbookBlendFrames = flip.grid == 8
-		end
-		table.insert(list, e)
 	end
 	local turn = 0
 	for _, w in waves do
@@ -303,8 +326,11 @@ function KitPlayer._burst(self: any, l: Layer)
 		end
 		for d, share in late do
 			table.insert(self.cues, { w[1] + d, function()
+				if #list == 1 then
+					return list[1]:Emit(share)
+				end
 				for _ = 1, share do
-					turn = turn % arms + 1 -- walk through the arms so small waves do not repeat one spot
+					turn = turn % #list + 1 -- a marching line walks through its steps
 					list[turn]:Emit(1)
 				end
 			end })
@@ -329,7 +355,7 @@ function KitPlayer._flat(self: any, l: Layer)
 	local plane = CFrame.fromMatrix(vec(l.at), right, normal:Cross(right), normal)
 	local labels = {}
 	for _, face in { Enum.NormalId.Back, Enum.NormalId.Front } do
-		local gui = make("SurfaceGui", p, { Face = face, LightInfluence = 0, Brightness = 1 + (l.light or 0.6), SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(512, 512), Enabled = false })
+		local gui = make("SurfaceGui", p, { Face = face, LightInfluence = 0, Brightness = (1 + (l.light or 0.6)) * self.boost, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(512, 512), Enabled = false })
 		local label = make("ImageLabel", gui, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = self:_texture(l.tex) })
 		if face == Enum.NormalId.Front then
 			label.ImageRectOffset, label.ImageRectSize = Vector2.new(512, 0), Vector2.new(-512, 512) -- mirrored, as seen from behind
@@ -415,7 +441,7 @@ function KitPlayer._beam(self: any, l: Layer)
 				TextureSpeed = l.scroll or 0,
 				LightInfluence = 0,
 				LightEmission = l.light or 0.6,
-				Brightness = l.glow or 1,
+				Brightness = (l.glow or 1) * self.boost,
 				ZOffset = l.z or 0,
 			})
 			local start = w[1]
@@ -477,6 +503,101 @@ function KitPlayer._beam(self: any, l: Layer)
 	end
 end
 
+-- Lightning: one channel that every stroke lights again. Only the leader and the first stroke show branches.
+local FLASH = { 1, 0.72, 0.30, 0.14, 0.09, 0.06, 0.045, 0.03, 0.02, 0.01 }
+
+function KitPlayer._bolt(self: any, l: Layer)
+	local random: Random = self.random
+	local texture = self:_texture(l.tex)
+	local function sideways(d: Vector3): Vector3
+		local other = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(-1, 1), random:NextNumber(0.1, 1))
+		local side = d:Cross(other)
+		return if side.Magnitude > 1e-3 then side.Unit else Vector3.xAxis
+	end
+	local function jag(a: Vector3, b: Vector3, rough: number, levels: number): { Vector3 }
+		local p = { a, b }
+		for _ = 1, levels do
+			local q = { p[1] }
+			for i = 2, #p do
+				local d = p[i] - p[i - 1]
+				table.insert(q, (p[i] + p[i - 1]) * 0.5 + sideways(d) * d.Magnitude * rough * random:NextNumber(-1, 1))
+				table.insert(q, p[i])
+			end
+			p = q
+		end
+		return p
+	end
+	local hue = hex(l.hue or "8f78ff")
+	local function line(points: { Vector3 }, color: Color3): { Beam }
+		local beams, last = {}, nil
+		for _, q in points do
+			local here = make("Attachment", self.anchor, { Name = "Joint", Position = q })
+			if last then
+				table.insert(beams, make("Beam", self.anchor, { Attachment0 = last, Attachment1 = here, Enabled = false, FaceCamera = true, Segments = 1, Texture = texture, TextureMode = Enum.TextureMode.Stretch, TextureLength = 1, TextureSpeed = 0,
+					LightInfluence = 0, LightEmission = l.light or 1, Brightness = (l.glow or 1) * self.boost, Color = ColorSequence.new(color), ZOffset = l.z or 0 }))
+			end
+			last = here
+		end
+		return beams
+	end
+	local a, b = vec(l.from), vec(l.to)
+	local levels = if self.quality >= 0.6 then 4 else 3
+	local main = jag(a, b, l.rough or 0.16, levels)
+	local halo, core = line(main, hue), line(main, Color3.new(1, 1, 1))
+	local twigs = {}
+	for _ = 1, math.round((l.branches or 4) * self.quality) do
+		local k = random:NextInteger(3, #main - 3)
+		local d = (b - a).Unit
+		local tip = main[k] + (d * 0.75 + sideways(d)).Unit * (b - a).Magnitude * random:NextNumber(0.14, 0.34)
+		table.insert(twigs, { k / #main, line(jag(main[k], tip, 0.24, 2), Color3.new(1, 1, 1):Lerp(hue, 0.35)) })
+	end
+	local w, lead = l.w or 1, l.leader or 0
+	local function show(beams: { Beam }, reach: number, width: number, alpha: number)
+		for i, beam in beams do
+			local on = alpha > 0.012 and i <= math.ceil(#beams * reach)
+			beam.Enabled = on
+			if on then
+				beam.Width0, beam.Width1 = width, width
+				beam.Transparency = NumberSequence.new(1 - math.min(alpha, 1))
+			end
+		end
+	end
+	local dark = true
+	local function draw(power: number, branch: number, reach: number)
+		if power <= 0.012 and dark then
+			return
+		end
+		dark = power <= 0.012
+		if dark then
+			power, branch = 0, 0 -- twigs are weighted up, so they must go out with the trunk
+		end
+		show(halo, reach, w * 3.4, 0.55 * power)
+		show(core, reach, w * (0.35 + 0.65 * power), power * 1.6)
+		for _, t in twigs do
+			show(t[2], 1, w * 0.42 * (0.4 + 0.6 * power), if t[1] <= reach then branch * 1.3 else 0)
+		end
+	end
+	table.insert(self.live, function(f: number)
+		local age = f - l.f
+		if age < -lead then
+			return draw(0, 0, 0)
+		elseif age < 0 then
+			return draw(0.16, 0.7, math.clamp((age + lead + 1) / lead, 0, 1))
+		end
+		local best, first = 0, false
+		for i, s in l.strikes or { { 0, 1 }, { 4, 0.6 }, { 8, 0.35 } } do
+			local v = s[2] * (if age >= s[1] then FLASH[math.floor(age - s[1]) + 1] or 0 else 0)
+			if v > best then
+				best, first = v, i == 1
+			end
+		end
+		draw(best, if first then best else 0, 1)
+	end)
+	table.insert(self.resets, function()
+		draw(0, 0, 0)
+	end)
+end
+
 -- Ribbons: a trail pulled along the painted path.
 function KitPlayer._ribbon(self: any, l: Layer)
 	local fps = self.kit.fps
@@ -512,7 +633,7 @@ function KitPlayer._ribbon(self: any, l: Layer)
 			Color = colors(l.tint),
 			LightInfluence = 0,
 			LightEmission = l.light or 0.6,
-			Brightness = l.glow or 1,
+			Brightness = (l.glow or 1) * self.boost,
 		})
 		local tilt, lift, phase, first, last = math.rad(pick(l.tilt, i)), pick(l.lift, i), pick(l.phase, i), l.f[1] + pick(l.late, i), l.f[2]
 		local running = false
@@ -617,8 +738,10 @@ function KitPlayer._solid(self: any, l: Layer)
 		if p.TextureID ~= id then
 			p.TextureID = id
 			p.Material = if hot then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			p.Color = if hot and l.hot then hex(l.hot) else Color3.fromRGB(244, 253, 255)
 		end
 	end
+	local fall = l.drop or { 0, 0 } -- { height, frames }: comes down fast and lands on its frame
 	local cut, last, most = l.shatter or math.huge, l["end"] or math.huge, l.pieces or math.huge
 	for i, item in l.items do
 		local name = l.mesh[(item.m or i - 1) % #l.mesh + 1]
@@ -650,17 +773,18 @@ function KitPlayer._solid(self: any, l: Layer)
 			local box = info[name]
 			table.insert(self.live, function(f: number)
 				local age = f - item.f
-				local on = age >= 0 and f < cut and f < last
+				local on = age >= -fall[2] and f < cut and f < last
 				whole.Transparency = if on then 0 else 1
 				if on then
-					local x = math.clamp((age + 1) / (l.rise or 4), 0, 1) - 1
+					local x = if fall[2] > 0 then 0 else math.clamp((age + 1) / (l.rise or 4), 0, 1) - 1
+					local high = fall[1] * (1 - math.clamp(1 + age / math.max(fall[2], 1), 0, 1) ^ 2.2)
 					local g = math.max(1 + 2.6 * x ^ 3 + 1.6 * x ^ 2, 0.02)
 					local sink = math.clamp((f - (l.sink or math.huge)) / 14, 0, 1)
 					local thick = math.min(1, 0.55 + 0.45 * g)
 					local now = size * Vector3.new(thick, g, thick)
 					whole.Size = vec(box.size) * now
-					whole.CFrame = self.origin * CFrame.new(spot - Vector3.yAxis * sink * sink * (3 - 2 * sink) * size.Y * 1.1) * lean * CFrame.new(vec(box.center) * now)
-					heat(whole, math.max((l.flash or 0.9) * math.exp(-age / 3), at(l.heat or 0, f)) > 0.5)
+					whole.CFrame = self.origin * CFrame.new(spot + Vector3.yAxis * (high - sink * sink * (3 - 2 * sink) * size.Y * 1.1)) * lean * CFrame.new(vec(box.center) * now)
+					heat(whole, math.max((l.flash or 0.9) * math.exp(-math.abs(age) / 3), at(l.heat or 0, f)) > 0.5)
 				end
 				for _, p in pieces do
 					local t = (f - cut) / fps
@@ -674,7 +798,7 @@ function KitPlayer._solid(self: any, l: Layer)
 						local shrink = 1 - math.clamp((x - 0.55) / 0.45, 0, 1)
 						p.part.Size = p.size * math.max(shrink, 0.02)
 						p.part.CFrame = self.origin * CFrame.new(q.X, math.max(q.Y, 0.1), q.Z) * CFrame.fromAxisAngle(p.axis, p.spin * t) * lean
-						heat(p.part, t < 2 / fps)
+						heat(p.part, t < 2 / fps and (l.flash or 0.9) > 0)
 					end
 				end
 			end)
@@ -690,7 +814,7 @@ end
 
 function KitPlayer._light(self: any, l: Layer)
 	local holder = make("Attachment", self.anchor, { Name = "Light", CFrame = CFrame.new(vec(l.at)) })
-	local light: PointLight = make("PointLight", holder, { Color = hex(l.color), Range = math.min(l.range or 44, 60), Brightness = 0, Shadows = l.shadows == true and self.quality >= 0.8 })
+	local light: PointLight = make("PointLight", holder, { Color = hex(l.color), Range = math.min(l.range or 44, 120), Brightness = 0, Shadows = l.shadows == true and self.quality >= 0.8 })
 	table.insert(self.live, function(f: number)
 		light.Brightness = at(l.keys, f) * 1.6
 	end)
@@ -716,9 +840,18 @@ function KitPlayer._screen(self: any)
 		self.lines = make("ImageLabel", gui, { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.8, 1.8), Image = self:_texture(self.impact.tex) })
 		self.gui = gui
 	end
+	if self.impact then
+		-- In daylight an impact frame would turn the whole screen white. A black sheet behind the effect and one on the floor keep it a silhouette.
+		for i = 1, 2 do
+			local sheet = part(self.root, "Blackout")
+			sheet.Material, sheet.Color = Enum.Material.Neon, Color3.new()
+			sheet.Size = if i == 1 then Vector3.new(2000, 2000, 0.2) else Vector3.new(400, 0.05, 400)
+			self.sheets[i] = sheet
+		end
+	end
 end
 
-function KitPlayer._grade(self: any, f: number)
+function KitPlayer._grade(self: any, f: number, shown: number)
 	local grade: ColorCorrectionEffect = self.grade
 	local dim = if self.dim then at(self.dim, f) else 0
 	local style = 0
@@ -727,6 +860,39 @@ function KitPlayer._grade(self: any, f: number)
 			if math.floor(f) == frame then
 				style = self.impact.style[i]
 			end
+		end
+	end
+	-- Hit-stop and slow motion must not stretch a flash: three frames on screen, then the picture comes back.
+	if style == 0 then
+		self.flashed = nil
+	else
+		self.flashed = self.flashed or shown
+		if shown - self.flashed >= 3 then
+			style = 0
+		end
+	end
+	if style ~= self.style then
+		self.style = style
+		for i, body in self.options.bodies or {} do
+			local h = self.masks[i]
+			if not h then
+				h = make("Highlight", self.anchor, { OutlineTransparency = 1, FillTransparency = 1, Enabled = false })
+				self.masks[i] = h
+			end
+			h.Adornee, h.Enabled = body, style > 0
+			h.FillTransparency = if style > 0 then 0 else 1
+			h.FillColor = if i == 1 then Color3.new(1, 1, 1) else Color3.new()
+		end
+	end
+	local black = style > 0
+	if black then
+		black = if self.options.blackout ~= nil then self.options.blackout else Lighting.ClockTime > 6 and Lighting.ClockTime < 18
+	end
+	for i, sheet in self.sheets do
+		sheet.Transparency = if black then 0 else 1
+		if black then
+			local view, centre = workspace.CurrentCamera.CFrame, (self.origin * CFrame.new(vec(self.impact.at))).Position
+			sheet.CFrame = if i == 1 then view * CFrame.new(0, 0, -(math.abs((centre - view.Position):Dot(view.LookVector)) + 60)) else self.origin * CFrame.new(0, 0.03, 0)
 		end
 	end
 	grade.Enabled = dim > 0 or style > 0
@@ -776,6 +942,9 @@ function KitPlayer.Play(self: any, origin: CFrame, options: PlayOptions?)
 	self.options = options or {}
 	self.origin = origin
 	self.anchor.CFrame = origin
+	for _, p in self.places do
+		p[1].CFrame = origin * p[2]
+	end
 	self.root.Parent = self.home
 	if not self.grade then
 		self:_screen()
@@ -796,9 +965,28 @@ function KitPlayer.Play(self: any, origin: CFrame, options: PlayOptions?)
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
 	self.bound = self.kit.name .. "VFX" .. tostring(token)
-	local random = Random.new(self.kit.seed)
+	local pace, hold = 1, -1
 	RunService:BindToRenderStep(self.bound, Enum.RenderPriority.Camera.Value + 1, function()
-		local f = stopped(self.kit.stops, (os.clock() - started) * self.kit.fps * (self.options.speed or 1))
+		local speed = self.options.speed or 1
+		local shown = (os.clock() - started) * self.kit.fps * speed
+		local f, rate = warp(self.kit.stops, shown)
+		if rate ~= pace then
+			pace = rate
+			for _, e in self.held do
+				e.TimeScale = rate -- sparks marked `free` in the spec keep flying
+			end
+			if rate == 0 and hold ~= f then
+				hold = f
+				for _, s in self.kit.stops do
+					if s[1] == f and self.options.onStop then
+						self.options.onStop(s[2] / self.kit.fps / speed)
+					end
+				end
+				if self.token ~= token then
+					return
+				end
+			end
+		end
 		while self.token == token and cue <= #self.cues and f >= self.cues[cue][1] do
 			cue += 1
 			self.cues[cue - 1][2]()
@@ -809,20 +997,22 @@ function KitPlayer.Play(self: any, origin: CFrame, options: PlayOptions?)
 		for _, update in self.live do
 			update(f)
 		end
-		self:_grade(f)
+		self:_grade(f, shown)
 		if self.before then
 			self:_film(f)
 		end
 		if self.options.flashes ~= false then
-			local kick = 0
+			-- Hits add trauma that drains at a steady rate. Its square keeps small hits quiet and lets the last one win.
+			local trauma = 0
 			for _, s in self.kit.shake do
 				if f >= s[1] then
-					kick += s[2] * math.exp(-(f - s[1]) / 3)
+					trauma += math.max(0, s[2] * 0.8 - (f - s[1]) / 26)
 				end
 			end
-			if kick > 0.005 then
+			if trauma > 0.01 then
+				local power = math.min(trauma, 1) ^ 2
 				local camera = workspace.CurrentCamera
-				camera.CFrame *= CFrame.new(random:NextNumber(-kick, kick) * 0.6, random:NextNumber(-kick, kick) * 0.6, 0)
+				camera.CFrame *= CFrame.new(math.noise(shown * 0.42, 1) * power * 2, math.noise(shown * 0.47, 2) * power * 2, 0) * CFrame.Angles(0, 0, math.noise(shown * 0.4, 3) * power * 0.05)
 			end
 		end
 		if f >= self.kit.length then
@@ -840,6 +1030,16 @@ function KitPlayer._stop(self: any, finished: boolean)
 	for _, reset in self.resets do
 		reset()
 	end
+	for _, e in self.held do
+		e.TimeScale = 1
+	end
+	for _, h in self.masks do
+		h.Enabled = false
+	end
+	for _, sheet in self.sheets do
+		sheet.Transparency = 1
+	end
+	self.style = 0
 	if self.grade then
 		self.grade.Enabled = false
 	end

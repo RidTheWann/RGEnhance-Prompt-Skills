@@ -16,6 +16,8 @@ This is what separates a good effect from an epic one. The hits in the study sho
 - **Bodies churn.** *Sign:* a big card only scales and fades. *Fix:* use a flipbook for every shape that fills more than a tenth of the screen. Its inside has to tear, not just its outline.
 - **Dark inside the light.** *Sign:* the explosion is one bright patch. *Fix:* about half of the fibres in a flipbook are dark or deep. Keep `light` below 0.2 on them, because additive cards erase their own detail.
 - **Three depths.** Smoke and rays behind, the body in the middle, and dark rocks, shards and sparks in front. Something should pass between the light and the camera.
+- **Hard centre, soft surroundings.** Razor edges only where the energy starts and lands. When a move reads as noise, soften everything away from the core.
+- **One anchor on the floor.** A tall or floating shape shows its size but not its place. Give it a ground card at its true radius.
 - **Three sizes, many small ones.** One body, ten to twenty tongues or jets, and more than a hundred embers that outrun the body. The small ones carry the scale.
 - **Hot parts stay few.** Let only sparks, glints and thin cores exceed full brightness. When the whole body does, orange clips to flat yellow and red to pink.
 - **Smoke goes behind.** Dark, half-transparent smoke in front of a pale shape turns it grey. Sort smoke back and tint it deep.
@@ -35,6 +37,8 @@ This is what separates a good effect from an epic one. The hits in the study sho
 - **Hold, then snap.** *Sign:* everything moves all the time. *Fix:* stop nearly everything for 8 to 25 frames, let one small thing move, then go to full size in 2 or 3 frames without easing in.
 - **Waves.** *Sign:* thirty crystals appear on one frame. *Fix:* three to five groups with uneven steps, the most important piece last.
 - **Fast out, long brake.** Launch at high speed with drag 2 to 4. Constant speed looks like confetti.
+- **A dark breath.** One nearly black frame right before the flash is felt more than seen, and it makes the flash brighter without adding light.
+- **Impact frames need a dark world.** Flat values only read as a silhouette when the sky and the floor go black with them. In a bright map, black them out for those two or three frames.
 - **Steps for electricity.** A bolt jumps to a new shape every 1 to 3 frames. Smooth lightning reads as rope.
 
 ## Material
@@ -48,8 +52,10 @@ This is what separates a good effect from an epic one. The hits in the study sho
 
 - The floor takes light on the same frame as the hit, breaks into slabs that tilt away from it, and keeps cracks, frost or dust.
 - Thrown rocks follow gravity, bounce once and stay for a second. They give the eye a scale for everything else.
-- A hit-stop of 1 or 2 frames on the snap makes it heavier than any extra particle. Light hits get none.
-- The camera stands low, so the effect towers over the horizon. It kicks once and settles in about 6 frames. Constant shake hides the work.
+- A hit-stop makes a hit heavier than any extra particle. Give light hits none, medium ones a frame, and the main hit one or two frames followed by about ten at a third of the speed. Bodies, stone and large cards obey it. Sparks and embers are marked `free` and keep flying, and that contrast is what the eye reads as force.
+- While time stands still, the struck body rattles from side to side and the rattle dies down. The attacker stays calm.
+- The camera stands low, so the effect towers over the horizon. Shake from trauma: every hit adds some, it drains steadily, and the picture moves by its square with smooth noise. Small hits stay quiet and the last one wins.
+- An ultimate is cut, not filmed in one move: gather, look up, a close hold, wide on the impact, aftermath. Hide a cut on a flash or behind something large.
 - Bodies react: the target flashes for 2 to 4 frames and leaves its pose.
 - A second and a third beat with a different silhouette tell the player that the hit was heavy: dome, then pillar, then a wave that runs outward.
 
@@ -61,4 +67,4 @@ This is what separates a good effect from an epic one. The hits in the study sho
 
 ## In play
 
-A showcase camera is kind, and so is the kit camera. Check the move from the player's camera, over bright and dark ground, with three casts at once and with the interface on. The telegraph must survive all of it. Do not mark a team or a danger by hue alone.
+A showcase camera is kind, and so is the kit camera. Check the move from the player's camera and in daylight (`stage=day view=play` in the preview), over bright and dark ground, with three casts at once and with the interface on. The telegraph must survive all of it. Do not mark a team or a danger by hue alone.

@@ -35,10 +35,16 @@ def publish(name, bm, origin=None):
     return ob
 
 
-def paint_uv(bm, scale, rng, edge=0.0):
-    """Unwrap every face flat onto the paint, lined up with world up. Then inset it and send the border to the pale strip."""
+def paint_uv(bm, scale, rng, edge=0.0, patch=False, hard=0.0, vein=None):
+    """Unwrap every face flat onto the paint, lined up with world up. Then inset it and send the border to the pale strip.
+    With `patch` each face takes its own random piece of the paint, which keeps large objects sharp.
+    With `hard` only edges that turn by more degrees than that get the pale strip. Edges for which `vein` is true glow instead."""
     uv = bm.loops.layers.uv.verify()
     faces = list(bm.faces)
+    bm.edges.ensure_lookup_table()
+    sharp = {e for e in bm.edges if len(e.link_faces) != 2 or math.degrees(e.calc_face_angle(3.2)) > hard}
+    molten = {e for e in sharp if vein and vein(e)}
+    maps = {}
     if edge > 0:
         # Inset width follows each face, so a sliver keeps a thin line instead of vanishing.
         for f in faces:
@@ -52,12 +58,32 @@ def paint_uv(bm, scale, rng, edge=0.0):
         t = t.normalized() if t.length > 1e-4 else Vector((1, 0, 0))
         b = n.cross(t)
         lift = rng.random() * 0.02
+        if patch and f in core:
+            a, c = [v.co.dot(t) for v in f.verts], [v.co.dot(b) for v in f.verts]
+            k = min(scale, 0.80 / max(max(a) - min(a), 1e-6), 0.92 / max(max(c) - min(c), 1e-6))
+            u0, v0 = 0.02 + rng.random() * (0.82 - k * (max(a) - min(a))), 0.03 + rng.random() * (0.94 - k * (max(c) - min(c)))
+            maps[f] = lambda p, t=t, b=b, k=k, u0=u0, v0=v0, a0=min(a), c0=min(c): (min(0.88, max(0.01, u0 + k * (p.dot(t) - a0))), min(0.99, max(0.01, v0 + k * (p.dot(b) - c0))))
+            for l in f.loops:
+                l[uv].uv = maps[f](l.vert.co)
+            continue
         for l in f.loops:
             p = l.vert.co
             if f in core:
                 l[uv].uv = (0.02 + 0.82 * min(1, max(0, 0.5 + p.dot(t) * scale)), 0.03 + 0.94 * min(1, max(0, p.z * 0.92 + 0.02 + lift)))
             else:
                 l[uv].uv = (0.96, 0.5)
+    # Borders along soft edges go back to the paint of the face they frame, borders along veins to the glowing corner.
+    for f in bm.faces:
+        if f in core or not maps:
+            continue
+        if any(e in molten for e in f.edges):
+            for l in f.loops:
+                l[uv].uv = (0.96, 0.04)
+        elif not any(e in sharp for e in f.edges):
+            home = next((q for e in f.edges for q in e.link_faces if q in maps), None)
+            if home:
+                for l in f.loops:
+                    l[uv].uv = maps[home](l.vert.co)
 
 
 def crystal(rng, name, sides=6, waist=0.15, shoulder=0.66):
@@ -142,6 +168,64 @@ def slab(rng, name):
     publish(name, bm)
 
 
+def colossus(rng, name):
+    """A giant stone sword, tip down on z=0, height 1. Chipped blade, blunt guard, round pommel, pre-cut for its end."""
+    def prism(rings, sides):
+        bm = bmesh.new()
+        rows = [[bm.verts.new((x, y, z)) for x, y in ring] for z, ring in rings]
+        for a, b in zip(rows, rows[1:]):
+            for i in range(sides):
+                bm.faces.new((a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i]))
+        bm.faces.new(rows[0][::-1])
+        bm.faces.new(rows[-1])
+        bmesh.ops.connect_verts_nonplanar(bm, faces=bm.faces, angle_limit=0.02)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return bm
+
+    def blade(z, w):
+        chip = lambda k=0.12: rng.uniform(1 - k, 1 + k * 0.4)
+        t = 0.044 * min(1, w / 0.05)
+        half = [(w * chip(0.22), 0.0), (w * 0.70 * chip(0.06), t * 0.80 * chip(0.1)), (w * 0.22 * chip(0.06), t * chip(0.06)), (0.0, t * 0.42), (-w * 0.22 * chip(0.06), t * chip(0.06)), (-w * 0.70 * chip(0.06), t * 0.80 * chip(0.1)), (-w * chip(0.22), 0.0)]
+        return z, half + [(x * chip(0.04), -y * chip(0.08)) for x, y in half[1:-1]][::-1]
+    parts = [prism([blade(0.0, 0.004)] + [blade(z, 0.034 + 0.092 * min(1, z / 0.17) + 0.012 * (z > 0.5)) for z in np.r_[0.05, 0.10 + np.sort(rng.uniform(-0.012, 0.012, 13) + np.arange(13) * 0.0535), 0.775]], 12)]
+    ring = lambda z, a, b, n: (z, [(a * math.cos(TAU * i / n + 0.2), b * math.sin(TAU * i / n + 0.2)) for i in range(n)])
+    parts.append(prism([ring(0.742, 0.215, 0.050, 8), ring(0.762, 0.262, 0.062, 8), ring(0.784, 0.225, 0.050, 8)], 8))
+    parts.append(prism([ring(0.79, 0.034, 0.034, 6), ring(0.93, 0.030, 0.030, 6)], 6))
+    parts.append(prism([ring(0.92, 0.030, 0.030, 7), ring(0.955, 0.062, 0.055, 7), ring(1.0, 0.030, 0.030, 7)], 7))
+    whole = bmesh.new()
+    for p in parts:
+        me = bpy.data.meshes.new("tmp")
+        p.to_mesh(me)
+        whole.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    # The groove down the middle of the blade is the vein.
+    vein = lambda e: all(abs(v.co.x) < 1e-3 and v.co.z < 0.74 for v in e.verts) and abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-3
+    look = dict(scale=5.0, rng=rng, edge=0.0042, patch=True, hard=33.0, vein=vein)
+    paint_uv(whole, **look)
+    publish(name, whole)
+    cells = []
+    marks = [0.0, 0.13, 0.24, 0.37, 0.47, 0.60, 0.775]
+    for a, b in zip(marks, marks[1:]):
+        cell = parts[0].copy()
+        for z, up in ((a, -1), (b, 1)):
+            tilt = Vector((rng.uniform(-0.5, 0.5), 0, up)).normalized()
+            geom = cell.verts[:] + cell.edges[:] + cell.faces[:]
+            if z in (0.0, 0.775) or not geom:
+                continue
+            cut = bmesh.ops.bisect_plane(cell, geom=geom, plane_co=(0, 0, z), plane_no=tilt, clear_outer=True)["geom_cut"]
+            edges = [e for e in cut if isinstance(e, bmesh.types.BMEdge)]
+            if edges:
+                bmesh.ops.contextual_create(cell, geom=edges)
+        cells.append(cell)
+    for k, cell in enumerate(cells + parts[1:]):
+        bmesh.ops.recalc_face_normals(cell, faces=cell.faces)
+        c = sum((v.co for v in cell.verts), Vector()) / len(cell.verts)
+        paint_uv(cell, **look)
+        publish(f"{name}_p{k}", cell, c)
+    parts[0].free()
+    return len(cells) + len(parts) - 1
+
+
 def sweep(name, length, sections, bend, uv_u, z0=0.0, seg=26):
     """Loft a cross-section along +Z with a gentle bend toward -Y. sections(v) returns (x, y) points."""
     bm = bmesh.new()
@@ -174,6 +258,7 @@ for i in range(5):
     rock(rng, f"rock_{i}")
 for i in range(6):
     slab(rng, f"slab_{i}")
+pieces["colossus"] = colossus(np.random.default_rng(77), "colossus")
 # Katana: edge toward +Y, spine toward -Y, origin at the guard, blade up +Z
 taper = lambda v: 1 - 0.18 * v - 0.80 * max(0, (v - 0.93) / 0.07) ** 1.6
 sweep("katana_blade", 3.5, lambda v: [(0.0, 0.085 * taper(v)), (0.026 * taper(v), -0.02), (0.018, -0.075 * taper(v)), (-0.018, -0.075 * taper(v)), (-0.026 * taper(v), -0.02)], -0.32, (0.97, 0.55, 0.25, 0.25, 0.55))

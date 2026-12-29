@@ -1,0 +1,176 @@
+{
+ "upload": [
+  {
+   "file": "textures/arcane-orbit_strip.void.strip.png",
+   "key": "arcane/orbit_strip:void@strip"
+  },
+  {
+   "file": "textures/beams-thin.void.strip.png",
+   "key": "beams/thin:void@strip"
+  },
+  {
+   "file": "textures/dark-bloom.void.png",
+   "key": "dark/bloom:void"
+  },
+  {
+   "file": "textures/dark-curse_mark.void.png",
+   "key": "dark/curse_mark:void"
+  },
+  {
+   "file": "textures/dark-ink_splat.ink.png",
+   "key": "dark/ink_splat:ink"
+  },
+  {
+   "file": "textures/dark-tendril.murk.png",
+   "key": "dark/tendril:murk"
+  },
+  {
+   "file": "textures/dark-tendril.void.png",
+   "key": "dark/tendril:void"
+  },
+  {
+   "file": "textures/dark-void_ring.void.png",
+   "key": "dark/void_ring:void"
+  },
+  {
+   "file": "textures/earth-crack_radial.void.png",
+   "key": "earth/crack_radial:void"
+  },
+  {
+   "file": "textures/earth-rock_face.stone.line0.42.png",
+   "key": "earth/rock_face:stone^0.42"
+  },
+  {
+   "file": "textures/flip-accretion.void.png",
+   "key": "flip/accretion:void"
+  },
+  {
+   "file": "textures/flip-aura.murk.png",
+   "key": "flip/aura:murk"
+  },
+  {
+   "file": "textures/flip-burst.plate.png",
+   "key": "flip/burst:plate"
+  },
+  {
+   "file": "textures/flip-burst.void.cool0.25.png",
+   "key": "flip/burst:void~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground.void.cool0.25.png",
+   "key": "flip/burst_ground:void~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground_hit.void.png",
+   "key": "flip/burst_ground_hit:void"
+  },
+  {
+   "file": "textures/flip-burst_hit.void.png",
+   "key": "flip/burst_hit:void"
+  },
+  {
+   "file": "textures/flip-dome.plate.png",
+   "key": "flip/dome:plate"
+  },
+  {
+   "file": "textures/flip-dome.void.cool0.25.png",
+   "key": "flip/dome:void~0.25"
+  },
+  {
+   "file": "textures/flip-dome_hit.void.png",
+   "key": "flip/dome_hit:void"
+  },
+  {
+   "file": "textures/flip-dust_ring.murk.cool0.25.png",
+   "key": "flip/dust_ring:murk~0.25"
+  },
+  {
+   "file": "textures/flip-dust_ring_hit.murk.png",
+   "key": "flip/dust_ring_hit:murk"
+  },
+  {
+   "file": "textures/flip-gate.void.png",
+   "key": "flip/gate:void"
+  },
+  {
+   "file": "textures/flip-ground_smoke.murk.png",
+   "key": "flip/ground_smoke:murk"
+  },
+  {
+   "file": "textures/flip-implode.void.png",
+   "key": "flip/implode:void"
+  },
+  {
+   "file": "textures/flip-rift.void.png",
+   "key": "flip/rift:void"
+  },
+  {
+   "file": "textures/flip-rift_hit.void.png",
+   "key": "flip/rift_hit:void"
+  },
+  {
+   "file": "textures/flip-spin_slash.void.cool0.25.png",
+   "key": "flip/spin_slash:void~0.25"
+  },
+  {
+   "file": "textures/flip-spin_slash_hit.void.png",
+   "key": "flip/spin_slash_hit:void"
+  },
+  {
+   "file": "textures/flip-tongue_a.void.png",
+   "key": "flip/tongue_a:void"
+  },
+  {
+   "file": "textures/flip-tongue_b.void.png",
+   "key": "flip/tongue_b:void"
+  },
+  {
+   "file": "textures/flip-whirl.murk.png",
+   "key": "flip/whirl:murk"
+  },
+  {
+   "file": "textures/flip-whirl.void.png",
+   "key": "flip/whirl:void"
+  },
+  {
+   "file": "textures/hits-burst_lines.void.png",
+   "key": "hits/burst_lines:void"
+  },
+  {
+   "file": "textures/hits-impact_frame.void.png",
+   "key": "hits/impact_frame:void"
+  },
+  {
+   "file": "textures/hits-star_uneven.void.png",
+   "key": "hits/star_uneven:void"
+  },
+  {
+   "file": "textures/holy-cross_flare.void.png",
+   "key": "holy/cross_flare:void"
+  },
+  {
+   "file": "textures/holy-glint.void.png",
+   "key": "holy/glint:void"
+  },
+  {
+   "file": "textures/particles-ash.murk.png",
+   "key": "particles/ash:murk"
+  },
+  {
+   "file": "textures/particles-bead.void.png",
+   "key": "particles/bead:void"
+  },
+  {
+   "file": "textures/particles-comet.void.dart.png",
+   "key": "particles/comet:void@dart"
+  },
+  {
+   "file": "textures/particles-needle.void.dart.png",
+   "key": "particles/needle:void@dart"
+  },
+  {
+   "file": "textures/particles-stroke.void.dart.png",
+   "key": "particles/stroke:void@dart"
+  }
+ ]
+}

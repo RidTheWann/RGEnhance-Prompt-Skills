@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
 uniform float dim = 0.0;
+uniform float bright = 1.0;
 varying vec3 wp;
 
 float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
@@ -31,7 +32,7 @@ void fragment() {
 	vec3 n = normalize(vec3((relief(p - vec2(e, 0.0), soft) - relief(p + vec2(e, 0.0), soft)) * 0.055 / e, 1.0, (relief(p - vec2(0.0, e), soft) - relief(p + vec2(0.0, e), soft)) * 0.055 / e));
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(vec3(0.0, 1.0, 0.0), n, soft), 0.0)).xyz);
 	float tone = 0.55 + 0.45 * hash(floor(p / 3.0)) * 0.6 + (fbm(p * 1.1) - 0.5) * 0.6;
-	ALBEDO = vec3(0.085, 0.092, 0.125) * tone * mix(0.25, 1.0, clamp(h, 0.0, 1.0));
+	ALBEDO = vec3(0.085, 0.092, 0.125) * bright * tone * mix(0.25, 1.0, clamp(h, 0.0, 1.0));
 	ROUGHNESS = clamp(0.42 + (1.0 - h) * 0.4 + (fbm(p * 2.0) - 0.5) * 0.5, 0.18, 1.0);
 	SPECULAR = 0.34;
 }

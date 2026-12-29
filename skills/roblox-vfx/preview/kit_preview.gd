@@ -5,6 +5,7 @@ extends Node3D
 ##   godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 171 -- kit=/abs/kits/blaze/kit.json
 ##
 ##   godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 4 -- kit=/abs/kits/blaze/kit.json pick=62,122,134,150
+##   ... stage=day view=play   shows the same move in daylight from the camera behind the player
 ##
 ## Everything is a pure function of the frame number, so from=N starts anywhere and pick=... writes only those frames.
 
@@ -35,6 +36,8 @@ var flips: Dictionary
 var lamps: Array[Dictionary] = []
 var env: Environment
 var moon: DirectionalLight3D
+var day := false
+var play_view := false
 
 
 func _ready() -> void:
@@ -50,6 +53,8 @@ func _ready() -> void:
 	if args.has("pick"):
 		picks = args.pick.split(",")
 		clock = float(picks[0])
+	day = args.get("stage", "") == "day"
+	play_view = args.get("view", "") == "play"
 	rng.seed = int(kit.get("seed", 7))
 	poses = JSON.parse_string(FileAccess.get_file_as_string("res://poses.json"))
 	flips = JSON.parse_string(FileAccess.get_file_as_string(root_dir.path_join("assets/flipbooks/index.json")))
@@ -67,17 +72,55 @@ func _process(_delta: float) -> void:
 		return
 	_apply(clock)
 	clock += 1.0 if Engine.get_write_movie_path() != "" else _delta * float(kit.fps)
-	if clock >= float(kit.length) + held(1e9) + 24.0: clock = 0.0
+	if clock >= unwarp(float(kit.length)) + 24.0: clock = 0.0
 
 
 # ---- helpers
 
-func held(f: float) -> float:
-	## Frames spent in hit-stops before playback frame f.
-	var total := 0.0
+func warp(shown: float) -> float:
+	## Kit frame on screen at playback frame `shown`. A stop is [frame, frames held, frames of slow motion, its rate].
+	var late := 0.0
 	for s in kit.get("stops", []):
-		if f >= s[0] + total: total += clampf(f - s[0] - total, 0.0, s[1])
-	return total
+		var past: float = shown - s[0] - late
+		if past <= 0.0: break
+		var slow: float = s[2] if s.size() > 2 else 0.0
+		var rate: float = s[3] if s.size() > 3 else 1.0
+		if past <= s[1]: return s[0]
+		if past <= s[1] + slow: return s[0] + (past - s[1]) * rate
+		late += s[1] + slow * (1.0 - rate)
+	return shown - late
+
+func unwarp(f: float) -> float:
+	## First playback frame that shows kit frame f.
+	var late := 0.0
+	for s in kit.get("stops", []):
+		var past: float = f - s[0]
+		if past <= 0.0: break
+		var slow: float = s[2] if s.size() > 2 else 0.0
+		var rate: float = s[3] if s.size() > 3 else 1.0
+		if past < slow * rate: return s[0] + late + s[1] + past / rate
+		late += s[1] + slow * (1.0 - rate)
+	return f + late
+
+func freeze(shown: float) -> float:
+	## 1 at the start of a hit-stop, falling to 0 at its end.
+	var late := 0.0
+	for s in kit.get("stops", []):
+		var past: float = shown - s[0] - late
+		if past < 0.0: break
+		if past < s[1]: return 1.0 - past / float(s[1])
+		var slow: float = s[2] if s.size() > 2 else 0.0
+		late += s[1] + slow * (1.0 - (float(s[3]) if s.size() > 3 else 1.0))
+	return 0.0
+
+func wave1(t: float, lane: int) -> float:
+	## Smooth noise in -1..1. Shake made from white noise buzzes, this one swings.
+	var i := floorf(t)
+	var u := t - i
+	u = u * u * (3.0 - 2.0 * u)
+	var a := fposmod(sin((i + lane * 57.0) * 127.1) * 43758.5453, 1.0)
+	var b := fposmod(sin((i + 1.0 + lane * 57.0) * 127.1) * 43758.5453, 1.0)
+	return lerpf(a, b, u) * 2.0 - 1.0
 
 func seq(points: Variant, x: float) -> float:
 	if points is float or points is int: return float(points)
@@ -126,6 +169,7 @@ func material(l: Dictionary, order: int) -> ShaderMaterial:
 	m.set_shader_parameter("ramp", ramp_of(l.el))
 	m.set_shader_parameter("light", float(l.get("light", 0.6)))
 	m.set_shader_parameter("glow", float(l.get("glow", 1.0)))
+	m.set_shader_parameter("cool", float(l.get("cool", 0.0)))
 	m.set_shader_parameter("grid", float(flips[l.tex.trim_prefix("flip/")].grid) if l.tex.begins_with("flip/") else 1.0)
 	m.render_priority = clampi(order - 60 + int(l.get("z", 0)) * 8, -128, 127)
 	return m
@@ -198,6 +242,16 @@ func _stage() -> void:
 	floor_mat.shader = load("res://floor.gdshader")
 	fl.material_override = floor_mat
 	add_child(fl)
+	if day:
+		sky.sky_top_color = Color(0.20, 0.42, 0.80)
+		sky.sky_horizon_color = Color(0.62, 0.76, 0.90)
+		sky.ground_horizon_color = sky.sky_horizon_color
+		sky.ground_bottom_color = Color(0.35, 0.40, 0.42)
+		env.ambient_light_color = Color(0.72, 0.80, 0.95)
+		env.fog_light_color = Color(0.50, 0.62, 0.76)
+		env.fog_density = 0.003
+		moon.light_color = Color(1.0, 0.95, 0.86)
+		floor_mat.set_shader_parameter("bright", 3.6)
 	_ruins()
 	cam = Camera3D.new()
 	cam.near = 0.2
@@ -325,7 +379,8 @@ func _pose_at(spec: Dictionary, f: float) -> Dictionary:
 	out = cur
 	return out
 
-func _move_actor(a: Dictionary, f: float) -> void:
+func _move_actor(a: Dictionary, f: float, jolt := Vector3.ZERO, tone := -1.0) -> void:
+	## `jolt` rattles a struck body inside a hit-stop, `tone` turns it into a flat silhouette on an impact frame.
 	var p := _pose_at(a.spec, f)
 	for part in ["hip", "torso", "head", "la", "lf", "ra", "rf", "ll", "ls", "rl", "rs", "sw"]:
 		if a.joints.has(part):
@@ -335,12 +390,14 @@ func _move_actor(a: Dictionary, f: float) -> void:
 	var at := Vector3.ZERO
 	var path: Array = a.spec.path
 	at = Vector3(seq(path.map(func(k): return [k[0], k[1]]), f), seq(path.map(func(k): return [k[0], k[2]]), f), seq(path.map(func(k): return [k[0], k[3]]), f))
-	a.joints.root.position = at
+	a.joints.root.position = at + jolt
 	a.joints.root.rotation.y = deg_to_rad(seq(a.spec.get("yaw", 0.0), f))
 	if a.joints.has("blade"): a.joints.blade.visible = p.get("blade", 1.0) > 0.5
 	for j in a.joints.values():
 		for c in j.get_children():
-			if c is MeshInstance3D: c.set_instance_shader_parameter("heat", seq(a.spec.get("heat", 0.0), f))
+			if c is MeshInstance3D:
+				c.set_instance_shader_parameter("heat", seq(a.spec.get("heat", 0.0), f))
+				c.set_instance_shader_parameter("flat_tone", tone)
 
 
 # ---- layers
@@ -354,6 +411,7 @@ func _add(l: Dictionary) -> void:
 		"solid": _add_solid(e)
 		"debris": _add_debris(e)
 		"light": _add_lamp(e)
+		"bolt": _add_bolt(e)
 	layers.append(e)
 
 func _waves(l: Dictionary) -> Array:
@@ -408,6 +466,7 @@ func _add_cards(e: Dictionary) -> void:
 	mm.use_custom_data = true
 	mm.mesh = QuadMesh.new()
 	mm.instance_count = list.size()
+	for p in list: p.s = unwarp(p.f)
 	var o := MultiMeshInstance3D.new()
 	o.multimesh = mm
 	o.material_override = material(l, e.order)
@@ -415,8 +474,10 @@ func _add_cards(e: Dictionary) -> void:
 	add_child(o)
 	e.merge({list = list, mm = mm, node = o})
 
-func _draw_cards(e: Dictionary, f: float) -> void:
+func _draw_cards(e: Dictionary, f: float, shown: float) -> void:
+	## A layer marked `free` keeps flying while a hit-stop holds everything else.
 	var l: Dictionary = e.spec
+	var free: bool = l.get("free", false)
 	var mm: MultiMesh = e.mm
 	var face: String = l.get("face", "cam")
 	var acc := v3(l.get("acc", [0, 0, 0]))
@@ -425,7 +486,7 @@ func _draw_cards(e: Dictionary, f: float) -> void:
 	var cb := cam.global_basis
 	for i in e.list.size():
 		var p: Dictionary = e.list[i]
-		var age: float = f - p.f
+		var age: float = shown - p.s if free else f - p.f
 		if age < 0.0 or age >= p.life:
 			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 			mm.set_instance_color(i, Color(0, 0, 0, 0))
@@ -465,7 +526,7 @@ func _draw_cards(e: Dictionary, f: float) -> void:
 		if l.tex.begins_with("flip/"):
 			var info: Dictionary = flips[l.tex.trim_prefix("flip/")]
 			var at: float = fposmod(p.start * info.frames + age, info.frames) if info.loop else minf(x, 0.9999) * info.frames
-			mm.set_instance_custom_data(i, Color(floorf(at), fposmod(at, 1.0) if info.grid > 4 or p.life > info.frames * 1.3 else 0.0, 0, 0))
+			mm.set_instance_custom_data(i, Color(floorf(at), fposmod(at, 1.0) if l.get("blend", info.grid > 4 or p.life > info.frames * 1.3) else 0.0, 0, 0))
 	e.node.visible = any
 
 func _polar(p: Variant, i: int, n: int, jitter: Array) -> Vector3:
@@ -581,6 +642,81 @@ func _draw_beams(e: Dictionary, f: float) -> void:
 		_strip(st, pts, ws, us, cs, l.get("upright", false))
 	_commit(e.node, st)
 
+func _add_bolt(e: Dictionary) -> void:
+	## Lightning. One channel is drawn once and lit again by every stroke. Only the leader and the first stroke branch.
+	var l: Dictionary = e.spec
+	var a := v3(l.from)
+	var b := v3(l.to)
+	var main := _jag(a, b, float(l.get("rough", 0.16)), 4)
+	var twigs := []
+	for i in int(l.get("branches", 4)):
+		var k := rng.randi_range(2, main.size() - 4)
+		var d: Vector3 = (b - a).normalized()
+		var side := d.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()
+		var reach := a.distance_to(b) * rng.randf_range(0.14, 0.34)
+		twigs.append({at = float(k) / (main.size() - 1), pts = _jag(main[k], main[k] + (d * 0.75 + side).normalized() * reach, 0.24, 3)})
+	var o := MeshInstance3D.new()
+	o.mesh = ArrayMesh.new()
+	o.material_override = material(l, e.order)
+	o.custom_aabb = AABB(Vector3(-80, -20, -80), Vector3(160, 120, 160))
+	add_child(o)
+	e.merge({main = main, twigs = twigs, node = o})
+
+func _jag(a: Vector3, b: Vector3, rough: float, levels: int) -> PackedVector3Array:
+	var p := PackedVector3Array([a, b])
+	for _k in levels:
+		var q := PackedVector3Array([p[0]])
+		for i in range(1, p.size()):
+			var d := p[i] - p[i - 1]
+			var side := d.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()
+			q.append((p[i] + p[i - 1]) * 0.5 + side * d.length() * rough * rng.randf_range(-1.0, 1.0))
+			q.append(p[i])
+		p = q
+	return p
+
+func bolt_light(l: Dictionary, f: float) -> Array:
+	## [strength, twigs shown, length shown from the top]. The leader creeps, a stroke is there at once and flickers out.
+	var lead: float = l.get("leader", 0)
+	if f < l.f - lead: return [0.0, 0.0, 0.0]
+	if f < l.f: return [0.16, 0.7, clampf((f - l.f + lead + 1.0) / lead, 0.0, 1.0)]
+	var best := 0.0
+	var first := false
+	for s in l.get("strikes", [[0, 1.0], [4, 0.6], [8, 0.35]]):
+		var age: float = f - l.f - s[0]
+		if age >= 0.0 and age < 10.0:
+			var v: float = s[1] * [1.0, 0.72, 0.30, 0.14, 0.09, 0.06, 0.045, 0.03, 0.02, 0.01][int(age)]
+			if v > best:
+				best = v
+				first = s[0] == 0
+	return [best, best if first else 0.0, 1.0]
+
+func _draw_bolt(e: Dictionary, f: float) -> void:
+	var l: Dictionary = e.spec
+	var st := _new_strip()
+	var lit := bolt_light(l, f)
+	if lit[0] > 0.012:
+		var hue := Color(l.get("hue", "8f78ff")).srgb_to_linear()
+		var w: float = l.get("w", 1.0)
+		_bolt_line(st, e.main, lit[2], w * 3.4, hue, 0.55 * lit[0])
+		_bolt_line(st, e.main, lit[2], w * (0.35 + 0.65 * lit[0]), Color.WHITE, minf(1.0, lit[0] * 1.6))
+		if lit[1] > 0.05:
+			for t in e.twigs:
+				if t.at <= lit[2]: _bolt_line(st, t.pts, 1.0, w * 0.42 * (0.4 + 0.6 * lit[0]), Color.WHITE.lerp(hue, 0.35), minf(1.0, lit[1] * 1.3), true)
+	_commit(e.node, st)
+
+func _bolt_line(st: Dictionary, pts: PackedVector3Array, reach: float, w: float, col: Color, alpha: float, thin := false) -> void:
+	var n := maxi(2, int(ceilf(pts.size() * reach)))
+	var ws := PackedFloat32Array()
+	var us := PackedFloat32Array()
+	var cs := PackedColorArray()
+	col.a = alpha
+	for i in n:
+		var k := float(i) / (pts.size() - 1)
+		ws.append(w * (1.0 - 0.8 * k if thin else 1.0))
+		us.append(0.06 + 0.88 * fposmod(k * 2.0, 1.0) if not thin else 0.1 + 0.8 * k)
+		cs.append(col)
+	_strip(st, pts.slice(0, n), ws, us, cs, false)
+
 func _add_ribbon(e: Dictionary) -> void:
 	var o := MeshInstance3D.new()
 	o.mesh = ArrayMesh.new()
@@ -672,14 +808,16 @@ func _draw_solid(e: Dictionary, f: float) -> void:
 	for it in e.items:
 		var age: float = f - it.f
 		var rise: float = l.get("rise", 4.0)
-		it.node.visible = age >= 0.0 and f < cut and f < float(l.get("end", 1e9))
+		var fall: Array = l.get("drop", [0, 0])      # [height, frames]: comes down fast and lands on its frame
+		it.node.visible = age >= -fall[1] and f < cut and f < float(l.get("end", 1e9))
 		if it.node.visible:
-			var x := clampf((age + 1.0) / rise, 0.0, 1.0) - 1.0
+			var x := clampf((age + 1.0) / rise, 0.0, 1.0) - 1.0 if fall[1] == 0 else 0.0
+			var high: float = fall[0] * (1.0 - pow(clampf(1.0 + age / maxf(fall[1], 1.0), 0.0, 1.0), 2.2))
 			var g := 1.0 + 2.6 * x * x * x + 1.6 * x * x
 			var sink := smoothstep(0.0, 1.0, (f - float(l.get("sink", 1e9))) / 14.0)
 			var s: Vector3 = it.size * Vector3(minf(1.0, 0.55 + 0.45 * g), maxf(g, 0.02), minf(1.0, 0.55 + 0.45 * g))
-			it.node.transform = Transform3D(it.basis * Basis.from_scale(s), it.at - Vector3.UP * sink * it.size.y * 1.1)
-			it.node.set_instance_shader_parameter("heat", maxf(float(l.get("flash", 0.9)) * exp(-age / 3.0), seq(l.get("heat", 0.0), f)))
+			it.node.transform = Transform3D(it.basis * Basis.from_scale(s), it.at + Vector3.UP * (high - sink * it.size.y * 1.1))
+			it.node.set_instance_shader_parameter("heat", maxf(float(l.get("flash", 0.9)) * exp(-absf(age) / 3.0), seq(l.get("heat", 0.0), f)))
 		for p in it.pieces:
 			var t: float = (f - cut) / float(kit.fps)
 			var life: float = p.life / float(kit.fps)
@@ -692,7 +830,7 @@ func _draw_solid(e: Dictionary, f: float) -> void:
 				pos.y = maxf(pos.y, 0.1)
 				var shrink := 1.0 - smoothstep(0.55, 1.0, t / life)
 				p.node.transform = Transform3D(Basis(p.axis, p.spin * t) * it.basis * Basis.from_scale(it.size * shrink), pos)
-				p.node.set_instance_shader_parameter("heat", exp(-t * 14.0))
+				p.node.set_instance_shader_parameter("heat", exp(-t * 14.0) * minf(1.0, float(l.get("flash", 0.9)) * 2.0))
 
 
 func _add_lamp(e: Dictionary) -> void:
@@ -754,7 +892,7 @@ func _draw_debris(e: Dictionary, f: float) -> void:
 # ---- frame
 
 func _apply(shown: float) -> void:
-	var f := shown - held(shown)
+	var f := warp(shown)
 	var c: Array = kit.camera.keys
 	var get_key := func(i: int) -> float:
 		var k: Array = []
@@ -767,35 +905,58 @@ func _apply(shown: float) -> void:
 	var shake := Vector3.ZERO
 	var r := RandomNumberGenerator.new()
 	r.seed = int(shown) * 7919 + 13
+	# Every hit adds trauma that drains at a steady rate. Shaking by its square keeps small hits quiet and lets the last one win.
+	var trauma := 0.0
 	for s in kit.camera.get("shake", []):
-		if f >= s[0]: shake += Vector3(r.randf_range(-1, 1), r.randf_range(-1, 1), r.randf_range(-1, 1)) * s[1] * exp(-(f - s[0]) / 3.0)
+		var age := shown - unwarp(s[0])
+		if age >= 0.0: trauma += maxf(0.0, s[1] * 0.8 - age / 26.0)
+	trauma = minf(trauma, 1.0)
+	shake = Vector3(wave1(shown * 0.42, 1), wave1(shown * 0.47, 2), wave1(shown * 0.40, 3)) * trauma * trauma * 2.2
 	cam.position = Vector3(get_key.call(1), get_key.call(2), get_key.call(3)) + shake * 0.5
 	cam.look_at(Vector3(get_key.call(4), get_key.call(5), get_key.call(6)) + shake)
 	cam.fov = get_key.call(7)
+	if play_view:
+		cam.position = Vector3(2.5, 6.8, 12.5) + shake * 0.5
+		cam.look_at(Vector3(0, 3.6, -14) + shake)
+		cam.fov = 70.0
 	cam.force_update_transform()
-	for a in actors.values(): _move_actor(a, f)
 	var dim := 0.0
 	var style := 0
 	var impact: Dictionary = {}
 	for e in layers:
+		if e.spec.t == "impact" and int(f) in e.spec.f.map(func(q): return int(q)):
+			impact = e.spec
+			style = int(impact.style[impact.f.map(func(q): return int(q)).find(int(f))])
+			# Hit-stop and slow motion must not stretch a flash: three frames on screen, then the picture comes back.
+			var run := int(f)
+			while (run - 1) in impact.f.map(func(q): return int(q)): run -= 1
+			if shown - unwarp(run) >= 3.0: style = 0
+	var ice := freeze(shown)
+	for name in actors:
+		var hurt: bool = name != "caster"
+		var jolt := cam.global_basis.x * (0.42 if int(shown) % 2 == 0 else -0.42) * ice if hurt else Vector3.ZERO
+		_move_actor(actors[name], f, jolt, (0.0 if hurt else 1.0) if style > 0 else -1.0)
+	for e in layers:
 		var l: Dictionary = e.spec
 		match l.t:
-			"burst", "card": _draw_cards(e, f)
+			"burst", "card": _draw_cards(e, f, shown)
+			"bolt": _draw_bolt(e, f)
 			"beam": _draw_beams(e, f)
 			"ribbon": _draw_ribbon(e, f)
 			"solid": _draw_solid(e, f)
 			"debris": _draw_debris(e, f)
 			"light": e.node.light_energy = seq(l.keys, f) * 4.0 * (r.randf_range(0.88, 1.0) if l.get("flicker", true) else 1.0)
 			"dim": dim = maxf(dim, seq(l.keys, f))
-			"impact":
-				for i in l.f.size():
-					if int(f) == int(l.f[i]):
-						style = int(l.style[i])
-						impact = l
-	env.ambient_light_energy = lerpf(0.55, 0.10, dim)
+	env.ambient_light_energy = lerpf(0.8 if day else 0.55, 0.10, dim)
 	env.background_energy_multiplier = lerpf(1.0, 0.32, dim)
 	env.fog_light_energy = lerpf(1.0, 0.30, dim)
-	moon.light_energy = lerpf(0.55, 0.10, dim)
+	moon.light_energy = lerpf(1.5 if day else 0.55, 0.10, dim)
+	if day and style > 0:
+		# The Roblox player puts black sheets behind the effect in daylight, or the whole screen would turn white.
+		env.ambient_light_energy = 0.05
+		env.background_energy_multiplier = 0.01
+		env.fog_light_energy = 0.01
+		moon.light_energy = 0.0
 	post.set_shader_parameter("style", style)
 	if style > 0:
 		var q := ramp_of(impact.el)

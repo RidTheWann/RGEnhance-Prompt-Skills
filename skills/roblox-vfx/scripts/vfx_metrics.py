@@ -76,4 +76,5 @@ def measure(files, crop=None, jobs=4):
         rows = list(pool.map(one, [(str(f), crop) for f in files], chunksize=8))
     out = {k: np.array([r[k] for r in rows]) for k in ("dark", "white", "lit", "pale", "blob", "reach", "pieces")}
     out["motion"] = np.array([0.0] + [float(np.abs(b["small"] - a["small"]).mean()) for a, b in zip(rows, rows[1:])])
+    out["small"] = np.stack([r["small"] for r in rows])
     return out

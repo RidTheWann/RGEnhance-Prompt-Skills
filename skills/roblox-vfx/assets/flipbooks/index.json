@@ -1,32 +1,14 @@
 {
- "burst": {
-  "use": "billboard, torn jets thrown in every direction",
-  "grid": 4,
-  "frames": 16,
-  "loop": false
- },
- "burst_ground": {
-  "use": "upright card, blast climbing from the floor",
-  "grid": 4,
-  "frames": 16,
-  "loop": false
- },
- "tongue_a": {
-  "use": "upright card, tall flare for walls, columns and auras",
-  "grid": 4,
-  "frames": 16,
-  "loop": false
- },
- "tongue_b": {
-  "use": "upright card, second flare that leans, mix it with the first",
-  "grid": 4,
-  "frames": 16,
-  "loop": false
- },
  "splash": {
   "use": "upright card, liquid or frost thrown up in sheets with droplets",
   "grid": 4,
   "frames": 16,
+  "loop": false
+ },
+ "splash_hit": {
+  "use": "upright card, liquid or frost thrown up in sheets with droplets (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
   "loop": false
  },
  "dust_ring": {
@@ -35,16 +17,10 @@
   "frames": 16,
   "loop": false
  },
- "slash_tear": {
-  "use": "facing card, crescent cut whose outer edge tears into the air",
-  "grid": 4,
-  "frames": 16,
-  "loop": false
- },
- "cone": {
-  "use": "velocity card, blast or gust pushed one way",
-  "grid": 4,
-  "frames": 16,
+ "dust_ring_hit": {
+  "use": "ground card, pressure wave rolling outward (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
   "loop": false
  },
  "arcs": {
@@ -52,12 +28,6 @@
   "grid": 4,
   "frames": 16,
   "loop": false
- },
- "fire_loop": {
-  "use": "upright card, burning ground or body, loops without a seam",
-  "grid": 8,
-  "frames": 64,
-  "loop": true
  },
  "fireball": {
   "use": "billboard, fire that rolls up into lit smoke and dissolves",
@@ -69,6 +39,180 @@
   "use": "billboard, dust and smoke pushed out along the floor",
   "grid": 8,
   "frames": 64,
+  "loop": false
+ },
+ "burst": {
+  "use": "billboard, torn jets thrown in every direction",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "burst_hit": {
+  "use": "billboard, torn jets thrown in every direction (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "burst_ground": {
+  "use": "upright card, curtain thrown up by a heavy impact",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "burst_ground_hit": {
+  "use": "upright card, curtain thrown up by a heavy impact (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "cone": {
+  "use": "velocity card, blast or gust pushed one way",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "cone_hit": {
+  "use": "velocity card, blast or gust pushed one way (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "slash_tear": {
+  "use": "facing card, crescent cut whose outer edge tears into the air",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "slash_tear_hit": {
+  "use": "facing card, crescent cut whose outer edge tears into the air (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "tongue_a": {
+  "use": "upright card, tall flames for walls, columns and charges",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "tongue_a_hit": {
+  "use": "upright card, tall flames for walls, columns and charges (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "tongue_b": {
+  "use": "upright card, second group of flames that leans, mix it with the first",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "tongue_b_hit": {
+  "use": "upright card, second group of flames that leans, mix it with the first (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "fire_loop": {
+  "use": "upright card, burning ground or body",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "vortex": {
+  "use": "upright card, funnel of torn wind, water, fire or sand",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "column": {
+  "use": "upright card, pillar of streaming strands",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "aura": {
+  "use": "upright card, shell of flames around a body",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "whirl": {
+  "use": "ground or ceiling card, spiral arms that turn inward",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "accretion": {
+  "use": "billboard, dark sphere with a bent disc of light",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "gate": {
+  "use": "facing card, open ring with rays inside",
+  "grid": 4,
+  "frames": 16,
+  "loop": true
+ },
+ "dome": {
+  "use": "upright card, half sphere that bursts out and tears",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "dome_hit": {
+  "use": "upright card, half sphere that bursts out and tears (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "spin_slash": {
+  "use": "upright card, cut that races around a body",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "spin_slash_hit": {
+  "use": "upright card, cut that races around a body (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "crest": {
+  "use": "upright card, wave that rises, curls and breaks toward the right, which is where the target stands",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "crest_hit": {
+  "use": "upright card, wave that rises, curls and breaks toward the right, which is where the target stands (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "rift": {
+  "use": "upright card, tear in the air that opens and shuts",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "rift_hit": {
+  "use": "upright card, tear in the air that opens and shuts (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
+  "loop": false
+ },
+ "implode": {
+  "use": "billboard, strokes pulled into one point",
+  "grid": 4,
+  "frames": 16,
+  "loop": false
+ },
+ "implode_hit": {
+  "use": "billboard, strokes pulled into one point (first four frames, large)",
+  "grid": 2,
+  "frames": 4,
   "loop": false
  }
 }

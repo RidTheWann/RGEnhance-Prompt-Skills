@@ -106,7 +106,7 @@ Start with the task you want to complete. You can use any skill without running 
 | [Execute or resume a plan](skills/roblox-execute/SKILL.md) and see which work can proceed now and in later batches | `/enhance:roblox-execute` | `$enhance:roblox-execute` |
 | [Create game art](skills/roblox-art-prompt/SKILL.md) with a connected image tool or prepare prompts for one, and check interface assets | `/enhance:roblox-art-prompt` | `$enhance:roblox-art-prompt` |
 | [Build game systems](skills/roblox-game-dev/SKILL.md), 3D assets, animation, combat and effects against current engine APIs | `/enhance:roblox-game-dev` | `$enhance:roblox-game-dev` |
-| [Make combat effects](skills/roblox-vfx/SKILL.md) from a reference, 113 painted textures, 12 simulated flipbooks and three ready kits, and test picture and motion | `/enhance:roblox-vfx` | `$enhance:roblox-vfx` |
+| [Make combat effects](skills/roblox-vfx/SKILL.md) from a reference, 113 painted textures, 23 flipbooks baked in Blender and nine ready ultimates, port Unreal looks, and test picture and motion | `/enhance:roblox-vfx` | `$enhance:roblox-vfx` |
 | [Diagnose a bug](skills/roblox-debug/SKILL.md) and verify the fix | `/enhance:roblox-debug` | `$enhance:roblox-debug` |
 | [Playtest a change](skills/roblox-playtest/SKILL.md) across clients and devices, including a live Studio session | `/enhance:roblox-playtest` | `$enhance:roblox-playtest` |
 | [Review a change](skills/roblox-review/SKILL.md), including AI-written code, or evaluate feedback against the brief | `/enhance:roblox-review` | `$enhance:roblox-review` |
@@ -153,7 +153,8 @@ If scripts are disabled, copy the desired folders from [skills](skills) into `.a
 | [study_reference.py](skills/roblox-vfx/scripts/study_reference.py) | Measure tone and rhythm in a [reference video](skills/roblox-vfx/references/study.md) and write limits for the check below. |
 | [check_kit.py](skills/roblox-vfx/scripts/check_kit.py) | Run [picture and motion tests](skills/roblox-vfx/references/checks.md) on a rendered effect. |
 | [compare_reference.py](skills/roblox-vfx/scripts/compare_reference.py) | Put a reference and your effect side by side, lined up on the hit. |
-| [sim_flipbooks.py](skills/roblox-vfx/scripts/sim_flipbooks.py) | Simulate torn, dissolving [flipbooks](skills/roblox-vfx/references/textures.md) for fire, spray, cuts and gusts. |
+| [bake_materials.py](skills/roblox-vfx/scripts/bake_materials.py) | Rebuild [Unreal-style effect materials](skills/roblox-vfx/references/port.md) in Blender and bake them to frames. |
+| [sim_flipbooks.py](skills/roblox-vfx/scripts/sim_flipbooks.py) | Pack bakes and simulate torn, dissolving [flipbooks](skills/roblox-vfx/references/textures.md) for fire, spray, cuts and gusts. |
 | [recolor.py](skills/roblox-vfx/scripts/recolor.py) | Tint the [painted textures](skills/roblox-vfx/references/textures.md) for any element. |
 | [bake_kit.py](skills/roblox-vfx/scripts/bake_kit.py) | Turn a kit into [textures to upload and a data module](skills/roblox-vfx/references/roblox.md). |
 | [Trace.luau](skills/roblox-debug/scripts/Trace.luau) | Keep a bounded, ordered record of one operation across stages while debugging. |

@@ -1,0 +1,124 @@
+{
+ "upload": [
+  {
+   "file": "textures/earth-rock_face.stone.line0.42.png",
+   "key": "earth/rock_face:stone^0.42"
+  },
+  {
+   "file": "textures/flip-burst.water.cool0.25.png",
+   "key": "flip/burst:water~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground.water.cool0.25.png",
+   "key": "flip/burst_ground:water~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground_hit.water.png",
+   "key": "flip/burst_ground_hit:water"
+  },
+  {
+   "file": "textures/flip-burst_hit.water.png",
+   "key": "flip/burst_hit:water"
+  },
+  {
+   "file": "textures/flip-column.water.png",
+   "key": "flip/column:water"
+  },
+  {
+   "file": "textures/flip-cone.water.dart.png",
+   "key": "flip/cone:water@dart"
+  },
+  {
+   "file": "textures/flip-crest.water.cool0.12.png",
+   "key": "flip/crest:water~0.12"
+  },
+  {
+   "file": "textures/flip-crest_hit.water.png",
+   "key": "flip/crest_hit:water"
+  },
+  {
+   "file": "textures/flip-dome.plate.png",
+   "key": "flip/dome:plate"
+  },
+  {
+   "file": "textures/flip-dome.water.cool0.25.png",
+   "key": "flip/dome:water~0.25"
+  },
+  {
+   "file": "textures/flip-dome_hit.water.png",
+   "key": "flip/dome_hit:water"
+  },
+  {
+   "file": "textures/flip-dust_ring.water.cool0.25.png",
+   "key": "flip/dust_ring:water~0.25"
+  },
+  {
+   "file": "textures/flip-dust_ring_hit.water.png",
+   "key": "flip/dust_ring_hit:water"
+  },
+  {
+   "file": "textures/flip-ground_smoke.mist.png",
+   "key": "flip/ground_smoke:mist"
+  },
+  {
+   "file": "textures/flip-implode.water.png",
+   "key": "flip/implode:water"
+  },
+  {
+   "file": "textures/flip-splash.water.png",
+   "key": "flip/splash:water"
+  },
+  {
+   "file": "textures/flip-splash.water.cool0.1.png",
+   "key": "flip/splash:water~0.1"
+  },
+  {
+   "file": "textures/flip-splash_hit.water.png",
+   "key": "flip/splash_hit:water"
+  },
+  {
+   "file": "textures/flip-vortex.water.png",
+   "key": "flip/vortex:water"
+  },
+  {
+   "file": "textures/flip-whirl.water.png",
+   "key": "flip/whirl:water"
+  },
+  {
+   "file": "textures/hits-impact_frame.water.png",
+   "key": "hits/impact_frame:water"
+  },
+  {
+   "file": "textures/hits-petal_hit.water.png",
+   "key": "hits/petal_hit:water"
+  },
+  {
+   "file": "textures/particles-bead.water.png",
+   "key": "particles/bead:water"
+  },
+  {
+   "file": "textures/particles-comet.water.dart.png",
+   "key": "particles/comet:water@dart"
+  },
+  {
+   "file": "textures/particles-needle.water.dart.png",
+   "key": "particles/needle:water@dart"
+  },
+  {
+   "file": "textures/particles-stroke.water.dart.png",
+   "key": "particles/stroke:water@dart"
+  },
+  {
+   "file": "textures/water-drop.water.dart.png",
+   "key": "water/drop:water@dart"
+  },
+  {
+   "file": "textures/water-ripple.water.png",
+   "key": "water/ripple:water"
+  },
+  {
+   "file": "textures/water-water_ribbon.water.strip.png",
+   "key": "water/water_ribbon:water@strip"
+  }
+ ]
+}

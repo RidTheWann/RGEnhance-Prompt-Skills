@@ -1,28 +1,52 @@
 {
  "upload": [
   {
-   "file": "textures/beams-streaks.ice.png",
-   "key": "beams/streaks:ice"
+   "file": "textures/beams-streaks.ice.strip.png",
+   "key": "beams/streaks:ice@strip"
   },
   {
-   "file": "textures/beams-thin.ice.png",
-   "key": "beams/thin:ice"
+   "file": "textures/beams-thin.ice.strip.png",
+   "key": "beams/thin:ice@strip"
   },
   {
-   "file": "textures/earth-rock_face.stone.png",
-   "key": "earth/rock_face:stone"
+   "file": "textures/earth-rock_face.stone.line0.42.png",
+   "key": "earth/rock_face:stone^0.42"
   },
   {
-   "file": "textures/flip-burst.abyss.png",
-   "key": "flip/burst:abyss"
+   "file": "textures/flip-burst.abyss.cool0.25.png",
+   "key": "flip/burst:abyss~0.25"
   },
   {
-   "file": "textures/flip-burst_ground.abyss.png",
-   "key": "flip/burst_ground:abyss"
+   "file": "textures/flip-burst_ground.abyss.cool0.25.png",
+   "key": "flip/burst_ground:abyss~0.25"
   },
   {
-   "file": "textures/flip-cone.abyss.png",
-   "key": "flip/cone:abyss"
+   "file": "textures/flip-burst_ground_hit.abyss.png",
+   "key": "flip/burst_ground_hit:abyss"
+  },
+  {
+   "file": "textures/flip-burst_hit.abyss.png",
+   "key": "flip/burst_hit:abyss"
+  },
+  {
+   "file": "textures/flip-column.abyss.png",
+   "key": "flip/column:abyss"
+  },
+  {
+   "file": "textures/flip-cone.abyss.dart.png",
+   "key": "flip/cone:abyss@dart"
+  },
+  {
+   "file": "textures/flip-dome.abyss.cool0.25.png",
+   "key": "flip/dome:abyss~0.25"
+  },
+  {
+   "file": "textures/flip-dome.plate.png",
+   "key": "flip/dome:plate"
+  },
+  {
+   "file": "textures/flip-dome_hit.abyss.png",
+   "key": "flip/dome_hit:abyss"
   },
   {
    "file": "textures/flip-dust_ring.abyss.png",
@@ -31,6 +55,18 @@
   {
    "file": "textures/flip-ground_smoke.coldmist.png",
    "key": "flip/ground_smoke:coldmist"
+  },
+  {
+   "file": "textures/flip-implode.abyss.png",
+   "key": "flip/implode:abyss"
+  },
+  {
+   "file": "textures/flip-spin_slash.abyss.cool0.25.png",
+   "key": "flip/spin_slash:abyss~0.25"
+  },
+  {
+   "file": "textures/flip-spin_slash_hit.abyss.png",
+   "key": "flip/spin_slash_hit:abyss"
   },
   {
    "file": "textures/flip-splash.abyss.png",
@@ -43,6 +79,10 @@
   {
    "file": "textures/flip-tongue_b.abyss.png",
    "key": "flip/tongue_b:abyss"
+  },
+  {
+   "file": "textures/flip-vortex.abyss.png",
+   "key": "flip/vortex:abyss"
   },
   {
    "file": "textures/hits-burst_half.ice.png",
@@ -65,16 +105,20 @@
    "key": "holy/glint:ice"
   },
   {
-   "file": "textures/ice-crystal_face.ice.png",
-   "key": "ice/crystal_face:ice"
+   "file": "textures/ice-crystal_face.glacier.line0.8.png",
+   "key": "ice/crystal_face:glacier^0.8"
+  },
+  {
+   "file": "textures/ice-crystal_face.glacier.line0.9.png",
+   "key": "ice/crystal_face:glacier^0.9"
   },
   {
    "file": "textures/ice-frost_fan.ice.png",
    "key": "ice/frost_fan:ice"
   },
   {
-   "file": "textures/ice-frost_mist.ice.png",
-   "key": "ice/frost_mist:ice"
+   "file": "textures/ice-frost_mist.ice.strip.png",
+   "key": "ice/frost_mist:ice@strip"
   },
   {
    "file": "textures/ice-frost_ring.ice.png",
@@ -85,29 +129,28 @@
    "key": "ice/ice_crack:ice"
   },
   {
-   "file": "textures/ice-ice_shard.ice.png",
-   "key": "ice/ice_shard:ice"
+   "file": "textures/ice-ice_shard.ice.dart.png",
+   "key": "ice/ice_shard:ice@dart"
   },
   {
    "file": "textures/ice-snowflake.ice.png",
    "key": "ice/snowflake:ice"
   },
   {
-   "file": "textures/particles-comet.ice.png",
-   "key": "particles/comet:ice"
+   "file": "textures/particles-comet.ice.dart.png",
+   "key": "particles/comet:ice@dart"
   },
   {
    "file": "textures/particles-glitter.ice.png",
    "key": "particles/glitter:ice"
   },
   {
-   "file": "textures/particles-needle.ice.png",
-   "key": "particles/needle:ice"
+   "file": "textures/particles-needle.ice.dart.png",
+   "key": "particles/needle:ice@dart"
   },
   {
-   "file": "textures/particles-stroke.ice.png",
-   "key": "particles/stroke:ice"
+   "file": "textures/particles-stroke.ice.dart.png",
+   "key": "particles/stroke:ice@dart"
   }
- ],
- "strips_turned": false
+ ]
 }
