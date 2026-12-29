@@ -86,7 +86,7 @@ Write the list before building. Frames are at 30 fps. Every line answers: when, 
 | Frames | What happens | Built from |
 | --- | --- | --- |
 | 8 to 86 | A whirlpool opens under the target and climbs into a vortex in three steps, with ribbons that rise around it | `whirl`, `vortex`, `water_ribbon` |
-| 78 to 89 | The water is pulled up and back. Close shot of the caster, nearly still | `implode`, `ripple` |
+| 69 to 89 | The water is pulled up and back until 86. Close shot of the caster, then three frames of quiet | `implode`, `ripple` |
 | 90, 94, 101 | Three waves, each taller, each nearer | `crest`, `splash` |
 | 112 | The last one lands. The clock stops and creeps on | `burst_ground`, `dome`, slabs |
 | 128 to 156 | What fell comes up again, higher than the wave stood | `column`, `burst_ground` |
