@@ -31,7 +31,7 @@ Deliver the working effect, not advice about one. Use the project's art directio
   - `radiant`: Seventh Dawn, gates in the sky, seven lances, a hairline of light, the judgement and a second dawn.
   - `terra`: Grave of Giants, a fissure with stone at its heels, a basalt cage, a shadow, a colossal sword and the fire it wakes.
 - **Textures** in `assets/textures/`: 113 greyscale masters in 14 categories. They store value only, dark edge to pale core, so any of them takes any element.
-- **Flipbooks** in `assets/flipbooks/`: 23 animated masters for the parts that must churn, tear and dissolve, with large sheets for the first frames of a hit. [bake_materials.py](scripts/bake_materials.py) rebuilds engine materials in Blender, [bake_volumes.py](scripts/bake_volumes.py) bakes gas with volume, [sim_flipbooks.py](scripts/sim_flipbooks.py) draws spray and packs everything.
+- **Flipbooks** in `assets/flipbooks/`: 35 animated masters, with large sheets for the first frames of a hit and a body of its own for every element. [draw_flipbooks.py](scripts/draw_flipbooks.py) draws lightning, glass, wings, crystals and cuts frame by frame. [bake_materials.py](scripts/bake_materials.py) rebuilds engine materials in Blender, [bake_volumes.py](scripts/bake_volumes.py) bakes gas with volume, [sim_flipbooks.py](scripts/sim_flipbooks.py) draws spray and packs everything.
 - **Meshes** in `assets/meshes/kit_meshes.glb`: five crystals with pre-cut shatter pieces, five rocks, six broken floor slabs, a colossal stone sword and a katana. [build_meshes.py](scripts/build_meshes.py) models them in Blender.
 - **Runtime** in `roblox/` and a Godot preview in `preview/` that renders a kit without Studio.
 
@@ -42,7 +42,7 @@ Deliver the working effect, not advice about one. Use the project's art directio
 3. **Assemble.** Copy the closest kit folder and edit `kit.json`. [The kit file](references/spec.md) explains every field. Block the beats with few layers and check the timing first. Add detail when the rhythm works: back, middle and front layers, three sizes of particle, and a floor that breaks, as in [Craft notes](references/craft.md).
 4. **Look.** Render the preview and view every beat, plus the frames before and after each hit. A number cannot see an ugly silhouette.
 5. **Test.** Run [check_kit.py](scripts/check_kit.py), with the limits from your study when there is one. When a test fails, fix the move. Loosen a limit only when the reference itself breaks it.
-6. **Compare.** Run [compare_reference.py](scripts/compare_reference.py) and read the curves: how fast the light arrives, how long the core stays pale, how much of the screen stays dark.
+6. **Compare.** In a pack, run [compare_kits.py](scripts/compare_kits.py), which finds moves that look alike without their colour. With a reference, run [compare_reference.py](scripts/compare_reference.py) and read the curves: how fast the light arrives, how long the core stays pale, how much of the screen stays dark.
 7. **Bake and play.** Run [bake_kit.py](scripts/bake_kit.py) and follow [Roblox](references/roblox.md). Verify in Studio before calling it finished.
 
 Commands, limits and what each test can miss are in [Checks](references/checks.md).
@@ -55,6 +55,7 @@ Commands, limits and what each test can miss are in [Checks](references/checks.m
 - **Uneven time.** No two neighbouring gaps between hits are equal. The pose holds before the snap. Rings and crystals arrive in waves.
 - **Solid things are solid.** Ice, rock and blades are meshes with painted faces. Energy is flipbooks, cards and strips.
 - **The world answers.** Real light, broken floor, thrown rock and lit smoke on the frame of the hit. An effect that touches nothing looks like a sticker.
+- **Every element has its own body.** Look at the hits of a pack in grey. If two of them could be swapped, one of them needs another shape, not another colour.
 - **Heavy hits stop time.** Bodies freeze for a moment and creep on, sparks keep flying. Light hits do not stop anything.
 - **One hue per move**, with a dark remnant and a pale core. Use a second hue only for a material, such as rock or steel.
 

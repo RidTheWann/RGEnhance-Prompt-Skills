@@ -10,13 +10,25 @@ In a kit, set `el` on a layer to an element or to a ramp of the kit, and `tint` 
 
 ## Flipbooks
 
-Twenty-three animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Loops hold 16 frames. A one-shot also has a `_hit` sheet, such as `burst_hit`, with its first four frames at twice the size. Play that first, then the normal sheet from the same place.
+Thirty-five animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Loops hold 16 frames. A one-shot also has a `_hit` sheet, such as `burst_hit`, with its first four frames at twice the size. Play that first, then the normal sheet from the same place.
 
 | Flipbook | Use | Kind |
 | --- | --- | --- |
 | `burst` | Billboard, torn jets thrown in every direction | one-shot |
 | `burst_ground` | Upright card, curtain thrown up by a heavy impact | one-shot |
-| `dome` | Upright card, half sphere that bursts out and tears | one-shot |
+| `discharge` | Upright card, lightning that leaps out of the ground in a jagged fan | one-shot |
+| `crown` | Upright card, wall of water that flares, grows fingers and lets go of drops | one-shot |
+| `wind_cut` | Facing card, long bent lines of wind that cut across and roll up at their ends | one-shot |
+| `wind_orbit` | Upright card, separate lines of wind that race around a body | one-shot |
+| `gust_bloom` | Billboard or ground card, pinwheel of air hooks thrown off from the middle | one-shot |
+| `fracture` | Billboard or ground card, air that breaks like glass and leaves a hole | one-shot |
+| `glory` | Billboard or ground card, strict star of rays with drawn rings | one-shot |
+| `wings` | Facing card, pair of wings that opens and sheds its feathers | one-shot |
+| `ejecta` | Upright card, low wide cone of clods and dirt | one-shot |
+| `ice_bloom` | Upright card, crystals that stab out of one point, hold and break | one-shot |
+| `fire_bloom` | Upright card, fireball that rolls over itself on a neck of flame | one-shot |
+| `ink_cut` | Facing card, one straight cut in dry ink that opens into a black gap | one-shot |
+| `dome` | Upright card, half sphere that bursts out and tears. No kit uses it, because it fits everything and says nothing | one-shot |
 | `spin_slash` | Upright card, cut that races around a body | one-shot |
 | `slash_tear` | Facing card, crescent cut whose outer edge tears into the air | one-shot |
 | `cone` | Velocity card, blast or gust pushed one way | one-shot |
@@ -37,9 +49,9 @@ Twenty-three animated masters in `assets/flipbooks/`, each a sheet of 1024 × 10
 | `accretion` | Billboard, black sphere with a bent disc of light | loop |
 | `gate` | Facing card, open ring with rays inside | loop |
 
-Large sheets, by name: `burst_hit`, `burst_ground_hit`, `dome_hit`, `spin_slash_hit`, `slash_tear_hit`, `cone_hit`, `crest_hit`, `rift_hit`, `implode_hit`, `tongue_a_hit`, `tongue_b_hit`, `splash_hit` and `dust_ring_hit`.
+Large sheets, by name: `burst_hit`, `burst_ground_hit`, `dome_hit`, `spin_slash_hit`, `slash_tear_hit`, `cone_hit`, `crest_hit`, `rift_hit`, `implode_hit`, `tongue_a_hit`, `tongue_b_hit`, `splash_hit`, `dust_ring_hit`, `discharge_hit`, `crown_hit`, `wind_cut_hit`, `wind_orbit_hit`, `gust_bloom_hit`, `fracture_hit`, `glory_hit`, `wings_hit`, `ejecta_hit`, `ice_bloom_hit`, `fire_bloom_hit` and `ink_cut_hit`.
 
-Most bodies are baked from Blender materials by [bake_materials.py](../scripts/bake_materials.py), as described in [From Unreal to Roblox](port.md). `splash`, `dust_ring` and `arcs` come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), `fireball` and `ground_smoke` from [bake_volumes.py](../scripts/bake_volumes.py). The last two keep smoke in the lower half of the ramp and flame in the upper half, so give them a ramp whose lower half is dark, such as `burn` in the Blaze kit.
+Shapes that live from their outline, such as lightning, glass, rays, wings, crystals and ink, are drawn frame by frame by [draw_flipbooks.py](../scripts/draw_flipbooks.py). Most other bodies are baked from Blender materials by [bake_materials.py](../scripts/bake_materials.py), as described in [From Unreal to Roblox](port.md). `splash`, `dust_ring` and `arcs` come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), `fireball` and `ground_smoke` from [bake_volumes.py](../scripts/bake_volumes.py). The last two keep smoke in the lower half of the ramp and flame in the upper half, so give them a ramp whose lower half is dark, such as `burn` in the Blaze kit.
 
 ## Orientation
 

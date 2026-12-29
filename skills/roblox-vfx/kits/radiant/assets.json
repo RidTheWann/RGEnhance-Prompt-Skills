@@ -1,6 +1,10 @@
 {
  "upload": [
   {
+   "file": "textures/arcane-plate.holy.png",
+   "key": "arcane/plate:holy"
+  },
+  {
    "file": "textures/arcane-sigil_ring.holy.png",
    "key": "arcane/sigil_ring:holy"
   },
@@ -21,88 +25,28 @@
    "key": "beams/thin:holy@strip"
   },
   {
-   "file": "textures/earth-crack_radial.holy.png",
-   "key": "earth/crack_radial:holy"
-  },
-  {
    "file": "textures/earth-rock_face.stone.line0.42.png",
    "key": "earth/rock_face:stone^0.42"
-  },
-  {
-   "file": "textures/flip-aura.holy.png",
-   "key": "flip/aura:holy"
-  },
-  {
-   "file": "textures/flip-burst.holy.cool0.25.png",
-   "key": "flip/burst:holy~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground.holy.cool0.25.png",
-   "key": "flip/burst_ground:holy~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.holy.png",
-   "key": "flip/burst_ground_hit:holy"
-  },
-  {
-   "file": "textures/flip-burst_hit.holy.png",
-   "key": "flip/burst_hit:holy"
-  },
-  {
-   "file": "textures/flip-column.holy.png",
-   "key": "flip/column:holy"
-  },
-  {
-   "file": "textures/flip-cone.holy.dart.png",
-   "key": "flip/cone:holy@dart"
-  },
-  {
-   "file": "textures/flip-dome.holy.cool0.25.png",
-   "key": "flip/dome:holy~0.25"
-  },
-  {
-   "file": "textures/flip-dome.plate.png",
-   "key": "flip/dome:plate"
-  },
-  {
-   "file": "textures/flip-dome_hit.holy.png",
-   "key": "flip/dome_hit:holy"
-  },
-  {
-   "file": "textures/flip-dust_ring.holy.cool0.25.png",
-   "key": "flip/dust_ring:holy~0.25"
-  },
-  {
-   "file": "textures/flip-dust_ring_hit.holy.png",
-   "key": "flip/dust_ring_hit:holy"
-  },
-  {
-   "file": "textures/flip-fire_loop.holy.png",
-   "key": "flip/fire_loop:holy"
   },
   {
    "file": "textures/flip-gate.holy.png",
    "key": "flip/gate:holy"
   },
   {
-   "file": "textures/flip-implode.holy.png",
-   "key": "flip/implode:holy"
+   "file": "textures/flip-glory.holy.png",
+   "key": "flip/glory:holy"
   },
   {
-   "file": "textures/flip-spin_slash.holy.cool0.25.png",
-   "key": "flip/spin_slash:holy~0.25"
+   "file": "textures/flip-glory_hit.holy.png",
+   "key": "flip/glory_hit:holy"
   },
   {
-   "file": "textures/flip-spin_slash_hit.holy.png",
-   "key": "flip/spin_slash_hit:holy"
+   "file": "textures/flip-wings.holy.png",
+   "key": "flip/wings:holy"
   },
   {
-   "file": "textures/flip-tongue_a.holy.png",
-   "key": "flip/tongue_a:holy"
-  },
-  {
-   "file": "textures/flip-tongue_b.holy.png",
-   "key": "flip/tongue_b:holy"
+   "file": "textures/flip-wings_hit.holy.png",
+   "key": "flip/wings_hit:holy"
   },
   {
    "file": "textures/hits-impact_frame.holy.png",
@@ -131,10 +75,6 @@
   {
    "file": "textures/particles-bead.holy.png",
    "key": "particles/bead:holy"
-  },
-  {
-   "file": "textures/particles-comet.holy.dart.png",
-   "key": "particles/comet:holy@dart"
   },
   {
    "file": "textures/particles-glitter.holy.png",

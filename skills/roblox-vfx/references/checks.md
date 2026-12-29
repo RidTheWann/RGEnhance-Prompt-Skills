@@ -12,6 +12,18 @@ godot --path preview --write-movie /abs/out/f.png --fixed-fps 30 --quit-after 21
 
 `--quit-after` is the number of frames to write, the first one is frame 0. A kit needs its length plus the time its hit-stops add; `check_kit.py` says how many frames it expects. While you work, add `pick=62,122,134,150` to write only those frames and `scale=0.5` for a faster draft. `stage=day view=play` shows the move at noon from the camera behind the player, which is where most effects fall apart. Without `--write-movie` the preview loops in a window, and `from=122` starts at a frame. On a machine without a display, run it under a virtual one such as Xvfb. The preview draws the same spec as the Roblox player, but light, bloom and impact frames are its own.
 
+
+## Do the moves of a pack look different?
+
+A recolour passes every test above. Render the kits, then compare their main hits without colour, place and size:
+
+```sh
+python3 scripts/compare_kits.py kits/storm/kit.json=/abs/storm kits/tide/kit.json=/abs/tide --sheet /abs/hits.jpg
+python3 scripts/compare_kits.py --specs kits/*/kit.json
+```
+
+The first form scores every pair by where the light sits and which way its edges run, and fails above 0.78. The second needs no frames: it fails when a large one-shot body is used in more than two kits or a loop in more than three. The score is coarse. Look at the sheet as well, and ask someone who has not seen the kits to name each element in it.
+
 ## Picture and motion
 
 ```sh

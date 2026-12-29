@@ -25,44 +25,8 @@
    "key": "flip/aura:blood"
   },
   {
-   "file": "textures/flip-burst.blood.png",
-   "key": "flip/burst:blood"
-  },
-  {
-   "file": "textures/flip-burst.blood.cool0.25.png",
-   "key": "flip/burst:blood~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground.blood.cool0.25.png",
-   "key": "flip/burst_ground:blood~0.25"
-  },
-  {
-   "file": "textures/flip-burst_ground_hit.blood.png",
-   "key": "flip/burst_ground_hit:blood"
-  },
-  {
-   "file": "textures/flip-burst_hit.blood.png",
-   "key": "flip/burst_hit:blood"
-  },
-  {
    "file": "textures/flip-cone.blood.dart.png",
    "key": "flip/cone:blood@dart"
-  },
-  {
-   "file": "textures/flip-dome.blood.cool0.25.png",
-   "key": "flip/dome:blood~0.25"
-  },
-  {
-   "file": "textures/flip-dome.plate.png",
-   "key": "flip/dome:plate"
-  },
-  {
-   "file": "textures/flip-dome_hit.blood.png",
-   "key": "flip/dome_hit:blood"
-  },
-  {
-   "file": "textures/flip-dust_ring.blood.png",
-   "key": "flip/dust_ring:blood"
   },
   {
    "file": "textures/flip-fire_loop.blood.png",
@@ -73,16 +37,12 @@
    "key": "flip/ground_smoke:bloodmist"
   },
   {
-   "file": "textures/flip-implode.blood.png",
-   "key": "flip/implode:blood"
+   "file": "textures/flip-ink_cut.blood.cool0.1.png",
+   "key": "flip/ink_cut:blood~0.1"
   },
   {
-   "file": "textures/flip-rift.blood.png",
-   "key": "flip/rift:blood"
-  },
-  {
-   "file": "textures/flip-rift_hit.blood.png",
-   "key": "flip/rift_hit:blood"
+   "file": "textures/flip-ink_cut_hit.blood.png",
+   "key": "flip/ink_cut_hit:blood"
   },
   {
    "file": "textures/flip-slash_tear.blood.png",
@@ -95,10 +55,6 @@
   {
    "file": "textures/flip-spin_slash_hit.blood.png",
    "key": "flip/spin_slash_hit:blood"
-  },
-  {
-   "file": "textures/flip-splash.blood.png",
-   "key": "flip/splash:blood"
   },
   {
    "file": "textures/flip-tongue_a.blood.png",
@@ -119,6 +75,10 @@
   {
    "file": "textures/hits-scratch.crimson.png",
    "key": "hits/scratch:crimson"
+  },
+  {
+   "file": "textures/hits-scratch.crimson.dart.png",
+   "key": "hits/scratch:crimson@dart"
   },
   {
    "file": "textures/hits-star_four.crimson.png",
