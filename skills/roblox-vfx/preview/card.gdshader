@@ -8,6 +8,7 @@ uniform vec3 ramp[5];
 uniform float light = 0.6;
 uniform float glow = 1.0;
 uniform float grid = 1.0;
+uniform float cool = 0.0;      // every pixel loses value with age, see bake_kit.py
 varying flat vec2 cell;
 
 vec3 paint(float v) {
@@ -31,6 +32,7 @@ void fragment() {
 	} else {
 		t = texture(tex, UV);
 	}
+	if (grid > 1.5) { t.r = clamp(t.r - cool * pow(cell.x / (grid * grid - 1.0), 1.2), 0.0, 1.0); }
 	float a = t.a * COLOR.a;
 	ALBEDO = paint(t.r) * COLOR.rgb * glow * a;
 	ALPHA = a * (1.0 - light);

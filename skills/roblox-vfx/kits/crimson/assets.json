@@ -1,8 +1,8 @@
 {
  "upload": [
   {
-   "file": "textures/beams-thin.crimson.png",
-   "key": "beams/thin:crimson"
+   "file": "textures/beams-thin.crimson.strip.png",
+   "key": "beams/thin:crimson@strip"
   },
   {
    "file": "textures/dark-ink_splat.crimson.png",
@@ -17,20 +17,48 @@
    "key": "earth/crack_radial:crimson"
   },
   {
-   "file": "textures/earth-rock_face.stone.png",
-   "key": "earth/rock_face:stone"
+   "file": "textures/earth-rock_face.stone.line0.42.png",
+   "key": "earth/rock_face:stone^0.42"
+  },
+  {
+   "file": "textures/flip-aura.blood.png",
+   "key": "flip/aura:blood"
   },
   {
    "file": "textures/flip-burst.blood.png",
    "key": "flip/burst:blood"
   },
   {
-   "file": "textures/flip-burst_ground.blood.png",
-   "key": "flip/burst_ground:blood"
+   "file": "textures/flip-burst.blood.cool0.25.png",
+   "key": "flip/burst:blood~0.25"
   },
   {
-   "file": "textures/flip-cone.blood.png",
-   "key": "flip/cone:blood"
+   "file": "textures/flip-burst_ground.blood.cool0.25.png",
+   "key": "flip/burst_ground:blood~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground_hit.blood.png",
+   "key": "flip/burst_ground_hit:blood"
+  },
+  {
+   "file": "textures/flip-burst_hit.blood.png",
+   "key": "flip/burst_hit:blood"
+  },
+  {
+   "file": "textures/flip-cone.blood.dart.png",
+   "key": "flip/cone:blood@dart"
+  },
+  {
+   "file": "textures/flip-dome.blood.cool0.25.png",
+   "key": "flip/dome:blood~0.25"
+  },
+  {
+   "file": "textures/flip-dome.plate.png",
+   "key": "flip/dome:plate"
+  },
+  {
+   "file": "textures/flip-dome_hit.blood.png",
+   "key": "flip/dome_hit:blood"
   },
   {
    "file": "textures/flip-dust_ring.blood.png",
@@ -45,8 +73,28 @@
    "key": "flip/ground_smoke:bloodmist"
   },
   {
+   "file": "textures/flip-implode.blood.png",
+   "key": "flip/implode:blood"
+  },
+  {
+   "file": "textures/flip-rift.blood.png",
+   "key": "flip/rift:blood"
+  },
+  {
+   "file": "textures/flip-rift_hit.blood.png",
+   "key": "flip/rift_hit:blood"
+  },
+  {
    "file": "textures/flip-slash_tear.blood.png",
    "key": "flip/slash_tear:blood"
+  },
+  {
+   "file": "textures/flip-spin_slash.blood.cool0.25.png",
+   "key": "flip/spin_slash:blood~0.25"
+  },
+  {
+   "file": "textures/flip-spin_slash_hit.blood.png",
+   "key": "flip/spin_slash_hit:blood"
   },
   {
    "file": "textures/flip-splash.blood.png",
@@ -89,25 +137,24 @@
    "key": "particles/bead:moon"
   },
   {
-   "file": "textures/particles-comet.crimson.png",
-   "key": "particles/comet:crimson"
+   "file": "textures/particles-comet.crimson.dart.png",
+   "key": "particles/comet:crimson@dart"
   },
   {
-   "file": "textures/particles-needle.crimson.png",
-   "key": "particles/needle:crimson"
+   "file": "textures/particles-needle.crimson.dart.png",
+   "key": "particles/needle:crimson@dart"
   },
   {
    "file": "textures/particles-petal.crimson.png",
    "key": "particles/petal:crimson"
   },
   {
-   "file": "textures/wind-slash_straight.crimson.png",
-   "key": "wind/slash_straight:crimson"
+   "file": "textures/wind-slash_straight.crimson.strip.png",
+   "key": "wind/slash_straight:crimson@strip"
   },
   {
    "file": "textures/wind-slash_thin.crimson.png",
    "key": "wind/slash_thin:crimson"
   }
- ],
- "strips_turned": false
+ ]
 }

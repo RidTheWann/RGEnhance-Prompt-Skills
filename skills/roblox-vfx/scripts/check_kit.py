@@ -9,6 +9,7 @@ failed. A pass says the picture and rhythm are in range. It does not say the mov
 """
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ LIMITS = {
     "white_max": 0.07,      # near-white share outside impact frames (90th percentile of the reference)
     "impact_white_max": 0.30,
     "impact_frames_max": 3,
-    "impact_run_max": 3,    # longest flash on screen, in shown frames, hit-stop included
+    "flashes_max": 3,       # flashes over a fifth of the picture within any second, the common photosensitivity limit
     "pieces_min": 145,      # separate lit shapes at the richest moment after the main hits, at 640x360 (25th percentile)
     "beats_min": 2,         # hits after which new pieces keep arriving: one burst that only fades looks cheap
     "blob_max": 0.75,       # share of lit pixels that survive a 9 px opening at 640x360: lines score low, blobs high (75th percentile)
@@ -32,13 +33,32 @@ LIMITS = {
 
 
 def shown(kit):
-    """Playback frame at which every kit frame first appears. A hit-stop repeats its frame."""
-    late, out = 0, []
-    stops = {s[0]: s[1] for s in kit.get("stops", [])}
+    """Playback frame that first shows every kit frame. A hit-stop repeats a frame, slow motion after it spreads them out."""
+    out = []
     for f in range(kit["length"]):
-        out.append(f + late)
-        late += stops.get(f, 0)
+        late = 0.0
+        for at, hold, *slow in kit.get("stops", []):
+            n, rate = slow if slow else (0, 1)
+            if f <= at:
+                break
+            late += hold + min(n, (f - at) / rate) * (1 - rate)
+        out.append(math.ceil(f + late - 1e-6))
     return out
+
+
+def flashes(small, fps=30):
+    """Most flashes in any second. One flash is a rise and a fall of at least a tenth over a fifth of the picture."""
+    lum = small @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    turns, last = [], 0
+    for f in range(1, len(lum)):
+        change, dark = lum[f] - lum[f - 1], np.minimum(lum[f], lum[f - 1]) < 0.8
+        up, down = ((change >= 0.1) & dark).mean(), ((change <= -0.1) & dark).mean()
+        way = 1 if up >= 0.2 and up > down else -1 if down >= 0.2 else 0
+        if way and way != last:
+            turns.append(f)
+            last = way
+    worst = max((sum(f <= g < f + fps for g in turns) for f in turns), default=0)
+    return worst / 2
 
 
 def run(kit, m, lim):
@@ -57,10 +77,11 @@ def run(kit, m, lim):
     add("picture: no white-out", m["white"][f] <= lim["white_max"], f"{m['white'][f]:.1%} near white at frame {f}", f"at most {lim['white_max']:.0%}")
     if impact:
         f = max(impact, key=lambda q: m["white"][q])
-        stops = {s[0]: s[1] for s in kit.get("stops", [])}
-        run_len = max(sum(1 + stops.get(a + k, 0) for k in range(20) if all(a + j in impact for j in range(k + 1))) for a in impact)
-        add("picture: impact frames", m["white"][f] <= lim["impact_white_max"] and run_len <= lim["impact_run_max"] and len(impact) <= lim["impact_frames_max"],
-            f"{len(impact)} frames, longest flash {run_len} shown frames, {m['white'][f]:.0%} near white", f"at most {lim['impact_frames_max']}, no flash longer than {lim['impact_run_max']}, at most {lim['impact_white_max']:.0%} near white")
+        run_len = max(next(k for k in range(1, 30) if a + k not in impact) for a in impact)
+        add("picture: impact frames", m["white"][f] <= lim["impact_white_max"] and run_len <= 2 and len(impact) <= lim["impact_frames_max"],
+            f"{len(impact)} frames, {run_len} in a row, {m['white'][f]:.0%} near white", f"at most {lim['impact_frames_max']}, never more than 2 in a row, at most {lim['impact_white_max']:.0%} near white")
+    if "flashes" in m:
+        add("picture: flashing", m["flashes"] <= lim["flashes_max"], f"{m['flashes']:g} flashes in the busiest second", f"at most {lim['flashes_max']}")
     blob = float(np.median(m["blob"][active])) if active.any() else 1.0
     add("picture: lines, not blobs", blob <= lim["blob_max"], f"{blob:.0%} of lit pixels sit in blobs", f"at most {lim['blob_max']:.0%}, median over lit frames")
 
@@ -76,6 +97,8 @@ def run(kit, m, lim):
         for i in range(len(win)):
             if h + i in impact:
                 win[i] = np.nan
+        first = win[~np.isnan(win)][:1]
+        base = min([base, *first])      # after a camera cut the frames before the hit have another scale
         peak = np.nanmax(win) - base
         reach = next((i for i, v in enumerate(win) if v == v and v - base >= 0.7 * peak), 99)
         reach = min(reach, next((i for i in range(len(win)) if h + i in impact), 99))
@@ -109,11 +132,15 @@ def main():
     lim = {**LIMITS, **(json.loads(a.limits.read_text())["limits"] if a.limits else {})}
     files, tmp = frames_of(a.frames)
     order = shown(kit)
-    if len(files) > order[-1]:
-        files = [files[i] for i in order]
     if len(files) < kit["beats"]["clear"]:
         raise SystemExit(f"{len(files)} frames, but the kit runs to frame {kit['beats']['clear']}")
-    tests = run(kit, measure(files), lim)
+    m = measure(files)
+    rate = flashes(m.pop("small"))
+    if len(files) > order[-1]:
+        m = {k: v[order] for k, v in m.items()}
+        m["motion"] = m["motion"].copy()
+    m["flashes"] = rate
+    tests = run(kit, m, lim)
     for t in tests:
         print(f"{'ok  ' if t['ok'] else 'FAIL'}  {t['test']}: {t['value']} (want {t['want']})")
     if a.json:

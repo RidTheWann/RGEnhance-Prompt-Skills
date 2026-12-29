@@ -10,29 +10,44 @@ In a kit, set `el` on a layer to an element or to a ramp of the kit, and `tint` 
 
 ## Flipbooks
 
-Twelve animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Sheets with 16 frames last about half a second, those with 64 about two.
+Twenty-three animated masters in `assets/flipbooks/`, each a sheet of 1024 × 1024. A kit names them `flip/burst` and so on. Loops hold 16 frames. A one-shot also has a `_hit` sheet, such as `burst_hit`, with its first four frames at twice the size. Play that first, then the normal sheet from the same place.
 
-| Flipbook | Use | Frames |
+| Flipbook | Use | Kind |
 | --- | --- | --- |
-| `burst` | Billboard, torn jets thrown in every direction | 16 |
-| `burst_ground` | Upright card, blast that climbs from the floor | 16 |
-| `cone` | Velocity card, blast or gust pushed one way | 16 |
-| `tongue_a`, `tongue_b` | Upright cards, tall flares for walls, columns and auras. Mix both | 16 |
-| `splash` | Upright card, liquid or frost thrown up with droplets | 16 |
-| `slash_tear` | Facing card, crescent cut whose outer edge tears into the air | 16 |
-| `dust_ring` | Ground card, pressure wave that rolls outward | 16 |
-| `arcs` | Billboard, electricity that jumps to a new path every second frame | 16 |
-| `fire_loop` | Upright card, burning ground or body, loops without a seam | 64 |
-| `fireball` | Billboard, fire that rolls up into lit smoke and dissolves | 64 |
-| `ground_smoke` | Billboard, dust and smoke pushed out along the floor | 64 |
+| `burst` | Billboard, torn jets thrown in every direction | one-shot |
+| `burst_ground` | Upright card, curtain thrown up by a heavy impact | one-shot |
+| `dome` | Upright card, half sphere that bursts out and tears | one-shot |
+| `spin_slash` | Upright card, cut that races around a body | one-shot |
+| `slash_tear` | Facing card, crescent cut whose outer edge tears into the air | one-shot |
+| `cone` | Velocity card, blast or gust pushed one way | one-shot |
+| `crest` | Upright card, wave that rises, curls and breaks toward the right | one-shot |
+| `rift` | Upright card, tear in the air that opens and shuts | one-shot |
+| `implode` | Billboard, strokes pulled into one point | one-shot |
+| `tongue_a`, `tongue_b` | Upright cards, tall flames. Mix both | one-shot |
+| `splash` | Upright card, liquid or frost thrown up with droplets | one-shot |
+| `dust_ring` | Ground card, pressure wave that rolls outward | one-shot |
+| `arcs` | Billboard, electricity that jumps to a new path every second frame | one-shot |
+| `fireball` | Billboard, fire that rolls up into lit smoke, 64 frames | one-shot |
+| `ground_smoke` | Billboard, dust and smoke pushed out along the floor, 64 frames | one-shot |
+| `vortex` | Upright card, funnel of torn wind, water, fire or sand | loop |
+| `column` | Upright card, pillar of streaming strands | loop |
+| `aura` | Upright card, shell of flames around a body | loop |
+| `fire_loop` | Upright card, burning ground or body | loop |
+| `whirl` | Ground or ceiling card, spiral arms that turn inward | loop |
+| `accretion` | Billboard, black sphere with a bent disc of light | loop |
+| `gate` | Facing card, open ring with rays inside | loop |
 
-`fireball` and `ground_smoke` keep smoke in the lower half of the ramp and flame in the upper half. Give them a ramp whose lower half is dark, such as `burn` in the Blaze kit. The first ten come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), the last two from [bake_volumes.py](../scripts/bake_volumes.py) in Blender, packed with `sim_flipbooks.py --volume`.
+Large sheets, by name: `burst_hit`, `burst_ground_hit`, `dome_hit`, `spin_slash_hit`, `slash_tear_hit`, `cone_hit`, `crest_hit`, `rift_hit`, `implode_hit`, `tongue_a_hit`, `tongue_b_hit`, `splash_hit` and `dust_ring_hit`.
+
+Most bodies are baked from Blender materials by [bake_materials.py](../scripts/bake_materials.py), as described in [From Unreal to Roblox](port.md). `splash`, `dust_ring` and `arcs` come from [sim_flipbooks.py](../scripts/sim_flipbooks.py), `fireball` and `ground_smoke` from [bake_volumes.py](../scripts/bake_volumes.py). The last two keep smoke in the lower half of the ramp and flame in the upper half, so give them a ramp whose lower half is dark, such as `burn` in the Blaze kit.
 
 ## Orientation
 
 - **Upright cards** stand on their lower edge.
 - **Velocity cards** point up in the file. Their head flies first.
-- **Tiling strips** repeat along X. Use them for beams, trails and scrolling bands, never on a card.
+- **Tiling strips** repeat along X and start at the left.
+- **For Roblox** `bake_kit.py` turns strips and velocity cards, because the engine reads them along another axis. Upload its output, never a master.
+- Use tiling strips for beams, trails and scrolling bands, never on a card.
 - **Ground and facing cards** work at any angle. Turn every copy.
 
 To change or add a master, edit its recipe in [paint_textures.py](../scripts/paint_textures.py) and run it with `--only`. The strokes themselves live in [brush.py](../scripts/brush.py). Recipes are deterministic, so the same script paints the same file.

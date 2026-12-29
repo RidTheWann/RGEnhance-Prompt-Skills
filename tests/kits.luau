@@ -40,7 +40,7 @@ UDim2 = { fromScale = function(x, y) return { x, y } end, fromOffset = function(
 
 local C = {}
 C.__index = C
-local function frame(p, x, y, z) return setmetatable({ Position = p, XVector = x, YVector = y, ZVector = z }, C) end
+local function frame(p, x, y, z) return setmetatable({ Position = p, XVector = x, YVector = y, ZVector = z, LookVector = z * -1 }, C) end
 local function turn(c, v) return c.XVector * v.X + c.YVector * v.Y + c.ZVector * v.Z end
 C.__mul = function(a, b)
 	if getmetatable(b) == V then return a.Position + turn(a, b) end
@@ -83,7 +83,7 @@ local function sequence(points)
 end
 NumberSequenceKeypoint = { new = function(t, v, e) finite(t, v, e or 0) assert(v >= -1e-9, "negative key") return { Time = t, Value = v, Envelope = e or 0 } end }
 ColorSequenceKeypoint = { new = function(t, v) return { Time = t, Value = v } end }
-NumberSequence = { new = sequence }
+NumberSequence = { new = function(a) if type(a) == "number" then assert(a >= -1e-9 and a <= 1 + 1e-9, "transparency out of range") return { Keypoints = { a, a } } end return sequence(a) end }
 ColorSequence = { new = function(a) return if a.R then { Keypoints = { a, a } } else sequence(a) end }
 NumberRange = { new = function(a, b) finite(a, b or a) assert((b or a) >= a, "reversed range") return { Min = a, Max = b or a } end }
 Random = { new = function(seed) local s = seed * 7919 + 1
@@ -122,7 +122,7 @@ end
 Instance = { new = instance }
 workspace = { children = {}, CurrentCamera = { CFrame = CFrame.new(20, 5, 0), FieldOfView = 70, CameraType = "Custom", WorldToViewportPoint = function() return Vector3.new(640, 360, 10) end } }
 local player = instance("Player")
-local lighting = { children = {} }
+local lighting = { children = {}, ClockTime = 0 }
 game = { GetService = function(_, name)
 	if name == "Players" then return { LocalPlayer = player } end
 	if name == "Lighting" then return lighting end
@@ -136,7 +136,7 @@ local function step() local fn = nil for _, f in bound do fn = f end if fn then 
 local KitPlayer = PLAYER()
 local report = {}
 
-for _, name in { "blaze", "frost", "crimson" } do
+for name in KITS do
 	local kit = KITS[name]
 	local assets, meshes = {}, instance("Folder")
 	for _, l in kit.layers do if l.tex then assets[l.tex] = "rbxassetid://1" end end
@@ -149,13 +149,13 @@ for _, name in { "blaze", "frost", "crimson" } do
 		emitted = 0
 		fx:Play(origin, { onHit = function(i) table.insert(hits, { i, (now - start) * 30 }) end, onEnd = function(done) ended = done end })
 		local shown = 0
-		while step() and now - start < 12 do
+		while step() and now - start < 14 do
 			now += 1 / fps
 			local f, on = (now - start) * 30, 0
 			for o in live do
 				if o.ClassName == "Beam" and o.Enabled then
 					on += 1
-					assert(o.CurveSize0 >= 0 and o.CurveSize1 >= 0 and o.Width0 > 0, "beam shape")
+					assert((o.CurveSize0 or 0) >= 0 and (o.CurveSize1 or 0) >= 0 and o.Width0 > 0, "beam shape")
 				elseif o.ClassName == "MeshPart" and o.Transparency == 0 then
 					on += 1
 					assert(o.Size.X > 0 and o.Size.Y > 0 and o.Size.Z > 0, "solid size")
@@ -168,13 +168,22 @@ for _, name in { "blaze", "frost", "crimson" } do
 		for i, h in hits do
 			assert(h[1] == i, "hits in order")
 			local due = kit.beats.hits[i]
-			for _, s in kit.stops do if s[1] < kit.beats.hits[i] then due += s[2] end end
+			for _, s in kit.stops do
+				local past, slow, rate = due - s[1], s[3] or 0, s[4] or 1
+				if s[1] < kit.beats.hits[i] then due += s[2] + math.min(slow, (kit.beats.hits[i] - s[1]) / rate) * (1 - rate) end
+			end
 			assert(h[2] >= due - 1e-6 and h[2] <= due + 60 / fps + 1e-6, `hit {i} landed at {h[2]}, due at {due}`)
 		end
 		assert(count(bound) == 0 and fx.root.Parent == nil, "parked after the end")
 		for o in live do
 			assert(not ((o.ClassName == "Beam" or o.ClassName == "Trail" or o.ClassName == "SurfaceGui" or o.ClassName == "ColorCorrectionEffect") and o.Enabled), o.ClassName .. " left on")
 			assert(not (o.ClassName == "PointLight" and o.Brightness ~= 0), "light left on")
+		end
+		if fps == 60 then
+			local emitters = 0
+			for o in live do if o.ClassName == "ParticleEmitter" then emitters += 1 end end
+			assert(emitters <= 80, `{kit.name} needs {emitters} emitters`)
+			table.insert(report, `{kit.name}: {emitters} emitters`)
 		end
 		if fps == 60 then table.insert(report, `{kit.name}: {emitted} particles, up to {shown} beams and solids at once, {count(live) - before} instances`) end
 	end
@@ -250,13 +259,13 @@ for o in live do if o.ClassName == "MeshPart" and o.Transparency == 0 then cryst
 assert((crystal.CFrame.Position - Vector3.new(2, 13, -5)).Magnitude < 1e-6 and math.abs(crystal.Size.Y - 6) < 1e-6, "the crystal stands on its spot")
 stand:Destroy()
 
--- Hit-stop: the picture stands still, then goes on from the same frame.
-local hold = KitPlayer.new({ name = "H", fps = 30, length = 60, seed = 3, beats = { hits = {} }, stops = { { 10, 6 } }, shake = {}, meshes = {}, layers = { { t = "light", at = { 0, 0, 0 }, color = "ffffff", keys = { { 0, 0 }, { 60, 60 } } } } })
+-- Hit-stop: the picture stands still, creeps on at half speed, then runs again.
+local hold = KitPlayer.new({ name = "H", fps = 30, length = 60, seed = 3, beats = { hits = {} }, stops = { { 10, 6, 8, 0.5 } }, shake = {}, meshes = {}, layers = { { t = "light", at = { 0, 0, 0 }, color = "ffffff", keys = { { 0, 0 }, { 60, 60 } } } } })
 local zero = now
 hold:Play(CFrame.new(0, 0, 0), {})
 local lamp
 for o in live do if o.ClassName == "PointLight" then lamp = o end end
-for _, pair in { { 9, 9 }, { 12, 10 }, { 15.9, 10 }, { 20, 14 } } do
+for _, pair in { { 9, 9 }, { 12, 10 }, { 15.9, 10 }, { 20, 12 }, { 24, 14 }, { 30, 20 } } do
 	now = zero + pair[1] / 30
 	step()
 	assert(math.abs(lamp.Brightness - pair[2] * 1.6) < 1e-6, `frame {pair[1]} shows {lamp.Brightness / 1.6}`)
@@ -286,9 +295,74 @@ end
 assert(top > 2 and top < 9 and rest < 0.4, `rocks rise to {top} and rest at {rest}`)
 throw:Destroy()
 
+-- Lightning: nothing before the leader, a faint leader from the top, the whole channel at once on the strike, dark again after it.
+local storm = KitPlayer.new({ name = "B", fps = 30, length = 60, seed = 3, beats = { hits = {} }, shake = {}, meshes = {}, layers = { { t = "bolt", tex = "x", f = 20, from = { 0, 30, 0 }, to = { 0, 0, 0 }, w = 1, leader = 8, branches = 3, strikes = { { 0, 1 }, { 4, 0.5 } } } } }, { assets = { x = "id" } })
+zero = now
+storm:Play(CFrame.new(0, 0, 0), {})
+local seen = {}
+local walked = 0
+for _, f in { 5, 13, 20, 24, 45 } do
+	while walked < f do
+		walked += 1
+		now = zero + (walked + 0.01) / 30
+		step()
+	end
+	local on, low = 0, math.huge
+	for o in live do
+		if o.ClassName == "Beam" and o.Enabled then
+			on += 1
+			low = math.min(low, o.Attachment1.Position.Y)
+		end
+	end
+	table.insert(seen, { on, low })
+end
+assert(seen[1][1] == 0 and seen[5][1] == 0, "a bolt is dark before and after")
+assert(seen[2][1] > 0 and seen[2][2] > 12, `the leader starts at the top, its tip was at {seen[2][2]}`)
+assert(seen[3][1] > seen[4][1] and seen[4][1] > 0 and math.abs(seen[3][2]) < 1e-6 and math.abs(seen[4][2]) < 1e-6, "the strike shows the whole channel, the second one without twigs")
+storm:Destroy()
+-- One stroke alone fades to a last faint frame, and its twigs must go out with it.
+local once = KitPlayer.new({ name = "O", fps = 30, length = 60, seed = 3, beats = { hits = {} }, shake = {}, meshes = {}, layers = { { t = "bolt", tex = "x", f = 5, from = { 0, 30, 0 }, to = { 0, 0, 0 }, w = 1, branches = 3, strikes = { { 0, 1 } } } } }, { assets = { x = "id" } })
+zero = now
+once:Play(CFrame.new(0, 0, 0), {})
+for f = 1, 30 do
+	now = zero + (f + 0.01) / 30
+	step()
+end
+for o in live do assert(not (o.ClassName == "Beam" and o.Enabled), "a twig stayed lit") end
+once:Destroy()
+
+-- Bodies turn into silhouettes on an impact frame only, and layers that are not free stand still in a hit-stop.
+local mask = KitPlayer.new({ name = "M", fps = 30, length = 60, seed = 3, beats = { hits = {} }, stops = { { 20, 5 } }, shake = {}, meshes = {}, layers = {
+	{ t = "impact", tex = "x", f = { 20 }, style = { 3 }, at = { 0, 0, 0 }, hue = "#ff0000", pale = "#ffffff" },
+	{ t = "burst", tex = "x", f = 2, n = 2, life = 40, size = { { 0, 1 }, { 1, 1 } } }, { t = "burst", tex = "x", f = 2, n = 2, life = 40, size = { { 0, 1 }, { 1, 1 } }, free = true } } }, { assets = { x = "id" } })
+local halted
+lighting.ClockTime = 14
+zero = now
+mask:Play(CFrame.new(0, 0, 0), { bodies = { player }, onStop = function(s) halted = s end })
+for _, pair in { { 10, false, 1 }, { 21, true, 0 }, { 30, false, 1 } } do
+	now = zero + pair[1] / 30
+	step()
+	local masked, slow, fast, black = false, 9, 9, 0
+	for o in live do
+		if o.ClassName == "Highlight" then masked = masked or o.Enabled end
+		if o.Name == "Blackout" and o.Transparency == 0 then
+			black += 1
+			local eye = workspace.CurrentCamera.CFrame
+			assert(o.Size.Y < 1 or (o.CFrame.Position - eye.Position):Dot(eye.LookVector) > (Vector3.new(0, 0, 0) - eye.Position):Dot(eye.LookVector) + 40, "the black sheet stands behind the effect")
+		end
+		if o.ClassName == "ParticleEmitter" then slow, fast = math.min(slow, o.TimeScale or 1), math.max(if fast == 9 then 0 else fast, o.TimeScale or 1) end
+	end
+	assert(black == if pair[2] then 2 else 0, `frame {pair[1]}: {black} black sheets in daylight`)
+	assert(masked == pair[2] and slow == pair[3] and fast == 1, `frame {pair[1]}: mask {masked}, held {slow}, free {fast}`)
+end
+assert(math.abs(halted - 5 / 30) < 1e-6, "the caller hears about the hit-stop")
+mask:Destroy()
+
 -- Missing uploads warn once with names and still play.
-local bare = KitPlayer.new(KITS.crimson)
+local _, any = next(KITS)
+local bare, missing = KitPlayer.new(any), nil
+for _, l in any.layers do missing = missing or l.tex end
 bare:Play(CFrame.new(0, 0, 0), {})
-assert(warned and string.find(warned, "wind/slash_thin:crimson", 1, true), "missing uploads are named")
+assert(warned and string.find(warned, missing, 1, true), "missing uploads are named")
 bare:Destroy()
 print(table.concat(report, "\n"))

@@ -1,0 +1,132 @@
+{
+ "upload": [
+  {
+   "file": "textures/arcane-sigil_ring.storm.png",
+   "key": "arcane/sigil_ring:storm"
+  },
+  {
+   "file": "textures/arcane-sigil_star.storm.png",
+   "key": "arcane/sigil_star:storm"
+  },
+  {
+   "file": "textures/beams-thin.storm.strip.png",
+   "key": "beams/thin:storm@strip"
+  },
+  {
+   "file": "textures/earth-crack_radial.storm.png",
+   "key": "earth/crack_radial:storm"
+  },
+  {
+   "file": "textures/earth-rock_face.stone.line0.42.png",
+   "key": "earth/rock_face:stone^0.42"
+  },
+  {
+   "file": "textures/earth-scar.storm.png",
+   "key": "earth/scar:storm"
+  },
+  {
+   "file": "textures/flip-arcs.storm.png",
+   "key": "flip/arcs:storm"
+  },
+  {
+   "file": "textures/flip-aura.storm.png",
+   "key": "flip/aura:storm"
+  },
+  {
+   "file": "textures/flip-burst.storm.cool0.25.png",
+   "key": "flip/burst:storm~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground.storm.cool0.25.png",
+   "key": "flip/burst_ground:storm~0.25"
+  },
+  {
+   "file": "textures/flip-burst_ground_hit.storm.png",
+   "key": "flip/burst_ground_hit:storm"
+  },
+  {
+   "file": "textures/flip-burst_hit.storm.png",
+   "key": "flip/burst_hit:storm"
+  },
+  {
+   "file": "textures/flip-column.storm.png",
+   "key": "flip/column:storm"
+  },
+  {
+   "file": "textures/flip-dome.plate.png",
+   "key": "flip/dome:plate"
+  },
+  {
+   "file": "textures/flip-dome.storm.cool0.25.png",
+   "key": "flip/dome:storm~0.25"
+  },
+  {
+   "file": "textures/flip-dome_hit.storm.png",
+   "key": "flip/dome_hit:storm"
+  },
+  {
+   "file": "textures/flip-dust_ring.storm.cool0.25.png",
+   "key": "flip/dust_ring:storm~0.25"
+  },
+  {
+   "file": "textures/flip-dust_ring_hit.storm.png",
+   "key": "flip/dust_ring_hit:storm"
+  },
+  {
+   "file": "textures/flip-ground_smoke.cloud.png",
+   "key": "flip/ground_smoke:cloud"
+  },
+  {
+   "file": "textures/flip-implode.storm.png",
+   "key": "flip/implode:storm"
+  },
+  {
+   "file": "textures/flip-tongue_a.storm.png",
+   "key": "flip/tongue_a:storm"
+  },
+  {
+   "file": "textures/flip-tongue_b.storm.png",
+   "key": "flip/tongue_b:storm"
+  },
+  {
+   "file": "textures/flip-whirl.cloud.png",
+   "key": "flip/whirl:cloud"
+  },
+  {
+   "file": "textures/hits-burst_lines.storm.png",
+   "key": "hits/burst_lines:storm"
+  },
+  {
+   "file": "textures/hits-impact_frame.storm.png",
+   "key": "hits/impact_frame:storm"
+  },
+  {
+   "file": "textures/hits-star_uneven.storm.png",
+   "key": "hits/star_uneven:storm"
+  },
+  {
+   "file": "textures/holy-cross_flare.storm.png",
+   "key": "holy/cross_flare:storm"
+  },
+  {
+   "file": "textures/lightning-ground_arc.storm.png",
+   "key": "lightning/ground_arc:storm"
+  },
+  {
+   "file": "textures/particles-bead.storm.png",
+   "key": "particles/bead:storm"
+  },
+  {
+   "file": "textures/particles-comet.storm.dart.png",
+   "key": "particles/comet:storm@dart"
+  },
+  {
+   "file": "textures/particles-needle.storm.dart.png",
+   "key": "particles/needle:storm@dart"
+  },
+  {
+   "file": "textures/particles-stroke.storm.dart.png",
+   "key": "particles/stroke:storm@dart"
+  }
+ ]
+}
